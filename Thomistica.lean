@@ -1,0 +1,17 @@
+import Thomistica.Basic
+import Thomistica.Exemplar
+import Thomistica.Significatio
+import Thomistica.Quadratum
+import Thomistica.Syllogismus
+import Thomistica.Ens
+import Thomistica.SecundumQuid
+import Thomistica.Ampliatio
+import Thomistica.Suppositio
+import Thomistica.Vocabulum
+import Thomistica.Appellatio
+import Thomistica.Exponibilia
+import Thomistica.Consequentia
+import Thomistica.Modalia
+import Thomistica.Inductio
+import Thomistica.Parsons
+import Thomistica.Exempla

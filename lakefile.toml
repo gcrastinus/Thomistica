@@ -1,0 +1,6 @@
+name = "Thomistica"
+version = "0.1.0"
+defaultTargets = ["Thomistica"]
+
+[[lean_lib]]
+name = "Thomistica"
