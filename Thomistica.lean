@@ -15,5 +15,6 @@ import Thomistica.Modalia
 import Thomistica.Inductio
 import Thomistica.Relativa
 import Thomistica.Fallaciae
+import Thomistica.Reductio
 import Thomistica.Parsons
 import Thomistica.Exempla
