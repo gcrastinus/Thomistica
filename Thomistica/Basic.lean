@@ -242,6 +242,12 @@ def Trm.necessario (P : Trm ι) : Trm ι := .aliud (.possibile (.aliud P))
 /-- *Impossibiliter P*: true of what is P at no index. -/
 def Trm.impossibiliter (P : Trm ι) : Trm ι := .aliud (.possibile P)
 
+/-! ### Relatives (JST II.13) -/
+
+/-- *S qui est R*: the relative of identity brings back its antecedent restrictively, for
+those supposita of S of which R is verified.  See `Thomistica.Relativa`. -/
+def Trm.qui (S R : Trm ι) : Trm ι := .et S R
+
 /-! ### Exponibles (JST II.24)
 
 Each is the copulative of its exponents; see `Thomistica.Exponibilia`. -/
@@ -343,7 +349,7 @@ macro "scholastice" : tactic =>
             List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false, forall_eq_or_imp,
             forall_eq, Model.Supponit, Model.Vacuus, Prp.fuit, Prp.erit, Prp.potest,
             Prp.necesse, Prp.tantum, Prp.praeter, Prp.quia, Prp.inquantum, Prp.subCondicione,
-            Prp.incipit, Trm.necessario, Trm.impossibiliter, Prp.verum, Prp.coniunctio,
+            Prp.incipit, Trm.necessario, Trm.impossibiliter, Trm.qui, Prp.verum, Prp.coniunctio,
             Prp.disiunctio, Trm.disiunctus, List.map, Model.Verum.eq_1, Model.Verum.eq_2,
             Model.Verum.eq_3, Model.Verum.eq_4, Model.Verum.eq_5, Model.Verum.eq_6,
             Model.Verum.eq_7, Model.Verum.eq_10, Model.Verum.eq_11, verum_si_praesens,
@@ -357,7 +363,7 @@ macro "scholastice" : tactic =>
             List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false, forall_eq_or_imp,
             forall_eq, Model.Supponit, Model.Vacuus, Prp.fuit, Prp.erit, Prp.potest,
             Prp.necesse, Prp.tantum, Prp.praeter, Prp.quia, Prp.inquantum, Prp.subCondicione,
-            Prp.incipit, Trm.necessario, Trm.impossibiliter, Prp.verum, Prp.coniunctio,
+            Prp.incipit, Trm.necessario, Trm.impossibiliter, Trm.qui, Prp.verum, Prp.coniunctio,
             Prp.disiunctio, Trm.disiunctus, List.map, Model.Verum.eq_1, Model.Verum.eq_2,
             Model.Verum.eq_3, Model.Verum.eq_4, Model.Verum.eq_5, Model.Verum.eq_6,
             Model.Verum.eq_7, Model.Verum.eq_10, Model.Verum.eq_11, verum_si_praesens,
@@ -371,7 +377,7 @@ macro "scholastice" : tactic =>
             List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false, forall_eq_or_imp,
             forall_eq, Model.Supponit, Model.Vacuus, Prp.fuit, Prp.erit, Prp.potest,
             Prp.necesse, Prp.tantum, Prp.praeter, Prp.quia, Prp.inquantum, Prp.subCondicione,
-            Prp.incipit, Trm.necessario, Trm.impossibiliter, Prp.verum, Prp.coniunctio,
+            Prp.incipit, Trm.necessario, Trm.impossibiliter, Trm.qui, Prp.verum, Prp.coniunctio,
             Prp.disiunctio, Trm.disiunctus, List.map, Model.Verum.eq_1, Model.Verum.eq_2,
             Model.Verum.eq_3, Model.Verum.eq_4, Model.Verum.eq_5, Model.Verum.eq_6,
             Model.Verum.eq_7, Model.Verum.eq_10, Model.Verum.eq_11, verum_si_praesens,
@@ -385,21 +391,21 @@ macro "scholastice" : tactic =>
             List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false, forall_eq_or_imp,
             forall_eq, Model.Supponit, Model.Vacuus, Prp.fuit, Prp.erit, Prp.potest,
             Prp.necesse, Prp.tantum, Prp.praeter, Prp.quia, Prp.inquantum, Prp.subCondicione,
-            Prp.incipit, Trm.necessario, Trm.impossibiliter, Prp.verum, Prp.coniunctio,
+            Prp.incipit, Trm.necessario, Trm.impossibiliter, Trm.qui, Prp.verum, Prp.coniunctio,
             Prp.disiunctio, Trm.disiunctus, List.map, Model.Verum, Model.TrueOf] at *
            grind)
         | (simp only [
             List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false, forall_eq_or_imp,
             forall_eq, Model.Supponit, Model.Vacuus, Prp.fuit, Prp.erit, Prp.potest,
             Prp.necesse, Prp.tantum, Prp.praeter, Prp.quia, Prp.inquantum, Prp.subCondicione,
-            Prp.incipit, Trm.necessario, Trm.impossibiliter, Prp.verum, Prp.coniunctio,
+            Prp.incipit, Trm.necessario, Trm.impossibiliter, Trm.qui, Prp.verum, Prp.coniunctio,
             Prp.disiunctio, Trm.disiunctus, List.map, Model.Verum, Model.TrueOf] at *
            grind [Model.Act])
         | (simp only [
             List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false, forall_eq_or_imp,
             forall_eq, Model.Supponit, Model.Vacuus, Prp.fuit, Prp.erit, Prp.potest,
             Prp.necesse, Prp.tantum, Prp.praeter, Prp.quia, Prp.inquantum, Prp.subCondicione,
-            Prp.incipit, Trm.necessario, Trm.impossibiliter, Prp.verum, Prp.coniunctio,
+            Prp.incipit, Trm.necessario, Trm.impossibiliter, Trm.qui, Prp.verum, Prp.coniunctio,
             Prp.disiunctio, Trm.disiunctus, List.map, Model.Verum, Model.TrueOf, Model.Act] at *
            grind)
         | grind))

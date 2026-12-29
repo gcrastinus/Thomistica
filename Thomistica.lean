@@ -13,5 +13,6 @@ import Thomistica.Exponibilia
 import Thomistica.Consequentia
 import Thomistica.Modalia
 import Thomistica.Inductio
+import Thomistica.Relativa
 import Thomistica.Parsons
 import Thomistica.Exempla

@@ -12,7 +12,7 @@ Sources:
 - **Parsons** — T. Parsons, *Articulating Medieval Logic* (2014), used as an outside check on
   empty terms (§1.4, §2.7.3).
 - **JST** — John of St. Thomas, *Outlines of Formal Logic* (the *Summulae* of the *Ars
-  Logica*), tr. F. C. Wade (1955): II.15 appellation, II.20–22 modals, II.23 hypotheticals, II.24 exponibles, III.2–3 induction,
+  Logica*), tr. F. C. Wade (1955): II.13 relatives, II.15 appellation, II.20–22 modals, II.23 hypotheticals, II.24 exponibles, III.2–3 induction,
   III.1 and III.11–13 consequence. Cited by page of the translation.
 
 Core Lean only; no Mathlib. Built with Lean 4.37.1.
@@ -114,6 +114,7 @@ either invalid or beyond the automation; a countermodel settles which.
 | `Consequentia` | division of consequence; the principle *ex vero non sequitur falsum* and its three rules; *a primo ad ultimum*; reduction *per impossibile* (Baroco from Barbara); arguing from conditionals, copulatives and disjunctives; ampliation and restriction |
 | `Modalia` | the four modes and four vowels; *amabimus, edentuli, illiace, purpurea* with their equipollence and opposition; the schemata for divided modals with a common term; reduction to the *de inesse* |
 | `Inductio` | copulatives, disjunctives and disjunct terms of any length; enumerations of singulars; copulative, disjunctive and alternated ascent and descent; induction, and when it is formal; the order of resolution; the defects proper to induction |
+| `Relativa` | the relative of identity as a restricted term (*S qui est R*); its resolution by a copulative, and why not under a distribution; restriction; relatives of diversity and of accident; reciprocals (*se*) and imaged supposition |
 | `Exempla` | worked examples: *Socrates est species*, Homer's blindness, coextensive but not synonymous, exponibles in use |
 
 ## Limits
@@ -124,7 +125,7 @@ either invalid or beyond the automation; a countermodel settles which.
   contexts) is not formalized. Concepts appear only as what a term in simple supposition
   stands for.
 - From John of St. Thomas: supposition, appellation, exponibles and consequence. Not treated:
-  relatives (II.13), the reduction of syllogisms mood by mood (III.7), and the list of fallacies
+  the reduction of syllogisms mood by mood (III.7), and the list of fallacies
   (III.14).
 - Modes quantify over all indices of the model, so *contingens* is the same as *possibile*, as
   Poinsot takes it in II.21; contingency as "possible and not necessary" must be written out.
@@ -133,6 +134,10 @@ either invalid or beyond the automation; a countermodel settles which.
   (`composita_non_infert_divisam`), where Poinsot treats them as equipollent.
 - In `Inductio`, *collected* ascent and descent (*isti sunt duodecim*) is omitted, as are the
   rules for relatives and for oblique cases.
+- Reciprocal relatives need a verb with two terms. The term language is still one-place, so
+  in `Relativa` the verb is a relation supplied alongside the model and those truth conditions
+  are stated as Lean propositions, outside `Prp` and outside `scholastice`. The derivative
+  reciprocal (*mater diligit filium suum*) is not treated.
 - The causal exponent of a reduplicative, `quia R P`, says only that P goes with R in every
   case. That being R is the *reason* for being P is not expressed, so the model cannot tell a
   cause from a necessary concomitant.
