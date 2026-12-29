@@ -115,7 +115,7 @@ either invalid or beyond the automation; a countermodel settles which.
 | `Modalia` | the four modes and four vowels; *amabimus, edentuli, illiace, purpurea* with their equipollence and opposition; the schemata for divided modals with a common term; reduction to the *de inesse* |
 | `Inductio` | copulatives, disjunctives and disjunct terms of any length; enumerations of singulars; copulative, disjunctive and alternated ascent and descent; induction, and when it is formal; the order of resolution; the defects proper to induction |
 | `Relativa` | the relative of identity as a restricted term (*S qui est R*); its resolution by a copulative, and why not under a distribution; restriction; relatives of diversity and of accident; reciprocals (*se*) and imaged supposition, with past, future and modal forms of the verb; the derivative reciprocal (*mater diligit filium suum*) |
-| `Reductio` | every imperfect mood derived from *Barbara, Celarent, Darii, Ferio* by conversion, interchange of premises, a further conclusion, or reduction *per impossibile*, with no appeal to the semantics |
+| `Reductio` | every imperfect mood derived from *Barbara, Celarent, Darii, Ferio* by conversion, interchange of premises, a further conclusion, or reduction *per impossibile*, with no appeal to the semantics; all fifteen reductions *per impossibile* of the verse *Febiferaxis* |
 | `Fallaciae` | the thirteen fallacies, each reduced to its defect of consequence: equivocation, amphibology, composition and division; accident, *secundum quid*, ignoring the issue, begging the question, the consequent, false cause, several questions as one |
 | `Exempla` | worked examples: *Socrates est species*, Homer's blindness, coextensive but not synonymous, exponibles in use |
 
@@ -126,9 +126,6 @@ either invalid or beyond the automation; a countermodel settles which.
 - The mental language of NAA V (phantasms, subjective representational frames, belief
   contexts) is not formalized. Concepts appear only as what a term in simple supposition
   stands for.
-- In `Reductio` every mood has its ostensive reduction (or, for Baroco and Bocardo, its
-  reduction *per impossibile*); of the further *per impossibile* reductions listed by the verse
-  *Febiferaxis* only two specimens are given.
 - Of the fallacies, three are not defects of form and are only partly captured: accent and
   form of diction (as far as they turn on sound or grammar), begging the question (which is
   formally valid; `PetitioPrincipii` only names it), and false cause (the formal case given is

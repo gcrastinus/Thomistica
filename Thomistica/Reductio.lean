@@ -114,6 +114,17 @@ theorem repugnant_OA (N : Model ι) (t : N.Time) :
 theorem repugnant_AO (N : Model ι) (t : N.Time) :
     ¬ (N.Verum (omnis S est P) t ∧ N.Verum (quidam S non est P) t) := fun h => h.2 h.1
 
+theorem repugnant_EI (N : Model ι) (t : N.Time) :
+    ¬ (N.Verum (nullus S est P) t ∧ N.Verum (quidam S est P) t) := fun h => h.1 h.2
+
+theorem repugnant_IE (N : Model ι) (t : N.Time) :
+    ¬ (N.Verum (quidam S est P) t ∧ N.Verum (nullus S est P) t) := fun h => h.2 h.1
+
+/-- Contraries. -/
+theorem repugnant_EA (N : Model ι) (t : N.Time) :
+    ¬ (N.Verum (nullus S est P) t ∧ N.Verum (omnis S est P) t) :=
+  fun ⟨hE, hA⟩ => let ⟨u, hu⟩ := hA.1; hE ⟨u, hu, hA.2 u hu⟩
+
 /-- Contraries. -/
 theorem repugnant_AE (N : Model ι) (t : N.Time) :
     ¬ (N.Verum (omnis S est P) t ∧ N.Verum (nullus S est P) t) :=
@@ -241,20 +252,98 @@ theorem Camenop : [omnis P est M, nullus M est S] ⊨ quidam S non est P :=
 /-! ## Every mood *per impossibile*
 
 "All imperfect syllogisms can be reduced *per impossibile* to the first four modes", by the
-verse *Febiferaxis obit terras spheramque quotannis*, whose vowels name the perfect mood for
-each: A *Barbara*, E *Celarent*, I *Darii*, O *Ferio*.  Two are given as specimens. -/
+verse
 
-/-- **O**bit: the first mood of the second figure goes to *Ferio*.  "Take the contradictory of
-the conclusion and put it in place of the minor; together with the major infer the
-contradictory of the conceded minor." -/
+  *Febiferaxis obit terras spheramque quotannis*,
+
+whose vowels name the perfect mood for each in order: A *Barbara*, E *Celarent*, I *Darii*,
+O *Ferio*.  The opposite inferred is "the contradictory or the contrary of the other conceded
+premise".  Where the perfect mood yields it with the terms transposed, the conclusion is
+converted first, by the property of giving several conclusions. -/
+
+/-! ### *Febiferaxis*: the five indirect moods of the first figure
+
+"Take the contradictory of the conclusion and put it in place of the major, and put the
+conceded major in place of the minor; and infer the contrary of the conceded minor.  However,
+make an exception for *Celantes*." -/
+
+/-- F**e**biferaxis: *Baralipton* to *Celarent*.  The contrary of the minor is inferred. -/
+theorem Baralipton_per_impossibile : [omnis M est P, omnis S est M] ⊨ quidam P est S :=
+  per_impossibile_minorem (alterutra_IE P S) (repugnant_AE S M)
+    (transponere (mutare_conclusionem (Celarent M P S) (conversio_simplex_E M S)))
+
+/-- Feb**i**feraxis: *Celantes* to *Darii*.  The exception: "the conclusion's contradictory,
+since it is particular, ought to be put in place of the minor, and the minor of *Celantes* be
+put for the major and thus infer in *Darii* the contradictory of the conceded major." -/
+theorem Celantes_per_impossibile : [nullus M est P, omnis S est M] ⊨ nullus P est S :=
+  per_impossibile_maiorem (alterutra_EI P S) (repugnant_EI M P)
+    (transponere (mutare_conclusionem (Darii P S M) (conversio_simplex_I P M)))
+
+/-- Febif**e**raxis: *Dabitis* to *Celarent*. -/
+theorem Dabitis_per_impossibile : [omnis M est P, quidam S est M] ⊨ quidam P est S :=
+  per_impossibile_minorem (alterutra_IE P S) (repugnant_IE S M)
+    (transponere (mutare_conclusionem (Celarent M P S) (conversio_simplex_E M S)))
+
+/-- Febifer**a**xis: *Fapesmo* to *Barbara*. -/
+theorem Fapesmo_per_impossibile : [omnis M est P, nullus S est M] ⊨ quidam P non est S :=
+  per_impossibile_minorem (alterutra_OA P S) (repugnant_EI S M)
+    (transponere (mutare_conclusionem (Barbara M P S) (conversio_per_accidens_A M S)))
+
+/-- Febiferax**i**s: *Frisesomorum* to *Darii*. -/
+theorem Frisesomorum_per_impossibile : [quidam M est P, nullus S est M] ⊨ quidam P non est S :=
+  per_impossibile_minorem (alterutra_OA P S) (repugnant_EI S M)
+    (transponere (mutare_conclusionem (Darii M P S) (conversio_simplex_I M S)))
+
+/-! ### *Obit terras*: the four moods of the second figure
+
+"Take the contradictory of the conclusion and put it in place of the minor; together with the
+major of the syllogism infer the contrary or contradictory of the conceded minor." -/
+
+/-- **O**bit: *Cesare* to *Ferio*. -/
 theorem Cesare_per_impossibile : [nullus P est M, omnis S est M] ⊨ nullus S est P :=
   per_impossibile_minorem (alterutra_EI S P) (repugnant_AO S M) (Ferio S P M)
 
-/-- Sph**e**ramque: the first mood of the third figure goes to *Celarent*.  "Take the
-contradictory of the conclusion and put it in place of the major; and with the same minor infer
-the contradictory or the contrary of the conceded major."  Here it is the contrary. -/
+/-- Ob**i**t: *Camestres* to *Darii*. -/
+theorem Camestres_per_impossibile : [omnis P est M, nullus S est M] ⊨ nullus S est P :=
+  per_impossibile_minorem (alterutra_EI S P) (repugnant_EI S M) (Darii S P M)
+
+/-- T**e**rras: *Festino* to *Celarent*. -/
+theorem Festino_per_impossibile : [nullus P est M, quidam S est M] ⊨ quidam S non est P :=
+  per_impossibile_minorem (alterutra_OA S P) (repugnant_IE S M) (Celarent S P M)
+
+/-- Terr**a**s: *Baroco* to *Barbara*.  This is its only reduction, given above. -/
+theorem Baroco_per_impossibile : [omnis P est M, quidam S non est M] ⊨ quidam S non est P :=
+  Baroco S M P
+
+/-! ### *Spheramque quotannis*: the six moods of the third figure
+
+"Take the contradictory of the conclusion and put it in place of the major; and with the same
+minor infer the contradictory or the contrary of the conceded major."  The verse takes the
+moods in the order *Darapti, Felapton, Disamis, Datisi, Bocardo, Ferison*. -/
+
+/-- Sph**e**ramque: *Darapti* to *Celarent*, by a contrary. -/
 theorem Darapti_per_impossibile : [omnis M est P, omnis M est S] ⊨ quidam S est P :=
   per_impossibile_maiorem (alterutra_IE S P) (repugnant_AE M P) (Celarent M S P)
+
+/-- Spher**a**mque: *Felapton* to *Barbara*, by a contrary. -/
+theorem Felapton_per_impossibile : [nullus M est P, omnis M est S] ⊨ quidam S non est P :=
+  per_impossibile_maiorem (alterutra_OA S P) (repugnant_EA M P) (Barbara M S P)
+
+/-- Spheramqu**e**: *Disamis* to *Celarent*. -/
+theorem Disamis_per_impossibile : [quidam M est P, omnis M est S] ⊨ quidam S est P :=
+  per_impossibile_maiorem (alterutra_IE S P) (repugnant_IE M P) (Celarent M S P)
+
+/-- Qu**o**tannis: *Datisi* to *Ferio*. -/
+theorem Datisi_per_impossibile : [omnis M est P, quidam M est S] ⊨ quidam S est P :=
+  per_impossibile_maiorem (alterutra_IE S P) (repugnant_AO M P) (Ferio M S P)
+
+/-- Quot**a**nnis: *Bocardo* to *Barbara*.  This is its only reduction, given above. -/
+theorem Bocardo_per_impossibile : [quidam M non est P, omnis M est S] ⊨ quidam S non est P :=
+  Bocardo S M P
+
+/-- Quotann**i**s: *Ferison* to *Darii*. -/
+theorem Ferison_per_impossibile : [nullus M est P, quidam M est S] ⊨ quidam S non est P :=
+  per_impossibile_maiorem (alterutra_OA S P) (repugnant_EI M P) (Darii M S P)
 
 end Reductio
 
