@@ -1,0 +1,35 @@
+// Tests for checker.js.  Run with:  node web/test.js
+const TC = require('./checker.js');
+const at=a=>({k:'atom',a}), non=p=>({k:'non',p}), al=p=>({k:'aliud',p}), et=(p,q)=>({k:'et',p,q}), vel=(p,q)=>({k:'vel',p,q});
+const olim=p=>({k:'olim',p}), fut=p=>({k:'fut',p}), poss=p=>({k:'poss',p}), nec=p=>al(poss(al(p))), imp=p=>al(poss(p));
+const A=(s,p)=>({k:'A',s,p}),E=(s,p)=>({k:'E',s,p}),I=(s,p)=>({k:'I',s,p}),O=(s,p)=>({k:'O',s,p});
+const neg=p=>({k:'neg',p}), pet=(p,q)=>({k:'et',p,q}), pvel=(p,q)=>({k:'vel',p,q}), si=(p,q)=>({k:'si',p,q}), pposs=p=>({k:'poss',p}), polim=p=>({k:'olim',p});
+const pnec=p=>neg(pposs(neg(p)));
+const tantum=(S,P)=>pet(I(S,P),E(al(S),P)), praeter=(S,X,P)=>pet(A(et(S,al(X)),P),pet(A(X,S),E(X,P)));
+const quia=(R,P)=>si(I(R,R),A(R,P)), inq=(S,R,P)=>pet(A(S,P),pet(A(S,R),pet(A(R,P),quia(R,P))));
+const fuit=(S,P)=>I(vel(S,olim(S)),olim(P));
+const S=at(0),M=at(1),P=at(2), F={A,E,I,O};
+const figs=[[[M,P],[S,M]],[[P,M],[S,M]],[[M,P],[M,S]],[[P,M],[M,S]]];let n=0,unk=0;
+figs.forEach(fg=>{for(const a of 'AEIO')for(const b of 'AEIO')for(const c of 'AEIO'){const r=TC.check([F[a](...fg[0]),F[b](...fg[1])],F[c](S,P)); if(r.verdict==='valid')n++; if(r.verdict==='unknown')unk++;}});
+console.log('moods valid',n,'unknown',unk);
+const phi=I(S,P), psi=I(M,M);
+const cases=[
+ ['V',[pnec(phi)],pposs(phi)],['V',[pnec(phi),neg(pposs(phi))],phi],['V',[neg(pposs(phi))],pposs(neg(phi))],
+ ['V',[A(S,nec(P))],I(S,poss(P))],['V',[E(S,poss(P))],O(S,nec(P))],['V',[A(S,nec(P))],neg(I(S,imp(P)))],
+ ['V',[A(S,nec(P)),E(S,poss(P))],neg(phi)],['V',[A(S,nec(P))],A(S,P)],['V',[I(S,imp(P))],O(S,P)],
+ ['I',[pposs(phi)],pnec(phi)],['I',[pposs(phi)],phi],['I',[A(S,poss(P))],A(S,nec(P))],['I',[I(S,poss(P))],I(S,P)],
+ ['I',[pet(pposs(phi),pposs(psi))],pposs(pet(phi,psi))],
+ ['V',[I(et(S,olim(M)),P)],pet(I(S,P),I(olim(M),P))],['V',[polim(I(et(S,M),P))],fuit(et(S,M),P)],
+ ['V',[A(et(S,poss(M)),P),I(S,M)],I(S,P)],['I',[I(et(S,olim(M)),P)],I(et(S,M),P)],['I',[fuit(et(S,M),P)],I(S,P)],
+ ['V',[tantum(S,P)],I(S,P)],['V',[tantum(S,P)],A(P,S)],['I',[tantum(S,P)],A(S,P)],['V',[tantum(S,P)],E(al(S),P)],
+ ['V',[praeter(S,M,P)],E(M,P)],['I',[praeter(S,M,P)],A(S,P)],['V',[inq(S,M,P)],A(S,P)],['I',[A(S,P),A(S,M),A(M,P)],inq(S,M,P)],
+ ['I',[E(S,P),I(S,S)],A(S,non(P))],['V',[A(S,non(P))],E(S,P)],['V',[E(S,P),A(S,non(non(S)))],A(S,non(P))],
+ ['V',[pnec(A(S,P))],A(S,P)],['I',[pnec(A(S,S))],A(S,nec(S))],['I',[I(S,poss(non(S)))],pposs(I(S,non(S)))],
+ ['V',[phi],I(S,poss(P))],['I',[I(S,poss(P))],phi],['V',[A(S,nec(P)),A(M,nec(S))],A(M,nec(P))],
+ ['V',[pnec(A(M,P)),pnec(A(S,M))],pnec(A(S,P))],['V',[polim(phi)],pposs(phi)],['I',[pposs(phi)],polim(phi)],
+];
+let bad=0;cases.forEach((c,i)=>{const t0=Date.now();const r=TC.check(c[1],c[2]);const want=c[0]==='V'?'valid':'invalid';
+ if(r.verdict!==want){bad++;console.log('MISMATCH',i,want,r.verdict,r.steps);} if(Date.now()-t0>300)console.log('slow',i,Date.now()-t0,'ms',r.steps);
+});
+console.log('cases',cases.length,'mismatches',bad);
+if (n !== 24 || unk || bad) { console.log('FAILED'); process.exit(1); } else console.log('ok');

@@ -56,6 +56,10 @@ If Lean accepts it, the consequence is formally valid. If `scholastice` is under
 no proof was found; section 4 of the tutorial shows how to refute the consequence with a
 countermodel.
 
+**Without Lean.** [web/](web/) holds a checker for the browser, which decides categorical,
+tensed, modal and exponible consequences in JavaScript and shows a countermodel when one
+fails. It is tested against the library; see its README.
+
 **Use it from another Lean project.** Add this to that project's `lakefile.toml`, then
 `import Thomistica`:
 

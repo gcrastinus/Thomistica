@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Argument checker</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#F6F5F1}
+a{color:#8C1D18}a:hover{color:#5E120F}
+.tc-field{font:500 16px Inter,system-ui,sans-serif;color:#1C1B19;background:#FFFFFF;border:1px solid #B9B5AA;border-radius:6px;min-height:44px;padding:0 12px;box-sizing:border-box}
+.tc-field:focus-visible,.tc-btn:focus-visible{outline:2px solid #8C1D18;outline-offset:2px}
+.tc-btn{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid #B9B5AA;background:#FFFFFF;color:#1C1B19;cursor:pointer}
+.tc-btn:hover{background:#EDEBE4}
+.tc-primary{background:#8C1D18;border-color:#8C1D18;color:#FFFFFF;font-weight:600}
+.tc-primary:hover{background:#6E1612}
+.tc-on{background:#1C1B19;border-color:#1C1B19;color:#FFFFFF}
+.tc-on:hover{background:#1C1B19}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1C1B19; background: #F6F5F1; min-height: 100vh; padding: 48px 24px 72px; box-sizing: border-box">
+<div style="max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px">
+
+<header style="display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #8C1D18">Thomistica</div>
+<h1 style="margin: 0; font-family: 'EB Garamond', Georgia, serif; font-weight: 500; font-size: 48px; line-height: 1.1">Does the conclusion follow?</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.55; color: #45423B; max-width: 680px">Name your terms, state the premises and the conclusion, and check the consequence. Propositions may be categorical, tensed, modal or exponible. If the consequence fails, you are shown a case in which the premises are true and the conclusion false.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px">
+<span id="lang-label" style="font-size: 14px; color: #45423B; margin-right: 4px">Wording</span>
+<button type="button" class="{{latinClass}}" aria-pressed="{{isLatin}}" onClick="{{setLatin}}">Latin</button>
+<button type="button" class="{{englishClass}}" aria-pressed="{{isEnglish}}" onClick="{{setEnglish}}">English</button>
+</div>
+</header>
+
+<section style="background: #FFFFFF; border: 1px solid #DAD6CB; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+<h2 style="margin: 0; font-family: 'EB Garamond', Georgia, serif; font-weight: 500; font-size: 28px">Terms</h2>
+<span style="font-size: 14px; color: #5A564D">Up to five. A term may be empty; nothing is assumed to exist.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<sc-for list="{{terms}}" as="t" hint-placeholder-count="3">
+<div style="display: flex; gap: 4px; align-items: center">
+<input class="tc-field" style="width: 150px" type="text" aria-label="{{t.aria}}" value="{{t.name}}" onChange="{{t.rename}}">
+<sc-if value="{{t.canRemove}}" hint-placeholder-val="{{ true }}">
+<button type="button" class="tc-btn" style="padding: 0 12px" aria-label="{{t.removeAria}}" onClick="{{t.remove}}">Remove</button>
+</sc-if>
+</div>
+</sc-for>
+<sc-if value="{{canAddTerm}}" hint-placeholder-val="{{ true }}">
+<button type="button" class="tc-btn" onClick="{{addTerm}}">Add a term</button>
+</sc-if>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #DAD6CB; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+<h2 style="margin: 0; font-family: 'EB Garamond', Georgia, serif; font-weight: 500; font-size: 28px">Argument</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<span style="font-size: 14px; color: #5A564D">Try</span>
+<sc-for list="{{presets}}" as="ex" hint-placeholder-count="4">
+<button type="button" class="tc-btn" style="min-height: 44px; font-size: 14px" onClick="{{ex.load}}">{{ex.label}}</button>
+</sc-for>
+</div>
+</div>
+
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: {{r.padTop}}; border-top: {{r.borderTop}}">
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: {{r.labelColor}}">{{r.label}}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<select class="tc-field" aria-label="{{r.ariaMode}}" value="{{r.mode}}" onChange="{{r.setMode}}">
+<sc-for list="{{modeOptions}}" as="o" hint-placeholder-count="7">
+<option value="{{o.value}}">{{o.label}}</option>
+</sc-for>
+</select>
+<select class="tc-field" aria-label="{{r.ariaForm}}" value="{{r.form}}" onChange="{{r.setForm}}">
+<sc-for list="{{formOptions}}" as="o" hint-placeholder-count="7">
+<option value="{{o.value}}">{{o.label}}</option>
+</sc-for>
+</select>
+<select class="tc-field" aria-label="{{r.ariaS}}" value="{{r.s}}" onChange="{{r.setS}}">
+<sc-for list="{{termOptions}}" as="o" hint-placeholder-count="6">
+<option value="{{o.value}}">{{o.label}}</option>
+</sc-for>
+</select>
+<sc-if value="{{r.hasThird}}" hint-placeholder-val="{{ false }}">
+<span style="font-family: 'EB Garamond', Georgia, serif; font-size: 20px; font-style: italic">{{r.thirdWord}}</span>
+<select class="tc-field" aria-label="{{r.ariaX}}" value="{{r.x}}" onChange="{{r.setX}}">
+<sc-for list="{{termOptions}}" as="o" hint-placeholder-count="6">
+<option value="{{o.value}}">{{o.label}}</option>
+</sc-for>
+</select>
+</sc-if>
+<sc-if value="{{r.hasCopula}}" hint-placeholder-val="{{ true }}">
+<select class="tc-field" aria-label="{{r.ariaCop}}" value="{{r.cop}}" onChange="{{r.setCop}}">
+<sc-for list="{{r.copOptions}}" as="o" hint-placeholder-count="5">
+<option value="{{o.value}}">{{o.label}}</option>
+</sc-for>
+</select>
+</sc-if>
+<sc-if value="{{r.fixedCopula}}" hint-placeholder-val="{{ false }}">
+<span style="font-family: 'EB Garamond', Georgia, serif; font-size: 20px; font-style: italic; min-width: 40px; text-align: center">{{r.copula}}</span>
+</sc-if>
+<select class="tc-field" aria-label="{{r.ariaP}}" value="{{r.p}}" onChange="{{r.setP}}">
+<sc-for list="{{termOptions}}" as="o" hint-placeholder-count="6">
+<option value="{{o.value}}">{{o.label}}</option>
+</sc-for>
+</select>
+<sc-if value="{{r.canRemove}}" hint-placeholder-val="{{ false }}">
+<button type="button" class="tc-btn" style="padding: 0 12px" aria-label="{{r.removeAria}}" onClick="{{r.remove}}">Remove</button>
+</sc-if>
+</div>
+<div style="font-family: 'EB Garamond', Georgia, serif; font-size: 22px; line-height: 1.35; color: #1C1B19">{{r.sentence}}</div>
+</div>
+</sc-for>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding-top: 4px">
+<button type="button" class="tc-btn tc-primary" style="padding: 0 28px; font-size: 16px" onClick="{{check}}">Check the consequence</button>
+<sc-if value="{{canAddPremise}}" hint-placeholder-val="{{ true }}">
+<button type="button" class="tc-btn" onClick="{{addPremise}}">Add a premise</button>
+</sc-if>
+</div>
+</section>
+
+<div aria-live="polite" style="display: flex; flex-direction: column; gap: 32px">
+<sc-if value="{{isValid}}" hint-placeholder-val="{{ false }}">
+<section style="background: #E9F2EE; border: 1px solid #1E5C4A; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #1E5C4A">Valet consequentia</div>
+<h2 style="margin: 0; font-family: 'EB Garamond', Georgia, serif; font-weight: 500; font-size: 32px; color: #143F33">The conclusion follows.</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: #1C1B19; max-width: 680px">There is no case in which these premises are true and the conclusion false, at any time or in any possible situation. The consequence is formal: it holds whatever the terms signify.</p>
+<sc-if value="{{hasMood}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-family: 'EB Garamond', Georgia, serif; font-size: 22px; font-style: italic; color: #143F33">{{moodLine}}</p>
+</sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{isInvalid}}" hint-placeholder-val="{{ false }}">
+<section style="background: #FFFFFF; border: 2px solid #8C1D18; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #8C1D18">Non valet consequentia</div>
+<h2 style="margin: 0; font-family: 'EB Garamond', Georgia, serif; font-weight: 500; font-size: 32px">The conclusion does not follow.</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; max-width: 680px">{{caseIntro}}</p>
+<sc-for list="{{caseTimes}}" as="tm" hint-placeholder-count="1">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline">
+<h3 style="margin: 0; font-family: 'EB Garamond', Georgia, serif; font-weight: 600; font-size: 22px">{{tm.title}}</h3>
+<span style="font-size: 14px; color: #5A564D">{{tm.note}}</span>
+</div>
+<div style="overflow-x: auto">
+<table style="border-collapse: collapse; font-size: 16px; min-width: 320px">
+<thead>
+<tr>
+<th scope="col" style="text-align: left; padding: 8px 16px 8px 0; border-bottom: 1px solid #1C1B19; font-weight: 600">Thing</th>
+<sc-for list="{{caseHead}}" as="h" hint-placeholder-count="3">
+<th scope="col" style="text-align: left; padding: 8px 16px; border-bottom: 1px solid #1C1B19; font-weight: 600">{{h.name}}</th>
+</sc-for>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{tm.rows}}" as="c" hint-placeholder-count="2">
+<tr>
+<th scope="row" style="text-align: left; padding: 8px 16px 8px 0; border-bottom: 1px solid #DAD6CB; font-family: 'EB Garamond', Georgia, serif; font-style: italic; font-size: 20px; font-weight: 400">{{c.name}}</th>
+<sc-for list="{{c.cells}}" as="cell" hint-placeholder-count="3">
+<td style="padding: 8px 16px; border-bottom: 1px solid #DAD6CB; font-weight: {{cell.weight}}; color: {{cell.color}}">{{cell.text}}</td>
+</sc-for>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</div>
+</sc-for>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{caseLines}}" as="l" hint-placeholder-count="3">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline">
+<span style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; min-width: 56px; color: {{l.color}}">{{l.verdict}}</span>
+<span style="font-family: 'EB Garamond', Georgia, serif; font-size: 20px">{{l.sentence}}</span>
+<span style="font-size: 14px; color: #5A564D">{{l.why}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{isUnknown}}" hint-placeholder-val="{{ false }}">
+<section style="background: #FFFFFF; border: 2px solid #5A564D; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #45423B">Non liquet</div>
+<h2 style="margin: 0; font-family: 'EB Garamond', Georgia, serif; font-weight: 500; font-size: 32px">Not decided here.</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; max-width: 680px">No case against the consequence was found among those with up to five things and four times, but the search could not be completed, so this is not a proof. The Lean statement below can settle it.</p>
+</section>
+</sc-if>
+
+<sc-if value="{{hasResult}}" hint-placeholder-val="{{ false }}">
+<section style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+<h2 style="margin: 0; font-family: 'EB Garamond', Georgia, serif; font-weight: 500; font-size: 24px">The same claim in Lean</h2>
+<button type="button" class="tc-btn" style="font-size: 14px" onClick="{{copyLean}}">{{copyLabel}}</button>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #45423B; max-width: 680px">{{leanNote}}</p>
+<pre style="margin: 0; background: #1C1B19; color: #F6F5F1; border-radius: 8px; padding: 16px 20px; font: 14px/1.6 ui-monospace, 'SF Mono', Menlo, monospace; overflow-x: auto; white-space: pre">{{leanText}}</pre>
+</section>
+</sc-if>
+</div>
+
+<footer style="border-top: 1px solid #DAD6CB; padding-top: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.55; color: #45423B; max-width: 720px">
+<p style="margin: 0"><strong style="color: #1C1B19">How propositions are read.</strong> An affirmative is false when its subject is empty; a negative is then true. So “every S is P” implies that there is an S, and “some S is not P” does not.</p>
+<p style="margin: 0"><strong style="color: #1C1B19">Tense and mode.</strong> A past or future copula ampliates the subject: “some S was P” is “what is or was S, was P”. “Possibly” and “necessarily” on the copula give the divided sense; the modes placed before a whole proposition give the composite sense. Possibility and necessity range over every time and situation.</p>
+<p style="margin: 0"><strong style="color: #1C1B19">Exponibles and infinite terms.</strong> “Only S is P” is expounded as “an S is P, and nothing other than an S is P”; exceptives and reduplicatives as John of St. Thomas expounds them. A term “non-P” is true only of what exists and is not P.</p>
+<p style="margin: 0"><strong style="color: #1C1B19">How it is checked.</strong> This page works in your browser. It either shows that no case against the consequence can be constructed, or constructs one and verifies it. The Lean statement shown with each result can be checked independently against the Thomistica library.</p>
+</footer>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1600}}'>
+// A tableau decision procedure for the Thomistica semantics (Basic.lean), for terms built from
+// atom, non, et, vel, olim, fut, poss, aliud and propositions A E I O neg et vel si poss olim fut.
+// A closed tableau proves validity. An open, saturated branch is a countermodel, which is then
+// checked by direct evaluation. If the size or step limits are reached the answer is "unknown".
+var TC = (function () {
+  function T(s, f, t, u) { return { k: 'T', s: s, f: f, t: t, u: u }; }
+  function V(s, f, t) { return { k: 'V', s: s, f: f, t: t }; }
+  function F(key, val) { return { k: 'F', key: key, val: val }; }
+  function alts(a) { return { k: 'alts', alts: a }; }
+  function ex(sort, make) { return { k: 'ex', sort: sort, make: make }; }
+  function U(sort, make) { return { k: 'U', sort: sort, make: make }; }
+  function kb(t1, t2) { return 'b|' + t1 + '|' + t2; }
+
+  function expandV(it) {
+    var s = it.s, f = it.f, t = it.t;
+    switch (f.k) {
+      case 'E': return [V(!s, { k: 'I', s: f.s, p: f.p }, t)];
+      case 'O': return [V(!s, { k: 'A', s: f.s, p: f.p }, t)];
+      case 'I':
+        if (s) return [ex('thing', function (u) { return [T(true, f.s, t, u), T(true, f.p, t, u)]; })];
+        return [U('thing', function (u) { return [alts([[T(false, f.s, t, u)], [T(false, f.p, t, u)]])]; })];
+      case 'A':
+        if (s) return [ex('thing', function (u) { return [T(true, f.s, t, u)]; }),
+          U('thing', function (u) { return [alts([[T(false, f.s, t, u)], [T(true, f.p, t, u)]])]; })];
+        return [alts([[U('thing', function (u) { return [T(false, f.s, t, u)]; })],
+          [ex('thing', function (u) { return [T(true, f.s, t, u), T(false, f.p, t, u)]; })]])];
+      case 'neg': return [V(!s, f.p, t)];
+      case 'et': return s ? [V(true, f.p, t), V(true, f.q, t)] : [alts([[V(false, f.p, t)], [V(false, f.q, t)]])];
+      case 'vel': return s ? [alts([[V(true, f.p, t)], [V(true, f.q, t)]])] : [V(false, f.p, t), V(false, f.q, t)];
+      case 'si':
+        if (s) return [U('time', function (x) { return [alts([[V(false, f.p, x)], [V(true, f.q, x)]])]; })];
+        return [ex('time', function (x) { return [V(true, f.p, x), V(false, f.q, x)]; })];
+      case 'poss':
+        if (s) return [ex('time', function (x) { return [V(true, f.p, x)]; })];
+        return [U('time', function (x) { return [V(false, f.p, x)]; })];
+      case 'olim':
+        if (s) return [ex('time', function (x) { return [F(kb(x, t), true), V(true, f.p, x)]; })];
+        return [U('time', function (x) { return [alts([[F(kb(x, t), false)], [V(false, f.p, x)]])]; })];
+      case 'fut':
+        if (s) return [ex('time', function (x) { return [F(kb(t, x), true), V(true, f.p, x)]; })];
+        return [U('time', function (x) { return [alts([[F(kb(t, x), false)], [V(false, f.p, x)]])]; })];
+    }
+    throw new Error('prop ' + f.k);
+  }
+  function expandT(it) {
+    var s = it.s, f = it.f, t = it.t, u = it.u;
+    switch (f.k) {
+      case 'atom': return [F('a|' + f.a + '|' + u + '|' + t, s)];
+      case 'non':
+        if (s) return [F('c|' + u + '|' + t, true), T(false, f.p, t, u)];
+        return [alts([[F('c|' + u + '|' + t, false)], [T(true, f.p, t, u)]])];
+      case 'aliud': return [T(!s, f.p, t, u)];
+      case 'et': return s ? [T(true, f.p, t, u), T(true, f.q, t, u)] : [alts([[T(false, f.p, t, u)], [T(false, f.q, t, u)]])];
+      case 'vel': return s ? [alts([[T(true, f.p, t, u)], [T(true, f.q, t, u)]])] : [T(false, f.p, t, u), T(false, f.q, t, u)];
+      case 'poss':
+        if (s) return [ex('time', function (x) { return [T(true, f.p, x, u)]; })];
+        return [U('time', function (x) { return [T(false, f.p, x, u)]; })];
+      case 'olim':
+        if (s) return [ex('time', function (x) { return [F(kb(x, t), true), T(true, f.p, x, u)]; })];
+        return [U('time', function (x) { return [alts([[F(kb(x, t), false)], [T(false, f.p, x, u)]])]; })];
+      case 'fut':
+        if (s) return [ex('time', function (x) { return [F(kb(t, x), true), T(true, f.p, x, u)]; })];
+        return [U('time', function (x) { return [alts([[F(kb(t, x), false)], [T(false, f.p, x, u)]])]; })];
+    }
+    throw new Error('term ' + f.k);
+  }
+
+  function clone(b) {
+    return { nThings: b.nThings, nTimes: b.nTimes, facts: Object.assign({}, b.facts), todo: b.todo.slice(),
+      later: b.later.slice(), exq: b.exq.slice(), univ: b.univ.slice(), done: b.done.slice() };
+  }
+  var CLOSED = 'closed', UNKNOWN = 'unknown';
+
+  function solve(b, lim) {
+    for (;;) {
+      if (++lim.steps > lim.maxSteps) return UNKNOWN;
+      if (b.todo.length) {
+        var it = b.todo.pop();
+        if (it.k === 'F') {
+          if (b.facts.hasOwnProperty(it.key)) { if (b.facts[it.key] !== it.val) return CLOSED; }
+          else b.facts[it.key] = it.val;
+        } else if (it.k === 'V') { Array.prototype.push.apply(b.todo, expandV(it)); }
+        else if (it.k === 'T') { Array.prototype.push.apply(b.todo, expandT(it)); }
+        else if (it.k === 'U') { b.univ.push(it); b.done.push(0); }
+        else if (it.k === 'alts') { b.later.push(it); }
+        else if (it.k === 'ex') { b.exq.push(it); }
+        continue;
+      }
+      var progressed = false;
+      for (var i = 0; i < b.univ.length; i++) {
+        var n = b.univ[i].sort === 'thing' ? b.nThings : b.nTimes;
+        while (b.done[i] < n) { Array.prototype.push.apply(b.todo, b.univ[i].make(b.done[i])); b.done[i]++; progressed = true; }
+      }
+      if (progressed) continue;
+      if (b.later.length) {
+        var a = b.later.pop(), unknown = false;
+        for (var j = 0; j < a.alts.length; j++) {
+          var nb = clone(b); Array.prototype.push.apply(nb.todo, a.alts[j]);
+          var r = solve(nb, lim);
+          if (r === UNKNOWN) unknown = true; else if (r !== CLOSED) return r;
+        }
+        return unknown ? UNKNOWN : CLOSED;
+      }
+      if (b.exq.length) {
+        var e = b.exq.shift(), isThing = e.sort === 'thing';
+        var count = isThing ? b.nThings : b.nTimes, cap = isThing ? lim.maxThings : lim.maxTimes;
+        if (count < cap) {
+          var fb = clone(b);
+          if (isThing) fb.nThings++; else fb.nTimes++;
+          Array.prototype.push.apply(fb.todo, e.make(count));
+          var fr = solve(fb, lim);
+          if (fr !== UNKNOWN) return fr;      // a fresh witness is the most general: closed means closed
+        }
+        for (var o = 0; o < count; o++) {       // otherwise look for a finite case by reusing a witness
+          var rb = clone(b); Array.prototype.push.apply(rb.todo, e.make(o));
+          var rr = solve(rb, lim);
+          if (rr !== UNKNOWN && rr !== CLOSED) return rr;
+        }
+        return UNKNOWN;
+      }
+      return { nThings: b.nThings, nTimes: b.nTimes, facts: b.facts };
+    }
+  }
+
+  // Direct evaluation, clause by clause as in Model.TrueOf and Model.Verum.
+  function fact(m, key) { return m.facts[key] === true; }
+  function trueOf(m, f, t, u) {
+    var x;
+    switch (f.k) {
+      case 'atom': return fact(m, 'a|' + f.a + '|' + u + '|' + t);
+      case 'non': return fact(m, 'c|' + u + '|' + t) && !trueOf(m, f.p, t, u);
+      case 'aliud': return !trueOf(m, f.p, t, u);
+      case 'et': return trueOf(m, f.p, t, u) && trueOf(m, f.q, t, u);
+      case 'vel': return trueOf(m, f.p, t, u) || trueOf(m, f.q, t, u);
+      case 'poss': for (x = 0; x < m.nTimes; x++) if (trueOf(m, f.p, x, u)) return true; return false;
+      case 'olim': for (x = 0; x < m.nTimes; x++) if (fact(m, kb(x, t)) && trueOf(m, f.p, x, u)) return true; return false;
+      case 'fut': for (x = 0; x < m.nTimes; x++) if (fact(m, kb(t, x)) && trueOf(m, f.p, x, u)) return true; return false;
+    }
+    throw new Error('term ' + f.k);
+  }
+  function verum(m, f, t) {
+    var u, x, some, all;
+    switch (f.k) {
+      case 'A': case 'O':
+        some = false; all = true;
+        for (u = 0; u < m.nThings; u++) if (trueOf(m, f.s, t, u)) { some = true; if (!trueOf(m, f.p, t, u)) all = false; }
+        return f.k === 'A' ? (some && all) : !(some && all);
+      case 'I': case 'E':
+        some = false;
+        for (u = 0; u < m.nThings; u++) if (trueOf(m, f.s, t, u) && trueOf(m, f.p, t, u)) some = true;
+        return f.k === 'I' ? some : !some;
+      case 'neg': return !verum(m, f.p, t);
+      case 'et': return verum(m, f.p, t) && verum(m, f.q, t);
+      case 'vel': return verum(m, f.p, t) || verum(m, f.q, t);
+      case 'si': for (x = 0; x < m.nTimes; x++) if (verum(m, f.p, x) && !verum(m, f.q, x)) return false; return true;
+      case 'poss': for (x = 0; x < m.nTimes; x++) if (verum(m, f.p, x)) return true; return false;
+      case 'olim': for (x = 0; x < m.nTimes; x++) if (fact(m, kb(x, t)) && verum(m, f.p, x)) return true; return false;
+      case 'fut': for (x = 0; x < m.nTimes; x++) if (fact(m, kb(t, x)) && verum(m, f.p, x)) return true; return false;
+    }
+    throw new Error('prop ' + f.k);
+  }
+  function refutes(m, premises, conclusion) {
+    for (var i = 0; i < premises.length; i++) if (!verum(m, premises[i], 0)) return false;
+    return !verum(m, conclusion, 0);
+  }
+  // Drop a thing or a time (never the present, time 0), renumbering the rest.
+  function without(m, sort, id) {
+    var out = { nThings: m.nThings - (sort === 'thing' ? 1 : 0), nTimes: m.nTimes - (sort === 'time' ? 1 : 0), facts: {} };
+    function re(n, isSort) { n = parseInt(n, 10); if (!isSort) return n; if (n === id) return -1; return n > id ? n - 1 : n; }
+    Object.keys(m.facts).forEach(function (key) {
+      var p = key.split('|'), a, b;
+      if (p[0] === 'a') { a = re(p[2], sort === 'thing'); b = re(p[3], sort === 'time'); if (a >= 0 && b >= 0) out.facts['a|' + p[1] + '|' + a + '|' + b] = m.facts[key]; }
+      else if (p[0] === 'c') { a = re(p[1], sort === 'thing'); b = re(p[2], sort === 'time'); if (a >= 0 && b >= 0) out.facts['c|' + a + '|' + b] = m.facts[key]; }
+      else { a = re(p[1], sort === 'time'); b = re(p[2], sort === 'time'); if (a >= 0 && b >= 0) out.facts[kb(a, b)] = m.facts[key]; }
+    });
+    return out;
+  }
+  function shrink(m, premises, conclusion) {
+    for (var changed = true; changed;) {
+      changed = false;
+      for (var u = m.nThings - 1; u >= 0 && !changed; u--) { var a = without(m, 'thing', u); if (refutes(a, premises, conclusion)) { m = a; changed = true; } }
+      for (var t = m.nTimes - 1; t >= 1 && !changed; t--) { var b = without(m, 'time', t); if (refutes(b, premises, conclusion)) { m = b; changed = true; } }
+    }
+    return m;
+  }
+  // -> { verdict: 'valid' } | { verdict: 'invalid', model } | { verdict: 'unknown' }
+  function check(premises, conclusion, opts) {
+    opts = opts || {};
+    var lim = { steps: 0, maxSteps: opts.maxSteps || 400000, maxThings: opts.maxThings || 5, maxTimes: opts.maxTimes || 4 };
+    var b = { nThings: 0, nTimes: 1, facts: {}, todo: [], later: [], exq: [], univ: [], done: [] };
+    premises.forEach(function (p) { b.todo.push(V(true, p, 0)); });
+    b.todo.push(V(false, conclusion, 0));
+    var r = solve(b, lim);
+    if (r === CLOSED) return { verdict: 'valid', steps: lim.steps };
+    if (r === UNKNOWN) return { verdict: 'unknown', steps: lim.steps };
+    if (!refutes(r, premises, conclusion)) return { verdict: 'unknown', steps: lim.steps, bug: true };
+    return { verdict: 'invalid', model: shrink(r, premises, conclusion), steps: lim.steps };
+  }
+  return { check: check, verum: verum, trueOf: trueOf };
+})();
+
+var MOODS = {
+  'AAA-1':'Barbara','EAE-1':'Celarent','AII-1':'Darii','EIO-1':'Ferio','AAI-1':'Barbari','EAO-1':'Celaront',
+  'EAE-2':'Cesare','AEE-2':'Camestres','EIO-2':'Festino','AOO-2':'Baroco','EAO-2':'Cesaro','AEO-2':'Camestrop',
+  'AAI-3':'Darapti','IAI-3':'Disamis','AII-3':'Datisi','EAO-3':'Felapton','OAO-3':'Bocardo','EIO-3':'Ferison',
+  'AAI-4':'Bramantip','AEE-4':'Camenes','IAI-4':'Dimaris','EAO-4':'Fesapo','EIO-4':'Fresison','AEO-4':'Camenop'
+};
+var WORDS = {
+  la: { ergo:'Ergo',
+    form: { A:'Omnis', E:'Nullus', I:'Quidam', O:'Quidam … non', T:'Tantum', X:'Omnis … praeter', R:'Omnis … inquantum' },
+    cop: { est:'est', fuit:'fuit', erit:'erit', poss:'possibiliter est', nec:'necessario est' },
+    copNeg: { est:'non est', fuit:'non fuit', erit:'non erit', poss:'non possibiliter est', nec:'non necessario est' },
+    mode: { none:'—', nec:'Necesse est:', poss:'Possibile est:', imp:'Impossibile est:', olim:'Fuit ita:', fut:'Erit ita:', neg:'Non:' },
+    praeter:'praeter', inquantum:'inquantum' },
+  en: { ergo:'Therefore',
+    form: { A:'Every', E:'No', I:'Some', O:'Some … not', T:'Only', X:'Every … except', R:'Every … in so far as' },
+    cop: { est:'is', fuit:'was', erit:'will be', poss:'can be', nec:'necessarily is' },
+    copNeg: { est:'is not', fuit:'was not', erit:'will not be', poss:'cannot be', nec:'is not necessarily' },
+    mode: { none:'—', nec:'It is necessary that', poss:'It is possible that', imp:'It is impossible that', olim:'It was the case that', fut:'It will be the case that', neg:'It is not the case that' },
+    praeter:'except', inquantum:'in so far as it is' }
+};
+var FORMS = ['A','E','I','O','T','X','R'], COPS = ['est','fuit','erit','poss','nec'], MODES = ['none','nec','poss','imp','olim','fut','neg'];
+// a row is { mode, form, s, p, cop, x }
+function R(form, s, p, more) { var r = { mode:'none', form:form, s:s, p:p, cop:'est', x:'0' }; if (more) for (var k in more) r[k] = more[k]; return r; }
+var PRESETS = [
+  { label:'Barbara', terms:['homo','animal','substantia'], prem:[R('A','1','2'),R('A','0','1')], concl:R('A','0','2') },
+  { label:'Undistributed middle', terms:['homo','animal','equus'], prem:[R('A','0','1'),R('A','2','1')], concl:R('A','2','0') },
+  { label:'Only', terms:['homo','risibilis'], prem:[R('T','0','1')], concl:R('A','1','0') },
+  { label:'Composite and divided', terms:['sedens','stans'], prem:[R('I','0','1',{cop:'poss'})], concl:R('I','0','1',{mode:'poss'}) },
+  { label:'Past tense', terms:['homo','albus'], prem:[R('I','0','1',{mode:'olim'})], concl:R('I','0','1',{cop:'fuit'}) },
+  { label:'Empty subject', terms:['chimaera','animal'], prem:[R('E','0','1')], concl:R('A','0','1!') }
+];
+function parseTerm(v) { return { atom: parseInt(v, 10), neg: v.charAt(v.length - 1) === '!' }; }
+function termAst(v) { var t = parseTerm(v), a = { k:'atom', a:t.atom }; return t.neg ? { k:'non', p:a } : a; }
+function rowAst(r) {
+  var S = termAst(r.s), P = termAst(r.p), X = termAst(r.x), f;
+  function al(p) { return { k:'aliud', p:p }; }
+  function et(p, q) { return { k:'et', p:p, q:q }; }
+  function c(k, s, p) { return { k:k, s:s, p:p }; }
+  if (r.form === 'T') f = et(c('I', S, P), c('E', al(S), P));
+  else if (r.form === 'X') f = et(c('A', et(S, al(X)), P), et(c('A', X, S), c('E', X, P)));
+  else if (r.form === 'R') f = et(c('A', S, P), et(c('A', S, X), et(c('A', X, P), { k:'si', p:c('I', X, X), q:c('A', X, P) })));
+  else if (r.cop === 'fuit') f = c(r.form, { k:'vel', p:S, q:{ k:'olim', p:S } }, { k:'olim', p:P });
+  else if (r.cop === 'erit') f = c(r.form, { k:'vel', p:S, q:{ k:'fut', p:S } }, { k:'fut', p:P });
+  else if (r.cop === 'poss') f = c(r.form, S, { k:'poss', p:P });
+  else if (r.cop === 'nec') f = c(r.form, S, al({ k:'poss', p:al(P) }));
+  else f = c(r.form, S, P);
+  if (r.mode === 'nec') return { k:'neg', p:{ k:'poss', p:{ k:'neg', p:f } } };
+  if (r.mode === 'poss') return { k:'poss', p:f };
+  if (r.mode === 'imp') return { k:'neg', p:{ k:'poss', p:f } };
+  if (r.mode === 'olim') return { k:'olim', p:f };
+  if (r.mode === 'fut') return { k:'fut', p:f };
+  if (r.mode === 'neg') return { k:'neg', p:f };
+  return f;
+}
+function isCat(r) { return r.form === 'A' || r.form === 'E' || r.form === 'I' || r.form === 'O'; }
+function usesNon(r) { return r.s.indexOf('!') >= 0 || r.p.indexOf('!') >= 0 || (!isCat(r) && r.form !== 'T' && r.x.indexOf('!') >= 0); }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { lang:'la', terms:PRESETS[0].terms.slice(), prem:PRESETS[0].prem.map(function (r) { return R(r.form, r.s, r.p, r); }), concl:R('A','0','2'), result:null, copied:false };
+  }
+  termName(v) {
+    var t = parseTerm(v), n = (this.state.terms[t.atom] || '').trim() || ('term ' + (t.atom + 1));
+    return t.neg ? 'non-' + n : n;
+  }
+  sentence(r, lang) {
+    var w = WORDS[lang], s = this.termName(r.s), p = this.termName(r.p), x = this.termName(r.x), body;
+    if (r.form === 'T') body = w.form.T + ' ' + s + ' ' + w.cop.est + ' ' + p;
+    else if (r.form === 'X') body = w.form.A + ' ' + s + ' ' + w.praeter + ' ' + x + ' ' + w.cop.est + ' ' + p;
+    else if (r.form === 'R') body = lang === 'la' ? 'Omnis ' + s + ' inquantum ' + x + ' est ' + p : 'Every ' + s + ', in so far as it is ' + x + ', is ' + p;
+    else if (r.form === 'O') body = w.form.I + ' ' + s + ' ' + w.copNeg[r.cop] + ' ' + p;
+    else body = w.form[r.form] + ' ' + s + ' ' + w.cop[r.cop] + ' ' + p;
+    if (r.mode === 'none') return body;
+    return w.mode[r.mode] + ' ' + body.charAt(0).toLowerCase() + body.slice(1);
+  }
+  leanIdent(i) {
+    var raw = (this.state.terms[i] || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+    if (!raw || /^[0-9]/.test(raw)) raw = 't' + (i + 1);
+    var reserved = ['omnis','nullus','quidam','est','non','tantum','praeter','inquantum','at','in','end','by','fun','do','if','then','else','from','have','show','let','open','def','theorem','example','variable','vocabulum','import','res'];
+    if (reserved.indexOf(raw) >= 0) raw = raw + '_';
+    for (var j = 0; j < i; j++) if (this.leanIdent(j) === raw) return raw + (i + 1);
+    return raw;
+  }
+  leanTerm(v) { var t = parseTerm(v), n = this.leanIdent(t.atom); return t.neg ? 'non-' + n : n; }
+  leanArg(v) { var t = this.leanTerm(v); return t.indexOf('non-') === 0 ? '(' + t + ')' : t; }
+  leanProp(r) {
+    var s = this.leanTerm(r.s), p = this.leanTerm(r.p), x = this.leanTerm(r.x), sa = this.leanArg(r.s), pa = this.leanArg(r.p), body;
+    var q = { A:'omnis ', E:'nullus ', I:'quidam ', O:'quidam ' }[r.form], cop = r.form === 'O' ? ' non est ' : ' est ';
+    if (r.form === 'T') body = 'tantum ' + s + ' est ' + p;
+    else if (r.form === 'X') body = 'omnis ' + s + ' praeter ' + x + ' est ' + p;
+    else if (r.form === 'R') body = 'omnis ' + s + ' inquantum ' + x + ' est ' + p;
+    else if (r.cop === 'fuit') body = q + '(Trm.vel ' + sa + ' (Trm.olim ' + sa + '))' + cop + '(Trm.olim ' + pa + ')';
+    else if (r.cop === 'erit') body = q + '(Trm.vel ' + sa + ' (Trm.futurum ' + sa + '))' + cop + '(Trm.futurum ' + pa + ')';
+    else if (r.cop === 'poss') body = q + s + cop + '(Trm.possibile ' + pa + ')';
+    else if (r.cop === 'nec') body = q + s + cop + '(Trm.necessario ' + pa + ')';
+    else body = q + s + cop + p;
+    if (r.mode === 'nec') return 'Prp.necesse (' + body + ')';
+    if (r.mode === 'poss') return 'Prp.possibile (' + body + ')';
+    if (r.mode === 'imp') return 'Prp.neg (Prp.possibile (' + body + '))';
+    if (r.mode === 'olim') return 'Prp.olim (' + body + ')';
+    if (r.mode === 'fut') return 'Prp.futurum (' + body + ')';
+    if (r.mode === 'neg') return 'Prp.neg (' + body + ')';
+    return body;
+  }
+  leanText(verdict) {
+    var self = this, names = this.state.terms.map(function (_, i) { return self.leanIdent(i); });
+    var claim = '[' + this.state.prem.map(function (r) { return self.leanProp(r); }).join(',\n     ') + '] ⊨\n    ' + this.leanProp(this.state.concl);
+    var head = 'import Thomistica\nopen Thomistica\n\nvocabulum Res := ' + names.join(', ') + '\n\n';
+    if (verdict === 'invalid') return head + '-- This consequence fails. The tactic cannot prove it:\nexample :\n    ' + claim + ' := by\n  scholastice   -- error';
+    return head + 'example :\n    ' + claim + ' := by\n  scholastice';
+  }
+  mood() {
+    var s = this.state, rows = s.prem.concat([s.concl]);
+    if (s.prem.length !== 2) return null;
+    for (var k = 0; k < rows.length; k++) if (!isCat(rows[k]) || rows[k].cop !== 'est' || rows[k].mode !== 'none' || usesNon(rows[k])) return null;
+    function pr(r) { return { form:r.form, s:parseTerm(r.s).atom, p:parseTerm(r.p).atom }; }
+    var c = pr(s.concl), a = pr(s.prem[0]), b = pr(s.prem[1]), S = c.s, P = c.p;
+    if (S === P) return null;
+    var maj = a, min = b, swapped = false;
+    function has(x, t) { return x.s === t || x.p === t; }
+    if (!(has(a, P) && has(b, S))) { if (has(b, P) && has(a, S)) { maj = b; min = a; swapped = true; } else return null; }
+    var M = maj.s === P ? maj.p : maj.s;
+    if (M === S || M === P || !has(min, M) || !has(min, S) || !has(maj, M)) return null;
+    var fig = maj.s === M ? (min.p === M ? 1 : 3) : (min.p === M ? 2 : 4);
+    var name = MOODS[maj.form + min.form + c.form + '-' + fig];
+    return name ? { name: name, fig: fig, swapped: swapped } : null;
+  }
+  change(patch) { patch.result = null; patch.copied = false; this.setState(patch); }
+  runCheck() {
+    var s = this.state, prem = s.prem.map(rowAst), concl = rowAst(s.concl);
+    var r = TC.check(prem, concl);
+    if (r.verdict === 'invalid') {
+      // prefer a case in which everything exists, when that still refutes the consequence
+      var m = { nThings: r.model.nThings, nTimes: r.model.nTimes, facts: Object.assign({}, r.model.facts) };
+      for (var u = 0; u < m.nThings; u++) for (var t = 0; t < m.nTimes; t++) m.facts['c|' + u + '|' + t] = true;
+      var ok = true;
+      for (var i = 0; i < prem.length; i++) if (!TC.verum(m, prem[i], 0)) ok = false;
+      if (ok && !TC.verum(m, concl, 0)) r.model = m;
+    }
+    this.setState({ result: r, copied: false });
+  }
+  renderVals() {
+    var self = this, s = this.state, lang = s.lang, w = WORDS[lang];
+    var termOptions = [];
+    s.terms.forEach(function (_, i) { termOptions.push({ value: '' + i, label: self.termName('' + i) }); });
+    s.terms.forEach(function (_, i) { termOptions.push({ value: i + '!', label: self.termName(i + '!') }); });
+    function row(r, idx, isConcl) {
+      function set(k) { return function (e) {
+        var v = e.target.value, nr = Object.assign({}, r); nr[k] = v;
+        if (isConcl) self.change({ concl: nr });
+        else { var ps = s.prem.slice(); ps[idx] = nr; self.change({ prem: ps }); }
+      }; }
+      var label = isConcl ? w.ergo : (s.prem.length === 1 ? 'Premise' : 'Premise ' + (idx + 1));
+      var cat = isCat(r), sent = self.sentence(r, lang);
+      return {
+        label: label, labelColor: isConcl ? '#8C1D18' : '#5A564D',
+        padTop: isConcl ? '20px' : '0px', borderTop: isConcl ? '1px solid #1C1B19' : '0px solid transparent',
+        mode: r.mode, form: r.form, s: r.s, p: r.p, x: r.x, cop: r.cop,
+        setMode: set('mode'), setForm: set('form'), setS: set('s'), setP: set('p'), setX: set('x'), setCop: set('cop'),
+        hasThird: r.form === 'X' || r.form === 'R', thirdWord: r.form === 'X' ? w.praeter : w.inquantum,
+        hasCopula: cat, fixedCopula: !cat, copula: w.cop.est,
+        copOptions: COPS.map(function (c) { return { value: c, label: (r.form === 'O' ? w.copNeg : w.cop)[c] }; }),
+        sentence: (isConcl ? w.ergo + ', ' + sent.charAt(0).toLowerCase() + sent.slice(1) : sent) + '.',
+        ariaMode: label + ': mode of the whole proposition', ariaForm: label + ': form', ariaS: label + ': subject', ariaP: label + ': predicate',
+        ariaX: label + ': third term', ariaCop: label + ': copula',
+        canRemove: !isConcl && s.prem.length > 1, removeAria: 'Remove ' + label,
+        remove: function () { self.change({ prem: s.prem.filter(function (_, j) { return j !== idx; }) }); }
+      };
+    }
+    var rows = s.prem.map(function (r, i) { return row(r, i, false); });
+    rows.push(row(s.concl, 0, true));
+    var res = s.result, verdict = res ? res.verdict : null;
+    var isValid = verdict === 'valid', isInvalid = verdict === 'invalid', isUnknown = verdict === 'unknown';
+    var mood = isValid ? this.mood() : null;
+    var caseHead = [], caseTimes = [], caseLines = [], caseIntro = '';
+    if (isInvalid) {
+      var m = res.model, letters = ['a','b','c','d','e','f'], allRows = s.prem.concat([s.concl]);
+      var showExists = allRows.some(usesNon);
+      caseHead = s.terms.map(function (_, i) { return { name: self.termName('' + i) }; });
+      if (showExists) caseHead.push({ name: 'exists' });
+      function tname(t) { return t === 0 ? 'now' : 'time ' + (t + 1); }
+      function cell(yes) { return { text: yes ? 'yes' : 'no', weight: yes ? '600' : '400', color: yes ? '#1C1B19' : '#5A564D' }; }
+      for (var t = 0; t < m.nTimes && m.nThings > 0; t++) {
+        var rel = [];
+        for (var o = 0; o < m.nTimes; o++) {
+          if (o !== t && m.facts['b|' + t + '|' + o] === true) rel.push('before ' + tname(o));
+          if (o !== t && m.facts['b|' + o + '|' + t] === true) rel.push('after ' + tname(o));
+        }
+        if (m.facts['b|' + t + '|' + t] === true) rel.push('before itself');
+        caseTimes.push({
+          title: t === 0 ? (m.nTimes > 1 ? 'Now' : 'The case') : 'Time ' + (t + 1),
+          note: t === 0 ? '' : (rel.length ? rel.join(', ') : 'another possible situation, neither before nor after'),
+          rows: (function (t) { var out = []; for (var u = 0; u < m.nThings; u++) {
+            var cells = s.terms.map(function (_, i) { return cell(m.facts['a|' + i + '|' + u + '|' + t] === true); });
+            if (showExists) cells.push(cell(m.facts['c|' + u + '|' + t] === true));
+            out.push({ name: letters[u] || ('x' + u), cells: cells });
+          } return out; })(t)
+        });
+      }
+      var size = m.nThings === 0 ? 'Suppose nothing at all falls under any of the terms.'
+        : (m.nThings === 1 ? 'Suppose there is just one thing' : 'Suppose there are just ' + m.nThings + ' things')
+          + (m.nTimes > 1 ? ', considered at ' + m.nTimes + ' times or situations, as described below.' : ', as described below.');
+      caseIntro = size + ' Then every premise is true and the conclusion is false:';
+      var prem = s.prem.map(rowAst);
+      s.prem.forEach(function (r) { caseLines.push({ verdict: 'True', color: '#1E5C4A', sentence: self.sentence(r, lang) + '.', why: '' }); });
+      caseLines.push({ verdict: 'False', color: '#8C1D18', sentence: self.sentence(s.concl, lang) + '.', why: '' });
+    }
+    return {
+      rows: rows, termOptions: termOptions,
+      formOptions: FORMS.map(function (f) { return { value: f, label: w.form[f] }; }),
+      modeOptions: MODES.map(function (mo) { return { value: mo, label: w.mode[mo] }; }),
+      isLatin: lang === 'la', isEnglish: lang === 'en',
+      latinClass: 'tc-btn' + (lang === 'la' ? ' tc-on' : ''), englishClass: 'tc-btn' + (lang === 'en' ? ' tc-on' : ''),
+      setLatin: function () { self.setState({ lang: 'la' }); }, setEnglish: function () { self.setState({ lang: 'en' }); },
+      terms: s.terms.map(function (name, i) {
+        return { name: name, aria: 'Term ' + (i + 1), removeAria: 'Remove term ' + (i + 1), canRemove: s.terms.length > 2,
+          rename: function (e) { var ts = s.terms.slice(); ts[i] = e.target.value; self.change({ terms: ts }); },
+          remove: function () {
+            function fix(v) { var t = parseTerm(v); var a = t.atom === i ? 0 : (t.atom > i ? t.atom - 1 : t.atom); return a + (t.neg ? '!' : ''); }
+            function fixRow(r) { return Object.assign({}, r, { s: fix(r.s), p: fix(r.p), x: fix(r.x) }); }
+            self.change({ terms: s.terms.filter(function (_, j) { return j !== i; }), prem: s.prem.map(fixRow), concl: fixRow(s.concl) });
+          } };
+      }),
+      canAddTerm: s.terms.length < 5,
+      addTerm: function () { self.change({ terms: s.terms.concat(['']) }); },
+      canAddPremise: s.prem.length < 4,
+      addPremise: function () { self.change({ prem: s.prem.concat([R('A', '0', '1')]) }); },
+      presets: PRESETS.map(function (p) { return { label: p.label, load: function () {
+        self.change({ terms: p.terms.slice(), prem: p.prem.map(function (r) { return Object.assign({}, r); }), concl: Object.assign({}, p.concl) }); } }; }),
+      check: function () { self.runCheck(); },
+      hasResult: !!res, isValid: isValid, isInvalid: isInvalid, isUnknown: isUnknown,
+      hasMood: !!mood,
+      moodLine: mood ? 'A syllogism in ' + mood.name + ', ' + ['first','second','third','fourth'][mood.fig - 1] + ' figure' + (mood.swapped ? ', with the minor premise stated first.' : '.') : '',
+      caseHead: caseHead, caseTimes: caseTimes, caseLines: caseLines, caseIntro: caseIntro,
+      leanText: res ? this.leanText(verdict) : '',
+      leanNote: isInvalid ? 'In the Thomistica project this statement is rejected: the tactic reports an error, because no proof exists.'
+        : (isValid ? 'Paste this into a file in the Thomistica project. Lean accepts it once the tactic finds the proof, as it does for most forms; a few valid forms need a proof written by hand.'
+          : 'Paste this into a file in the Thomistica project. If Lean accepts it, the consequence holds.'),
+      copyLabel: s.copied ? 'Copied' : 'Copy',
+      copyLean: function () {
+        var text = self.leanText(verdict);
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { self.setState({ copied: true }); }, function () {});
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
