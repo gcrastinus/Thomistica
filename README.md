@@ -114,7 +114,7 @@ either invalid or beyond the automation; a countermodel settles which.
 | `Consequentia` | division of consequence; the principle *ex vero non sequitur falsum* and its three rules; *a primo ad ultimum*; reduction *per impossibile* (Baroco from Barbara); arguing from conditionals, copulatives and disjunctives; ampliation and restriction |
 | `Modalia` | the four modes and four vowels; *amabimus, edentuli, illiace, purpurea* with their equipollence and opposition; the schemata for divided modals with a common term; reduction to the *de inesse* |
 | `Inductio` | copulatives, disjunctives and disjunct terms of any length; enumerations of singulars; copulative, disjunctive and alternated ascent and descent; induction, and when it is formal; the order of resolution; the defects proper to induction |
-| `Relativa` | the relative of identity as a restricted term (*S qui est R*); its resolution by a copulative, and why not under a distribution; restriction; relatives of diversity and of accident; reciprocals (*se*) and imaged supposition |
+| `Relativa` | the relative of identity as a restricted term (*S qui est R*); its resolution by a copulative, and why not under a distribution; restriction; relatives of diversity and of accident; reciprocals (*se*) and imaged supposition, with past, future and modal forms of the verb |
 | `Exempla` | worked examples: *Socrates est species*, Homer's blindness, coextensive but not synonymous, exponibles in use |
 
 ## Limits

@@ -229,4 +229,113 @@ theorem non_reciprocum_resolvitur_per_se (M : Model ι) (S R P : Trm ι) (t : M.
     (u : M.Thing) (hu : M.TrueOf (S.qui R) t u) (hP : M.TrueOf P t u) :
     M.Verum (quidam (S.qui R) est P) t := ⟨u, hu, hP⟩
 
+/-! ## Tense and mode in the reciprocal
+
+The verb is ampliated as a predicate is: *amavit* is true of a pair now if *amat* was true of
+it at some earlier index.  A tensed proposition then follows the common analysis used for
+`Prp.fuit` in `Basic` (JST II.14, II.22; NAA IV §6): the subject is ampliated to "what is or
+was S", and the reciprocal still supposes through its antecedent. -/
+
+section Tempus
+
+variable {M : Model ι}
+
+/-- *V-it*, past: at some earlier index `u` did it to `v`. -/
+def Model.Verbum.olim (V : M.Verbum) : M.Verbum := fun t u v => ∃ t', M.before t' t ∧ V t' u v
+/-- Future. -/
+def Model.Verbum.futurum (V : M.Verbum) : M.Verbum := fun t u v => ∃ t', M.before t t' ∧ V t' u v
+/-- *Potest V-re*: at some index. -/
+def Model.Verbum.possibile (V : M.Verbum) : M.Verbum := fun _ u v => ∃ t', V t' u v
+/-- *Necessario V-t*: at every index. -/
+def Model.Verbum.necessario (V : M.Verbum) : M.Verbum := fun _ u v => ∀ t', V t' u v
+
+variable (M) (V : M.Verbum) (S O : Trm ι) (t : M.Time)
+
+/-- *Quidam S V-it se*: what is or was an S did it to himself. -/
+def Model.QuidamSeFuit : Prop := M.QuidamSe V.olim (.vel S (.olim S)) t
+/-- *Omnis S V-it se*. -/
+def Model.OmnisSeFuit : Prop := M.OmnisSe V.olim (.vel S (.olim S)) t
+/-- *Quidam S V-bit se*. -/
+def Model.QuidamSeErit : Prop := M.QuidamSe V.futurum (.vel S (.futurum S)) t
+/-- *Quidam S potest V-re se*. -/
+def Model.QuidamSePotest : Prop := M.QuidamSe V.possibile (.vel S (.possibile S)) t
+
+/-- The reciprocal keeps its imaged supposition under the past tense: the one who did it and
+the one to whom it was done are the same suppositum of the ampliated antecedent. -/
+theorem se_fuit_iff :
+    M.QuidamSeFuit V S t ↔
+      ∃ u, (M.TrueOf S t u ∨ ∃ t', M.before t' t ∧ M.TrueOf S t' u) ∧
+        ∃ t', M.before t' t ∧ V t' u u := Iff.rfl
+
+/-- If at some past time an S then did it to himself, then an S did it to himself. -/
+theorem olim_se_ad_fuit (h : ∃ t', M.before t' t ∧ M.QuidamSe V S t') : M.QuidamSeFuit V S t := by
+  obtain ⟨t', hb, u, hu, hV⟩ := h
+  exact ⟨u, .inr ⟨t', hb, hu⟩, t', hb, hV⟩
+
+/-- The tensed reciprocal gives the tensed non-reciprocal: who loved himself loved one who is
+or was an S. -/
+theorem se_fuit_ad_quendam (h : M.QuidamSeFuit V S t) :
+    M.QuidamQuendam V.olim (.vel S (.olim S)) (.vel S (.olim S)) t :=
+  quidam_se_ad_quendam M V.olim _ t h
+
+/-- Descent under the ampliated antecedent of a universal carries the reciprocal. -/
+theorem omnis_se_fuit_descensus (h : M.OmnisSeFuit V S t) (u : M.Thing)
+    (hu : M.TrueOf S t u) : ∃ t', M.before t' t ∧ V t' u u := h.2 u (.inl hu)
+
+/-- From act to potency: who does it to himself can do it to himself. -/
+theorem se_ab_esse_ad_posse (h : M.QuidamSe V S t) : M.QuidamSePotest V S t := by
+  obtain ⟨u, hu, hV⟩ := h
+  exact ⟨u, .inl hu, t, hV⟩
+
+/-- From necessity to act. -/
+theorem se_a_necesse_ad_esse (h : M.OmnisSe V.necessario S t) : M.OmnisSe V S t :=
+  ⟨h.1, fun u hu => h.2 u hu t⟩
+
+/-- The modes of the verb are opposed as the modes of a predicate are: what necessarily does
+it to itself is not something that cannot. -/
+theorem se_necessario_possibile (h : M.OmnisSe V.necessario S t) :
+    M.OmnisSe V.possibile S t := ⟨h.1, fun u hu => ⟨t, h.2 u hu t⟩⟩
+
+end Tempus
+
+/-- A two-index model, `false` before `true`, with one thing that always exists. -/
+private def mundusTemporis : Model ι where
+  Thing := Unit
+  Time := Bool
+  before t t' := t = false ∧ t' = true
+  actual _ _ := True
+  real _ _ := True
+  subsistent t _ := t = false
+  real_actual _ := trivial
+  subsistent_real _ := trivial
+  sg _ _ _ := none
+  esse u _ := some u
+  esse_actual := by simp
+  mind _ := False
+  concept _ _ _ := none
+  word _ := none
+
+/-- From the past to the present nothing follows: he loved himself, and does not. -/
+theorem se_fuit_non_est :
+    ∃ (M : Model ι) (V : M.Verbum) (t : M.Time),
+      M.QuidamSeFuit V (.ens .realis) t ∧ ¬ M.QuidamSe V (.ens .realis) t := by
+  refine ⟨mundusTemporis, fun t _ _ => t = false, true,
+    ⟨(), .inl trivial, false, ⟨rfl, rfl⟩, rfl⟩, ?_⟩
+  rintro ⟨_, _, h⟩
+  exact Bool.noConfusion h
+
+/-- The divided sense does not give the composite: what can be an S can do it to itself, and
+yet in no case does something that is then an S do it to itself.  The two potencies are
+realized at different indices. -/
+theorem se_potest_sensus_divisus :
+    ∃ (M : Model ι) (V : M.Verbum) (S : Trm ι) (t : M.Time),
+      M.QuidamSePotest V S t ∧ ¬ ∃ t', M.QuidamSe V S t' := by
+  -- The thing is subsistent at `false` only, and does it to itself at `true` only.
+  refine ⟨mundusTemporis, fun t _ _ => t = true, .ens .primarius, true,
+    ⟨(), .inr ⟨false, rfl⟩, true, rfl⟩, ?_⟩
+  rintro ⟨t', _, hS, hV⟩
+  have h₁ : t' = false := hS
+  have h₂ : t' = true := hV
+  exact Bool.noConfusion (h₁.symm.trans h₂)
+
 end Thomistica
