@@ -1,0 +1,8 @@
+{
+  // Deploys this folder as a static site on Cloudflare.  From web/:  npx wrangler deploy
+  "name": "thomistica",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "."
+  }
+}

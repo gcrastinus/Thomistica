@@ -1,0 +1,8 @@
+# Only index.html, app.js and checker.js are served.
+.wrangler
+wrangler.jsonc
+README.md
+test.js
+crosscheck.js
+form.dc.html
+.DS_Store
