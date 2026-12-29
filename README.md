@@ -12,7 +12,7 @@ Sources:
 - **Parsons** — T. Parsons, *Articulating Medieval Logic* (2014), used as an outside check on
   empty terms (§1.4, §2.7.3).
 - **JST** — John of St. Thomas, *Outlines of Formal Logic* (the *Summulae* of the *Ars
-  Logica*), tr. F. C. Wade (1955): II.13 relatives, II.15 appellation, II.20–22 modals, II.23 hypotheticals, II.24 exponibles, III.2–3 induction, III.7 reduction, III.14 fallacies,
+  Logica*), tr. F. C. Wade (1955): II.13 relatives, II.15 appellation, II.20–22 modals, II.23 hypotheticals, II.24 exponibles, III.2–3 induction, III.7 reduction, III.8 the expository syllogism, III.14 fallacies,
   III.1 and III.11–13 consequence. Cited by page of the translation.
 
 Core Lean only; no Mathlib. Built with Lean 4.37.1.
@@ -116,6 +116,7 @@ either invalid or beyond the automation; a countermodel settles which.
 | `Inductio` | copulatives, disjunctives and disjunct terms of any length; enumerations of singulars; copulative, disjunctive and alternated ascent and descent; induction, and when it is formal; the order of resolution; the defects proper to induction |
 | `Relativa` | the relative of identity as a restricted term (*S qui est R*); its resolution by a copulative, and why not under a distribution; restriction; relatives of diversity and of accident; reciprocals (*se*) and imaged supposition, with past, future and modal forms of the verb; the derivative reciprocal (*mater diligit filium suum*) |
 | `Reductio` | every imperfect mood derived from *Barbara, Celarent, Darii, Ferio* by conversion, interchange of premises, a further conclusion, or reduction *per impossibile*, with no appeal to the semantics; all fifteen reductions *per impossibile* of the verse *Febiferaxis* |
+| `Expositorius` | the expository syllogism in each figure, good wherever the middle is singular, and Poinsot's three cautions: a middle not perfectly singular, a middle standing for different individuals, a negative minor |
 | `Fallaciae` | the thirteen fallacies, each reduced to its defect of consequence: equivocation, amphibology, composition and division; accident, *secundum quid*, ignoring the issue, begging the question, the consequent, false cause, several questions as one |
 | `Exempla` | worked examples: *Socrates est species*, Homer's blindness, coextensive but not synonymous, exponibles in use |
 
