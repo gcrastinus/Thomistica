@@ -75,6 +75,14 @@ td.yes { font-weight: 600; } td.no { color: var(--mute); }
 pre { margin: 0; background: var(--ink); color: var(--paper); border-radius: 8px; padding: 16px 20px; font: 14px/1.6 ui-monospace, 'SF Mono', Menlo, monospace; overflow-x: auto; }
 footer { border-top: 1px solid var(--line); padding-top: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.55; color: var(--soft); max-width: 720px; }
 footer strong { color: var(--ink); }
+textarea.field { width: 100%; min-height: 110px; padding: 12px; font: 400 20px/1.4 var(--serif); resize: vertical; }
+#parsed { display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.5; }
+#parsed:empty { display: none; }
+#parsed .err { color: var(--rubric); font-weight: 500; } #parsed .okline { color: var(--green); font-weight: 600; }
+#parsed q { font-family: var(--serif); font-size: 18px; font-style: italic; quotes: none; }
+details { font-size: 14px; color: var(--soft); } summary { cursor: pointer; font-weight: 500; color: var(--ink); min-height: 32px; }
+.shapes { margin: 8px 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5; }
+.shapes em { font-family: var(--serif); font-size: 17px; color: var(--ink); }
 @media (max-width: 560px) { main { padding: 32px 16px 56px; } .card, .panel { padding: 18px; } .field { font-size: 15px; } }
 </style>
 </head>
@@ -90,6 +98,28 @@ footer strong { color: var(--ink); }
 <button type="button" class="btn" id="lang-en" data-act="lang" data-lang="en" aria-pressed="false">English</button>
 </div>
 </header>
+
+<section class="card" aria-labelledby="h-text">
+<div class="cardhead"><h2 id="h-text">Start from sentences</h2><span class="hint">Optional. Or fill in the form below directly.</span></div>
+<label class="hint" for="text">Write the argument one proposition to a sentence, in English or Latin, with “therefore” or “ergo” before the conclusion.</label>
+<textarea id="text" class="field" rows="4" spellcheck="false" placeholder="Every man is an animal. No animal is a stone. Therefore no man is a stone."></textarea>
+<div class="bar">
+<button type="button" class="btn" data-act="parse">Read into the form</button>
+<span class="hint">The reading is a proposal. Check the terms and propositions before you rely on it.</span>
+</div>
+<div id="parsed" aria-live="polite"></div>
+<details>
+<summary>What it can read</summary>
+<ul class="shapes">
+<li><em>Every / All / No / Some / Not every</em> S <em>is</em> P · <em>Some</em> S <em>is not</em> P · <em>Omnis / Nullus / Quidam / Non omnis</em> S <em>est</em> P</li>
+<li>Copulas: <em>is, was, will be, can be, necessarily is</em> and their negations · <em>est, fuit, erit, possibiliter est, necessario est</em></li>
+<li><em>Only</em> S <em>is</em> P · <em>Every</em> S <em>except</em> X <em>is</em> P · <em>Every</em> S, <em>in so far as it is</em> R, <em>is</em> P · <em>Tantum, praeter, inquantum</em></li>
+<li>Before a whole sentence: <em>It is necessary / possible / impossible that …, It was / will be the case that …, It is not the case that …</em> · <em>Necesse est: …, Possibile est: …, Fuit ita: …</em></li>
+<li>Terms: any word or phrase; <em>non-</em>P for an infinite term. A sentence with no sign of quantity (<em>Socrates is a man</em>) is read as particular.</li>
+</ul>
+<p class="hint">It does not read verbs other than the copula (<em>men love wisdom</em>), relative clauses, or conditionals. Recast those first: <em>every man is a lover of wisdom</em>.</p>
+</details>
+</section>
 
 <section class="card" aria-labelledby="h-terms">
 <div class="cardhead"><h2 id="h-terms">Terms</h2><span class="hint">Up to five. A term may be empty; nothing is assumed to exist.</span></div>
@@ -117,6 +147,7 @@ footer strong { color: var(--ink); }
 </footer>
 </main>
 <script src="checker.js"></script>
+<script src="parser.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

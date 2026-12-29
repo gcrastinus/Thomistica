@@ -254,6 +254,21 @@ document.addEventListener('click', function (e) {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(leanText(state.result.verdict)).then(function () { state.copied = true; renderResult(); }, function () {});
     return;
   }
+  if (act === 'parse') {
+    var out = TP.parse(document.getElementById('text').value), box = document.getElementById('parsed'), h = '';
+    if (!out.ok) {
+      h = out.errors.map(function (er) { return '<div class="err">' + (er.sentence ? '<q>' + esc(er.sentence) + '</q> — ' : '') + esc(er.message) + '</div>'; }).join('');
+      box.innerHTML = h; return;
+    }
+    state.terms = out.terms.slice();
+    state.prem = out.prem.map(function (r) { return R(r.form, r.s, r.p, r); });
+    state.concl = R(out.concl.form, out.concl.s, out.concl.p, out.concl);
+    if (/\b(omnis|omne|nullus|nullum|quidam|ergo|est|tantum)\b/i.test(document.getElementById('text').value)) state.lang = 'la'; else state.lang = 'en';
+    h = '<div class="okline">Read into the form below. Check that this is what you meant.</div>'
+      + out.notes.map(function (n) { return '<div>' + esc(n) + '</div>'; }).join('');
+    box.innerHTML = h; changed(); renderAll();
+    return;
+  }
   if (act === 'addterm') state.terms.push('');
   else if (act === 'rmterm') {
     var fix = function (v) { var p = parseTerm(v), a = p.atom === i ? 0 : (p.atom > i ? p.atom - 1 : p.atom); return a + (p.neg ? '!' : ''); };

@@ -3,6 +3,7 @@
 wrangler.jsonc
 README.md
 test.js
+test-parser.js
 crosscheck.js
 form.dc.html
 .DS_Store

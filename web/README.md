@@ -6,6 +6,8 @@ tensed, modal and exponible propositions in plain JavaScript, with no server.
 | File | What it is |
 |---|---|
 | `checker.js` | The decision procedure. `TC.check(premises, conclusion)` returns `valid`, `invalid` with a countermodel, or `unknown`. |
+| `parser.js` | Reads an argument written in regimented English or Latin into the rows of the form. It recognises fixed sentence shapes only, and returns a note for every choice it made. |
+| `test-parser.js` | Tests for the parser. |
 | `test.js` | Tests: the 24 valid moods out of 256, and 39 modal, tensed and exponible cases taken from the library. |
 | `crosscheck.js` | Compares the checker with Lean on random arguments. |
 | `index.html`, `app.js` | The form as a standalone page: plain HTML and JavaScript, no build step. Serve this folder as static files. |
@@ -50,6 +52,10 @@ npx wrangler deploy
 
 ```bash
 node web/test.js
+```
+
+```bash
+node web/test-parser.js
 ```
 
 ```bash
