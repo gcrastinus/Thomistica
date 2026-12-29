@@ -37,8 +37,8 @@ Then open http://localhost:8790.
 
 ## Deploying
 
-The form is live at https://thomistica.fancy-mud-59ef.workers.dev, a static site on
-Cloudflare. To publish a change, from `web/`:
+The form is live at https://ars-syllogistica.studiuminstitute.org, a static site on
+Cloudflare (the address is set in `wrangler.jsonc`). To publish a change, from `web/`:
 
 ```bash
 npx wrangler deploy

@@ -4,5 +4,8 @@
   "compatibility_date": "2026-12-17",
   "assets": {
     "directory": "."
-  }
+  },
+  "routes": [
+    { "pattern": "ars-syllogistica.studiuminstitute.org", "custom_domain": true }
+  ]
 }
