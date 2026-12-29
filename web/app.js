@@ -266,7 +266,21 @@ document.addEventListener('click', function (e) {
     if (/\b(omnis|omne|nullus|nullum|quidam|ergo|est|tantum)\b/i.test(document.getElementById('text').value)) state.lang = 'la'; else state.lang = 'en';
     h = '<div class="okline">Read into the form below. Check that this is what you meant.</div>'
       + out.notes.map(function (n) { return '<div>' + esc(n) + '</div>'; }).join('');
+    if (out.remarks && out.remarks.length) h += '<div class="remarks"><strong>The assistant’s notes</strong><ul>' + out.remarks.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>';
     box.innerHTML = h; changed(); renderAll();
+    return;
+  }
+  if (act === 'prompt') {
+    var prose = document.getElementById('prose').value.trim();
+    if (!prose) { document.getElementById('prose').focus(); return; }
+    document.getElementById('prompttext').textContent = TPROMPT.build(prose);
+    document.getElementById('promptbox').hidden = false;
+    document.getElementById('copyprompt').textContent = 'Copy the request';
+    return;
+  }
+  if (act === 'copyprompt') {
+    var pt = document.getElementById('prompttext').textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pt).then(function () { t.textContent = 'Copied'; }, function () {});
     return;
   }
   if (act === 'addterm') state.terms.push('');

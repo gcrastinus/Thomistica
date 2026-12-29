@@ -50,6 +50,11 @@ err('Men love wisdom. Therefore some men love wisdom.', 'copula');
 err('Every man is an animal.', 'at least one premise');
 err('Only man was risible. Therefore some man is risible.', 'present tense');
 err('Every a is b. Every c is d. Every e is f. Therefore every a is f.', 'at most five terms');
+const reply = 'Here is the regimentation.\n\n**ARGUMENT**\n1. Every virtue is a habit.\n2. (supplied) Every habit is a quality.\n3. Therefore every virtue is a quality.\n\nNOTES\n- I supplied the premise that every habit is a quality.\n- "Virtue" is taken generally.\n';
+ok(reply, 'none A virtue est habit | none A habit est quality | none A virtue est quality');
+const rr = TP.parse(reply);
+if (!rr.ok || rr.remarks.length !== 2 || !rr.notes.some(x => x.includes('Supplied'))) { bad++; console.log('FAIL reply', rr); }
+ok('```\nARGUMENT:\n- Omnis virtus est habitus.\n- Ergo quidam habitus est virtus.\n```', 'none A virtus est habitus | none I habitus est virtus');
 const n = TP.parse('Socrates is a man. Every man is mortal. Socrates is mortal.');
 if (!n.ok || n.notes.length < 2) { bad++; console.log('FAIL notes', n.notes); }
 console.log(bad ? 'FAILED: ' + bad : 'ok');

@@ -15,7 +15,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 In
 main { max-width: 920px; margin: 0 auto; padding: 48px 24px 72px; display: flex; flex-direction: column; gap: 32px; }
 h1, h2, h3 { font-family: var(--serif); font-weight: 500; margin: 0; }
 h1 { font-size: clamp(34px, 6vw, 48px); line-height: 1.1; }
-h2 { font-size: 28px; }
+h2 { font-size: 28px; line-height: 1.2; }
 p { margin: 0; }
 a { color: var(--rubric); } a:hover { color: #5E120F; }
 .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--rubric); }
@@ -80,6 +80,16 @@ textarea.field { width: 100%; min-height: 110px; padding: 12px; font: 400 20px/1
 #parsed:empty { display: none; }
 #parsed .err { color: var(--rubric); font-weight: 500; } #parsed .okline { color: var(--green); font-weight: 600; }
 #parsed q { font-family: var(--serif); font-size: 18px; font-style: italic; quotes: none; }
+.handoff { display: flex; flex-direction: column; gap: 12px; padding: 8px 0 4px; }
+.handoff p { font-size: 15px; line-height: 1.55; max-width: 680px; }
+.handoff ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 14px; font-size: 15px; line-height: 1.5; color: var(--ink); }
+.handoff li > * + * { margin-top: 8px; }
+.handoff label { display: block; }
+#promptbox { display: flex; flex-direction: column; gap: 8px; } #promptbox[hidden] { display: none; }
+pre.light { background: #F1EFE9; color: var(--ink); border: 1px solid var(--line); max-height: 260px; overflow: auto; white-space: pre-wrap; font-size: 13px; }
+#parsed .remarks { margin-top: 6px; padding: 10px 14px; background: #F1EFE9; border-radius: 6px; }
+#parsed .remarks strong { display: block; margin-bottom: 4px; }
+#parsed ul { margin: 0; padding-left: 20px; }
 details { font-size: 14px; color: var(--soft); } summary { cursor: pointer; font-weight: 500; color: var(--ink); min-height: 32px; }
 .shapes { margin: 8px 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5; }
 .shapes em { font-family: var(--serif); font-size: 17px; color: var(--ink); }
@@ -108,6 +118,22 @@ details { font-size: 14px; color: var(--soft); } summary { cursor: pointer; font
 <span class="hint">The reading is a proposal. Check the terms and propositions before you rely on it.</span>
 </div>
 <div id="parsed" aria-live="polite"></div>
+<details id="prose-help">
+<summary>Starting from ordinary prose? Get help from an AI assistant</summary>
+<div class="handoff">
+<p>Resolving an argument into form is a work of interpretation. An AI assistant can propose a reading; you judge it. This page sends nothing anywhere: you carry the text to an assistant of your own choosing.</p>
+<ol>
+<li><label for="prose">Paste the argument as you found it.</label>
+<textarea id="prose" class="field" rows="4" spellcheck="false" placeholder="Since virtue is a habit, and nothing that is a habit comes to us by nature, virtue cannot come to us by nature."></textarea></li>
+<li><button type="button" class="btn" data-act="prompt">Prepare the request</button>
+<div id="promptbox" hidden>
+<div class="bar"><button type="button" class="btn small" data-act="copyprompt" id="copyprompt">Copy the request</button><span class="hint">Paste it into Claude, ChatGPT or another assistant.</span></div>
+<pre id="prompttext" class="light" tabindex="0"></pre>
+</div></li>
+<li>Copy the assistant’s whole reply into the box above, under “Start from sentences”, and press “Read into the form”. Its notes, and any premise it supplied, are shown for you to accept or reject.</li>
+</ol>
+</div>
+</details>
 <details>
 <summary>What it can read</summary>
 <ul class="shapes">
@@ -148,6 +174,7 @@ details { font-size: 14px; color: var(--soft); } summary { cursor: pointer; font
 </main>
 <script src="checker.js"></script>
 <script src="parser.js"></script>
+<script src="prompt.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

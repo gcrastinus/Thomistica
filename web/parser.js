@@ -48,6 +48,20 @@ var TP = (function () {
   function splitSentences(text) {
     return text.split(/[.;!?\n]+/).map(clean).filter(function (s) { return s.length > 0; });
   }
+  // An AI assistant's reply, in the layout the page's prompt asks for: the lines under ARGUMENT
+  // are the propositions and the lines under NOTES are its remarks.  List markers, emphasis
+  // and code fences are dropped.  Text with no ARGUMENT heading is taken as it stands.
+  function unwrap(text) {
+    var lines = text.replace(/```[a-z]*/gi, '').replace(/\*\*|__/g, '').split('\n'), arg = [], remarks = [], where = null, found = false;
+    lines.forEach(function (line) {
+      var l = line.trim();
+      if (/^#*\s*ARGUMENT\s*:?$/i.test(l)) { where = 'arg'; found = true; return; }
+      if (/^#*\s*NOTES\s*:?$/i.test(l)) { where = 'notes'; return; }
+      if (where === 'arg') arg.push(l); else if (where === 'notes' && l) remarks.push(l.replace(/^[-*•]\s+/, ''));
+    });
+    if (!found) { arg = lines; remarks = []; }
+    return { text: arg.map(function (l) { return l.replace(/^\s*(?:\d+[.)]|[-*•])\s+/, ''); }).join('\n'), remarks: remarks };
+  }
   // English plurals after a plural copula: "animals" is the term "animal"
   function singular(name) {
     if (IRREGULAR[name]) return IRREGULAR[name];
@@ -96,7 +110,13 @@ var TP = (function () {
     return { mode: mode, form: form, cop: k.cop, s: termOf(subj, plural), p: termOf(pred, plural), x: third === null ? null : termOf(third, plural) };
   }
   function parse(text) {
-    var notes = [], errors = [], sentences = splitSentences(text || '');
+    var notes = [], errors = [], un = unwrap(text || ''), supplied = [];
+    var sentences = splitSentences(un.text).map(function (s) {
+      var m = /^\(?\[?supplied\]?\)?[:,]?\s+/i.exec(s);
+      if (m) { s = s.slice(m[0].length); supplied.push(s); }
+      return s;
+    });
+    supplied.forEach(function (s) { notes.push('Supplied, not stated in the original: “' + s + '”. Decide whether you grant it; remove it from the form if not.'); });
     if (sentences.length < 2) return { ok: false, notes: notes, errors: [{ sentence: '', message: 'Write at least one premise and a conclusion, each as its own sentence.' }] };
     var conclIdx = -1, rows = [];
     sentences.forEach(function (s, i) {
@@ -132,7 +152,7 @@ var TP = (function () {
     if (terms.length < 2) terms.push('');
     var concl = out[conclIdx], prem = out.filter(function (_, i) { return i !== conclIdx; });
     if (conclIdx !== sentences.length - 1) notes.push('The conclusion was not stated last; I moved it to the end.');
-    return { ok: true, terms: terms, prem: prem, concl: concl, notes: notes };
+    return { ok: true, terms: terms, prem: prem, concl: concl, notes: notes, remarks: un.remarks };
   }
   return { parse: parse };
 })();

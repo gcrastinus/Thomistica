@@ -7,6 +7,7 @@ tensed, modal and exponible propositions in plain JavaScript, with no server.
 |---|---|
 | `checker.js` | The decision procedure. `TC.check(premises, conclusion)` returns `valid`, `invalid` with a countermodel, or `unknown`. |
 | `parser.js` | Reads an argument written in regimented English or Latin into the rows of the form. It recognises fixed sentence shapes only, and returns a note for every choice it made. |
+| `prompt.js` | Builds the request a reader gives to an AI assistant of their own choosing, asking it to resolve a prose argument into sentences the parser reads. The page itself calls no model and sends nothing anywhere. |
 | `test-parser.js` | Tests for the parser. |
 | `test.js` | Tests: the 24 valid moods out of 256, and 39 modal, tensed and exponible cases taken from the library. |
 | `crosscheck.js` | Compares the checker with Lean on random arguments. |
