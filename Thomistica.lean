@@ -17,5 +17,6 @@ import Thomistica.Relativa
 import Thomistica.Fallaciae
 import Thomistica.Reductio
 import Thomistica.Expositorius
+import Thomistica.Inventio
 import Thomistica.Parsons
 import Thomistica.Exempla
