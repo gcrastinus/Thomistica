@@ -199,3 +199,12 @@ either invalid or beyond the automation; a countermodel settles which.
 - `non-P` follows NAA IV clause (fs5): it is true only of existing things that are not P.
 - `Privatio` requires a real subject apt for the opposite form. The further condition of SP
   n. 72, that a mind form the concept, is not modelled.
+
+## Licence
+
+Copyright 2026 Timothy Kearns. Released under the [Apache License 2.0](LICENSE).
+
+The comments quote briefly from the sources listed above, chiefly F. C. Wade's translation of
+John of St. Thomas and the writings of Gyula Klima, for the purpose of showing what each
+definition and theorem formalizes. Those quotations remain the property of their authors and
+publishers and are not covered by the licence.

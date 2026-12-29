@@ -1,5 +1,7 @@
 name = "Thomistica"
 version = "0.1.0"
+license = "Apache-2.0"
+description = "Aristotelian-scholastic and Thomistic logic, after Klima and John of St. Thomas, for checking arguments."
 defaultTargets = ["Thomistica", "Tutorial"]
 
 [[lean_lib]]
