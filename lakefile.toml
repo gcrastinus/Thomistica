@@ -1,6 +1,9 @@
 name = "Thomistica"
 version = "0.1.0"
-defaultTargets = ["Thomistica"]
+defaultTargets = ["Thomistica", "Tutorial"]
 
 [[lean_lib]]
 name = "Thomistica"
+
+[[lean_lib]]
+name = "Tutorial"

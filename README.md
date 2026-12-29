@@ -17,13 +17,54 @@ Sources:
 
 Core Lean only; no Mathlib. Built with Lean 4.37.1.
 
-## Building
+## Getting started
 
-```bash
-lake build
+**Read.** Start with [Tutorial.lean](Tutorial.lean): ten short sections that declare terms,
+check a consequence, refute one with a countermodel, and use the library's theorems by name.
+It is part of the build, so everything in it is proved.
+
+**In the browser, nothing to install.** On the repository's GitHub page choose
+*Code → Codespaces → Create codespace*. An editor opens with Lean installed, the library built
+(this takes a few minutes the first time) and the tutorial open.
+
+**On your own machine.**
+
+1. Install [elan](https://github.com/leanprover/elan), the Lean version manager, and
+   [VS Code](https://code.visualstudio.com) with the *Lean 4* extension.
+2. Clone the repository and build it. The right Lean version is downloaded automatically.
+
+   ```bash
+   lake build
+   ```
+
+3. Open the folder in VS Code and open `Tutorial.lean`. Put the cursor inside a proof to see
+   its state; a red underline is something Lean rejects.
+
+**Check an argument of your own.** Make a new file in this folder, for example `Mea.lean`:
+
+```lean
+import Thomistica
+open Thomistica
+
+vocabulum Res := homo, animal, lapis
+
+example : [omnis homo est animal, nullus animal est lapis] ⊨ nullus homo est lapis := by
+  scholastice
 ```
 
-To work interactively, open this folder in VS Code with the Lean 4 extension.
+If Lean accepts it, the consequence is formally valid. If `scholastice` is underlined in red,
+no proof was found; section 4 of the tutorial shows how to refute the consequence with a
+countermodel.
+
+**Use it from another Lean project.** Add this to that project's `lakefile.toml`, then
+`import Thomistica`:
+
+```toml
+[[require]]
+name = "Thomistica"
+git = "https://github.com/gcrastinus/Thomistica"
+rev = "main"
+```
 
 ## The semantics in one page
 

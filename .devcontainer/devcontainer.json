@@ -1,0 +1,13 @@
+{
+  "name": "Thomistica (Lean 4)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "postCreateCommand": "curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none && ~/.elan/bin/lake build",
+  "remoteEnv": { "PATH": "${containerEnv:HOME}/.elan/bin:${containerEnv:PATH}" },
+  "customizations": {
+    "vscode": {
+      "extensions": ["leanprover.lean4"],
+      "settings": { "workbench.startupEditor": "none" }
+    },
+    "codespaces": { "openFiles": ["Tutorial.lean"] }
+  }
+}
