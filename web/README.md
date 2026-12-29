@@ -8,7 +8,8 @@ tensed, modal and exponible propositions in plain JavaScript, with no server.
 | `checker.js` | The decision procedure. `TC.check(premises, conclusion)` returns `valid`, `invalid` with a countermodel, or `unknown`. |
 | `test.js` | Tests: the 24 valid moods out of 256, and 39 modal, tensed and exponible cases taken from the library. |
 | `crosscheck.js` | Compares the checker with Lean on random arguments. |
-| `form.dc.html` | The form itself, as a Claude design-canvas component. It embeds a copy of `checker.js` and needs that canvas's runtime to display; it is kept here as source. |
+| `index.html`, `app.js` | The form as a standalone page: plain HTML and JavaScript, no build step. Serve this folder as static files. |
+| `form.dc.html` | An earlier draft of the form as a Claude design-canvas component, kept for reference. |
 
 ## How it decides
 
@@ -25,6 +26,14 @@ propositions demand them.
   **unknown**. The checker never guesses.
 
 The checker is not itself verified by Lean. The cross-check is the evidence that the two agree.
+
+## Viewing the form locally
+
+```bash
+python3 -m http.server 8790 --directory web
+```
+
+Then open http://localhost:8790.
 
 ## Running the tests
 

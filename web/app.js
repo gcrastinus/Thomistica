@@ -1,0 +1,273 @@
+// The Thomistica argument form.  Plain JavaScript, no build step; needs checker.js loaded first.
+(function () {
+'use strict';
+var MOODS = {
+  'AAA-1':'Barbara','EAE-1':'Celarent','AII-1':'Darii','EIO-1':'Ferio','AAI-1':'Barbari','EAO-1':'Celaront',
+  'EAE-2':'Cesare','AEE-2':'Camestres','EIO-2':'Festino','AOO-2':'Baroco','EAO-2':'Cesaro','AEO-2':'Camestrop',
+  'AAI-3':'Darapti','IAI-3':'Disamis','AII-3':'Datisi','EAO-3':'Felapton','OAO-3':'Bocardo','EIO-3':'Ferison',
+  'AAI-4':'Bramantip','AEE-4':'Camenes','IAI-4':'Dimaris','EAO-4':'Fesapo','EIO-4':'Fresison','AEO-4':'Camenop'
+};
+var WORDS = {
+  la: { ergo:'Ergo',
+    form: { A:'Omnis', E:'Nullus', I:'Quidam', O:'Quidam … non', T:'Tantum', X:'Omnis … praeter', R:'Omnis … inquantum' },
+    cop: { est:'est', fuit:'fuit', erit:'erit', poss:'possibiliter est', nec:'necessario est' },
+    copNeg: { est:'non est', fuit:'non fuit', erit:'non erit', poss:'non possibiliter est', nec:'non necessario est' },
+    mode: { none:'—', nec:'Necesse est:', poss:'Possibile est:', imp:'Impossibile est:', olim:'Fuit ita:', fut:'Erit ita:', neg:'Non:' },
+    praeter:'praeter', inquantum:'inquantum' },
+  en: { ergo:'Therefore',
+    form: { A:'Every', E:'No', I:'Some', O:'Some … not', T:'Only', X:'Every … except', R:'Every … in so far as' },
+    cop: { est:'is', fuit:'was', erit:'will be', poss:'can be', nec:'necessarily is' },
+    copNeg: { est:'is not', fuit:'was not', erit:'will not be', poss:'cannot be', nec:'is not necessarily' },
+    mode: { none:'—', nec:'It is necessary that', poss:'It is possible that', imp:'It is impossible that', olim:'It was the case that', fut:'It will be the case that', neg:'It is not the case that' },
+    praeter:'except', inquantum:'in so far as it is' }
+};
+var FORMS = ['A','E','I','O','T','X','R'], COPS = ['est','fuit','erit','poss','nec'], MODES = ['none','nec','poss','imp','olim','fut','neg'];
+// a row is { mode, form, s, p, cop, x }
+function R(form, s, p, more) { var r = { mode:'none', form:form, s:s, p:p, cop:'est', x:'0' }; if (more) for (var k in more) r[k] = more[k]; return r; }
+var PRESETS = [
+  { label:'Barbara', terms:['homo','animal','substantia'], prem:[R('A','1','2'),R('A','0','1')], concl:R('A','0','2') },
+  { label:'Undistributed middle', terms:['homo','animal','equus'], prem:[R('A','0','1'),R('A','2','1')], concl:R('A','2','0') },
+  { label:'Only', terms:['homo','risibilis'], prem:[R('T','0','1')], concl:R('A','1','0') },
+  { label:'Composite and divided', terms:['sedens','stans'], prem:[R('I','0','1',{cop:'poss'})], concl:R('I','0','1',{mode:'poss'}) },
+  { label:'Past tense', terms:['homo','albus'], prem:[R('I','0','1',{mode:'olim'})], concl:R('I','0','1',{cop:'fuit'}) },
+  { label:'Empty subject', terms:['chimaera','animal'], prem:[R('E','0','1')], concl:R('A','0','1!') }
+];
+function parseTerm(v) { return { atom: parseInt(v, 10), neg: v.charAt(v.length - 1) === '!' }; }
+function termAst(v) { var t = parseTerm(v), a = { k:'atom', a:t.atom }; return t.neg ? { k:'non', p:a } : a; }
+function rowAst(r) {
+  var S = termAst(r.s), P = termAst(r.p), X = termAst(r.x), f;
+  function al(p) { return { k:'aliud', p:p }; }
+  function et(p, q) { return { k:'et', p:p, q:q }; }
+  function c(k, s, p) { return { k:k, s:s, p:p }; }
+  if (r.form === 'T') f = et(c('I', S, P), c('E', al(S), P));
+  else if (r.form === 'X') f = et(c('A', et(S, al(X)), P), et(c('A', X, S), c('E', X, P)));
+  else if (r.form === 'R') f = et(c('A', S, P), et(c('A', S, X), et(c('A', X, P), { k:'si', p:c('I', X, X), q:c('A', X, P) })));
+  else if (r.cop === 'fuit') f = c(r.form, { k:'vel', p:S, q:{ k:'olim', p:S } }, { k:'olim', p:P });
+  else if (r.cop === 'erit') f = c(r.form, { k:'vel', p:S, q:{ k:'fut', p:S } }, { k:'fut', p:P });
+  else if (r.cop === 'poss') f = c(r.form, S, { k:'poss', p:P });
+  else if (r.cop === 'nec') f = c(r.form, S, al({ k:'poss', p:al(P) }));
+  else f = c(r.form, S, P);
+  if (r.mode === 'nec') return { k:'neg', p:{ k:'poss', p:{ k:'neg', p:f } } };
+  if (r.mode === 'poss') return { k:'poss', p:f };
+  if (r.mode === 'imp') return { k:'neg', p:{ k:'poss', p:f } };
+  if (r.mode === 'olim') return { k:'olim', p:f };
+  if (r.mode === 'fut') return { k:'fut', p:f };
+  if (r.mode === 'neg') return { k:'neg', p:f };
+  return f;
+}
+function isCat(r) { return r.form === 'A' || r.form === 'E' || r.form === 'I' || r.form === 'O'; }
+function usesNon(r) { return r.s.indexOf('!') >= 0 || r.p.indexOf('!') >= 0 || (!isCat(r) && r.form !== 'T' && r.x.indexOf('!') >= 0); }
+
+
+var state = { lang:'la', terms:PRESETS[0].terms.slice(), prem:PRESETS[0].prem.map(function (r) { return Object.assign({}, r); }),
+  concl:Object.assign({}, PRESETS[0].concl), result:null, copied:false };
+
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+function termName(v) {
+  var t = parseTerm(v), n = (state.terms[t.atom] || '').trim() || ('term ' + (t.atom + 1));
+  return t.neg ? 'non-' + n : n;
+}
+function sentence(r, lang) {
+  var w = WORDS[lang], s = termName(r.s), p = termName(r.p), x = termName(r.x), body;
+  if (r.form === 'T') body = w.form.T + ' ' + s + ' ' + w.cop.est + ' ' + p;
+  else if (r.form === 'X') body = w.form.A + ' ' + s + ' ' + w.praeter + ' ' + x + ' ' + w.cop.est + ' ' + p;
+  else if (r.form === 'R') body = lang === 'la' ? 'Omnis ' + s + ' inquantum ' + x + ' est ' + p : 'Every ' + s + ', in so far as it is ' + x + ', is ' + p;
+  else if (r.form === 'O') body = w.form.I + ' ' + s + ' ' + w.copNeg[r.cop] + ' ' + p;
+  else body = w.form[r.form] + ' ' + s + ' ' + w.cop[r.cop] + ' ' + p;
+  if (r.mode === 'none') return body;
+  return w.mode[r.mode] + ' ' + body.charAt(0).toLowerCase() + body.slice(1);
+}
+function leanIdent(i) {
+  var raw = (state.terms[i] || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+  if (!raw || /^[0-9]/.test(raw)) raw = 't' + (i + 1);
+  var reserved = ['omnis','nullus','quidam','est','non','tantum','praeter','inquantum','at','in','end','by','fun','do','if','then','else','from','have','show','let','open','def','theorem','example','variable','vocabulum','import','res'];
+  if (reserved.indexOf(raw) >= 0) raw = raw + '_';
+  for (var j = 0; j < i; j++) if (leanIdent(j) === raw) return raw + (i + 1);
+  return raw;
+}
+function leanTerm(v) { var t = parseTerm(v), n = leanIdent(t.atom); return t.neg ? 'non-' + n : n; }
+function leanArg(v) { var t = leanTerm(v); return t.indexOf('non-') === 0 ? '(' + t + ')' : t; }
+function leanProp(r) {
+  var s = leanTerm(r.s), p = leanTerm(r.p), x = leanTerm(r.x), sa = leanArg(r.s), pa = leanArg(r.p), body;
+  var q = { A:'omnis ', E:'nullus ', I:'quidam ', O:'quidam ' }[r.form], cop = r.form === 'O' ? ' non est ' : ' est ';
+  if (r.form === 'T') body = 'tantum ' + s + ' est ' + p;
+  else if (r.form === 'X') body = 'omnis ' + s + ' praeter ' + x + ' est ' + p;
+  else if (r.form === 'R') body = 'omnis ' + s + ' inquantum ' + x + ' est ' + p;
+  else if (r.cop === 'fuit') body = q + '(Trm.vel ' + sa + ' (Trm.olim ' + sa + '))' + cop + '(Trm.olim ' + pa + ')';
+  else if (r.cop === 'erit') body = q + '(Trm.vel ' + sa + ' (Trm.futurum ' + sa + '))' + cop + '(Trm.futurum ' + pa + ')';
+  else if (r.cop === 'poss') body = q + s + cop + '(Trm.possibile ' + pa + ')';
+  else if (r.cop === 'nec') body = q + s + cop + '(Trm.necessario ' + pa + ')';
+  else body = q + s + cop + p;
+  var wrap = { nec:['Prp.necesse (', ')'], poss:['Prp.possibile (', ')'], imp:['Prp.neg (Prp.possibile (', '))'], olim:['Prp.olim (', ')'], fut:['Prp.futurum (', ')'], neg:['Prp.neg (', ')'] }[r.mode];
+  return wrap ? wrap[0] + body + wrap[1] : body;
+}
+function leanText(verdict) {
+  var names = state.terms.map(function (_, i) { return leanIdent(i); });
+  var claim = '[' + state.prem.map(leanProp).join(',\n     ') + '] ⊨\n    ' + leanProp(state.concl);
+  var head = 'import Thomistica\nopen Thomistica\n\nvocabulum Res := ' + names.join(', ') + '\n\n';
+  if (verdict === 'invalid') return head + '-- This consequence fails. The tactic cannot prove it:\nexample :\n    ' + claim + ' := by\n  scholastice   -- error';
+  return head + 'example :\n    ' + claim + ' := by\n  scholastice';
+}
+function mood() {
+  var rows = state.prem.concat([state.concl]);
+  if (state.prem.length !== 2) return null;
+  for (var k = 0; k < rows.length; k++) if (!isCat(rows[k]) || rows[k].cop !== 'est' || rows[k].mode !== 'none' || usesNon(rows[k])) return null;
+  function pr(r) { return { form:r.form, s:parseTerm(r.s).atom, p:parseTerm(r.p).atom }; }
+  var c = pr(state.concl), a = pr(state.prem[0]), b = pr(state.prem[1]), S = c.s, P = c.p;
+  if (S === P) return null;
+  var maj = a, min = b, swapped = false;
+  function has(x, t) { return x.s === t || x.p === t; }
+  if (!(has(a, P) && has(b, S))) { if (has(b, P) && has(a, S)) { maj = b; min = a; swapped = true; } else return null; }
+  var M = maj.s === P ? maj.p : maj.s;
+  if (M === S || M === P || !has(min, M) || !has(min, S) || !has(maj, M)) return null;
+  var fig = maj.s === M ? (min.p === M ? 1 : 3) : (min.p === M ? 2 : 4);
+  var name = MOODS[maj.form + min.form + c.form + '-' + fig];
+  return name ? { name: name, fig: fig, swapped: swapped } : null;
+}
+function runCheck() {
+  var prem = state.prem.map(rowAst), concl = rowAst(state.concl), r = TC.check(prem, concl);
+  if (r.verdict === 'invalid') {
+    // prefer a case in which everything exists, when that still refutes the consequence
+    var m = { nThings: r.model.nThings, nTimes: r.model.nTimes, facts: Object.assign({}, r.model.facts) };
+    for (var u = 0; u < m.nThings; u++) for (var t = 0; t < m.nTimes; t++) m.facts['c|' + u + '|' + t] = true;
+    var ok = true;
+    for (var i = 0; i < prem.length; i++) if (!TC.verum(m, prem[i], 0)) ok = false;
+    if (ok && !TC.verum(m, concl, 0)) r.model = m;
+  }
+  state.result = r; state.copied = false;
+}
+
+// ---------- rendering ----------
+function options(list, selected) {
+  return list.map(function (o) { return '<option value="' + esc(o.value) + '"' + (o.value === selected ? ' selected' : '') + '>' + esc(o.label) + '</option>'; }).join('');
+}
+function termOptions() {
+  var out = [];
+  state.terms.forEach(function (_, i) { out.push({ value: '' + i, label: termName('' + i) }); });
+  state.terms.forEach(function (_, i) { out.push({ value: i + '!', label: termName(i + '!') }); });
+  return out;
+}
+function renderTerms() {
+  var h = state.terms.map(function (name, i) {
+    return '<div class="term"><input class="field" type="text" aria-label="Term ' + (i + 1) + '" data-term="' + i + '" value="' + esc(name) + '">'
+      + (state.terms.length > 2 ? '<button type="button" class="btn small" data-act="rmterm" data-i="' + i + '" aria-label="Remove term ' + (i + 1) + '">Remove</button>' : '') + '</div>';
+  }).join('');
+  if (state.terms.length < 5) h += '<button type="button" class="btn" data-act="addterm">Add a term</button>';
+  document.getElementById('terms').innerHTML = h;
+}
+function renderRow(r, idx, isConcl) {
+  var w = WORDS[state.lang], tops = termOptions(), id = isConcl ? 'c' : '' + idx;
+  var label = isConcl ? w.ergo : (state.prem.length === 1 ? 'Premise' : 'Premise ' + (idx + 1));
+  function sel(key, list, aria) { return '<select class="field" data-row="' + id + '" data-key="' + key + '" aria-label="' + esc(label + ': ' + aria) + '">' + options(list, r[key]) + '</select>'; }
+  var sent = sentence(r, state.lang);
+  var h = '<div class="row' + (isConcl ? ' concl' : '') + '"><div class="rowlabel">' + esc(label) + '</div><div class="controls">';
+  h += sel('mode', MODES.map(function (m) { return { value:m, label:w.mode[m] }; }), 'mode of the whole proposition');
+  h += sel('form', FORMS.map(function (f) { return { value:f, label:w.form[f] }; }), 'form');
+  h += sel('s', tops, 'subject');
+  if (r.form === 'X' || r.form === 'R') h += '<span class="word">' + esc(r.form === 'X' ? w.praeter : w.inquantum) + '</span>' + sel('x', tops, 'third term');
+  if (isCat(r)) h += sel('cop', COPS.map(function (c) { return { value:c, label:(r.form === 'O' ? w.copNeg : w.cop)[c] }; }), 'copula');
+  else h += '<span class="word">' + esc(w.cop.est) + '</span>';
+  h += sel('p', tops, 'predicate');
+  if (!isConcl && state.prem.length > 1) h += '<button type="button" class="btn small" data-act="rmprem" data-i="' + idx + '" aria-label="Remove ' + esc(label) + '">Remove</button>';
+  h += '</div><div class="sentence">' + esc((isConcl ? w.ergo + ', ' + sent.charAt(0).toLowerCase() + sent.slice(1) : sent) + '.') + '</div></div>';
+  return h;
+}
+function renderArgument() {
+  var h = state.prem.map(function (r, i) { return renderRow(r, i, false); }).join('') + renderRow(state.concl, 0, true);
+  document.getElementById('rows').innerHTML = h;
+  document.getElementById('addprem').hidden = state.prem.length >= 4;
+  document.getElementById('lang-la').className = 'btn' + (state.lang === 'la' ? ' on' : '');
+  document.getElementById('lang-en').className = 'btn' + (state.lang === 'en' ? ' on' : '');
+  document.getElementById('lang-la').setAttribute('aria-pressed', state.lang === 'la');
+  document.getElementById('lang-en').setAttribute('aria-pressed', state.lang === 'en');
+}
+function renderResult() {
+  var el = document.getElementById('result'), res = state.result, lang = state.lang, h = '';
+  if (!res) { el.innerHTML = ''; return; }
+  if (res.verdict === 'valid') {
+    var md = mood();
+    h += '<section class="panel valid"><div class="eyebrow">Valet consequentia</div><h2>The conclusion follows.</h2>'
+      + '<p>There is no case in which these premises are true and the conclusion false, at any time or in any possible situation. The consequence is formal: it holds whatever the terms signify.</p>'
+      + (md ? '<p class="mood">A syllogism in ' + md.name + ', ' + ['first','second','third','fourth'][md.fig - 1] + ' figure' + (md.swapped ? ', with the minor premise stated first.' : '.') + '</p>' : '') + '</section>';
+  } else if (res.verdict === 'invalid') {
+    var m = res.model, letters = ['a','b','c','d','e','f'], showExists = state.prem.concat([state.concl]).some(usesNon);
+    var heads = state.terms.map(function (_, i) { return termName('' + i); });
+    if (showExists) heads.push('exists');
+    function tname(t) { return t === 0 ? 'now' : 'time ' + (t + 1); }
+    function cell(yes) { return '<td class="' + (yes ? 'yes' : 'no') + '">' + (yes ? 'yes' : 'no') + '</td>'; }
+    var size = m.nThings === 0 ? 'Suppose nothing at all falls under any of the terms.'
+      : (m.nThings === 1 ? 'Suppose there is just one thing' : 'Suppose there are just ' + m.nThings + ' things')
+        + (m.nTimes > 1 ? ', considered at ' + m.nTimes + ' times or situations, as described below.' : ', as described below.');
+    h += '<section class="panel invalid"><div class="eyebrow">Non valet consequentia</div><h2>The conclusion does not follow.</h2><p>' + size + ' Then every premise is true and the conclusion is false:</p>';
+    for (var t = 0; t < m.nTimes && m.nThings > 0; t++) {
+      var rel = [];
+      for (var o = 0; o < m.nTimes; o++) {
+        if (o !== t && m.facts['b|' + t + '|' + o] === true) rel.push('before ' + tname(o));
+        if (o !== t && m.facts['b|' + o + '|' + t] === true) rel.push('after ' + tname(o));
+      }
+      if (m.facts['b|' + t + '|' + t] === true) rel.push('before itself');
+      h += '<div class="time"><h3>' + (t === 0 ? (m.nTimes > 1 ? 'Now' : 'The case') : 'Time ' + (t + 1)) + '</h3>'
+        + (t === 0 ? '' : '<span class="note">' + (rel.length ? rel.join(', ') : 'another possible situation, neither before nor after') + '</span>') + '</div>';
+      h += '<div class="scroll"><table><thead><tr><th scope="col">Thing</th>' + heads.map(function (n) { return '<th scope="col">' + esc(n) + '</th>'; }).join('') + '</tr></thead><tbody>';
+      for (var u = 0; u < m.nThings; u++) {
+        h += '<tr><th scope="row">' + (letters[u] || 'x' + u) + '</th>' + state.terms.map(function (_, i) { return cell(m.facts['a|' + i + '|' + u + '|' + t] === true); }).join('')
+          + (showExists ? cell(m.facts['c|' + u + '|' + t] === true) : '') + '</tr>';
+      }
+      h += '</tbody></table></div>';
+    }
+    h += '<div class="lines">' + state.prem.map(function (r) { return '<div><span class="tv true">True</span><span class="s">' + esc(sentence(r, lang)) + '.</span></div>'; }).join('')
+      + '<div><span class="tv false">False</span><span class="s">' + esc(sentence(state.concl, lang)) + '.</span></div></div></section>';
+  } else {
+    h += '<section class="panel unknown"><div class="eyebrow">Non liquet</div><h2>Not decided here.</h2>'
+      + '<p>No case against the consequence was found among those with up to five things and four times, but the search could not be completed, so this is not a proof. The Lean statement below can settle it.</p></section>';
+  }
+  var note = res.verdict === 'invalid' ? 'In the Thomistica library this statement is rejected: the tactic reports an error, because no proof exists.'
+    : (res.verdict === 'valid' ? 'Paste this into a file in the Thomistica library. Lean accepts it once the tactic finds the proof, as it does for most forms; a few valid forms need a proof written by hand.'
+      : 'Paste this into a file in the Thomistica library. If Lean accepts it, the consequence holds.');
+  h += '<section class="lean"><div class="leanhead"><h2>The same claim in Lean</h2><button type="button" class="btn small" data-act="copy">' + (state.copied ? 'Copied' : 'Copy') + '</button></div>'
+    + '<p>' + note + '</p><pre>' + esc(leanText(res.verdict)) + '</pre></section>';
+  el.innerHTML = h;
+}
+function renderAll() { renderTerms(); renderArgument(); renderResult(); }
+function changed() { state.result = null; state.copied = false; }
+
+// ---------- events ----------
+document.addEventListener('input', function (e) {
+  var t = e.target;
+  if (t.hasAttribute('data-term')) { state.terms[parseInt(t.getAttribute('data-term'), 10)] = t.value; changed(); renderArgument(); renderResult(); }
+});
+document.addEventListener('change', function (e) {
+  var t = e.target;
+  if (!t.hasAttribute('data-row')) return;
+  var id = t.getAttribute('data-row'), r = id === 'c' ? state.concl : state.prem[parseInt(id, 10)];
+  r[t.getAttribute('data-key')] = t.value; changed(); renderArgument(); renderResult();
+  var again = document.querySelector('[data-row="' + id + '"][data-key="' + t.getAttribute('data-key') + '"]');
+  if (again) again.focus();
+});
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-act]');
+  if (!t) return;
+  var act = t.getAttribute('data-act'), i = parseInt(t.getAttribute('data-i'), 10);
+  if (act === 'lang') { state.lang = t.getAttribute('data-lang'); renderArgument(); renderResult(); return; }
+  if (act === 'check') { runCheck(); renderResult(); document.getElementById('result').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' }); return; }
+  if (act === 'copy') {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(leanText(state.result.verdict)).then(function () { state.copied = true; renderResult(); }, function () {});
+    return;
+  }
+  if (act === 'addterm') state.terms.push('');
+  else if (act === 'rmterm') {
+    var fix = function (v) { var p = parseTerm(v), a = p.atom === i ? 0 : (p.atom > i ? p.atom - 1 : p.atom); return a + (p.neg ? '!' : ''); };
+    var fixRow = function (r) { return Object.assign({}, r, { s: fix(r.s), p: fix(r.p), x: fix(r.x) }); };
+    state.terms.splice(i, 1); state.prem = state.prem.map(fixRow); state.concl = fixRow(state.concl);
+  }
+  else if (act === 'addprem') state.prem.push(R('A', '0', '1'));
+  else if (act === 'rmprem') state.prem.splice(i, 1);
+  else if (act === 'preset') {
+    var p = PRESETS[i];
+    state.terms = p.terms.slice(); state.prem = p.prem.map(function (r) { return Object.assign({}, r); }); state.concl = Object.assign({}, p.concl);
+  }
+  changed(); renderAll();
+});
+document.getElementById('presets').innerHTML = PRESETS.map(function (p, i) { return '<button type="button" class="btn small" data-act="preset" data-i="' + i + '">' + esc(p.label) + '</button>'; }).join('');
+renderAll();
+})();
