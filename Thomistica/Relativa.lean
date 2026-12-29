@@ -338,4 +338,101 @@ theorem se_potest_sensus_divisus :
   have h₂ : t' = true := hV
   exact Bool.noConfusion (h₁.symm.trans h₂)
 
+/-! ## The derivative reciprocal: *mater diligit filium suum* (p. 72)
+
+"In *A mother loves her son*, *her* is a reciprocal of a derivative type and, for the
+connotation which it includes, supposes just as its antecedent does.  For *her* connotes
+mother indirectly, that is, the son of the mother."
+
+*Suum* restricts the object to what belongs to the very suppositum of the antecedent of which
+the verb is verified.  The belonging is a second relation, `H t v u`: at `t`, `v` is `u`'s. -/
+
+section Suum
+
+variable (M : Model ι) (V H : M.Verbum) (S O : Trm ι) (t : M.Time)
+
+/-- *Quidam S V O suum*: some mother loves a son of hers. -/
+def Model.QuidamSuum : Prop :=
+  ∃ u, M.TrueOf S t u ∧ ∃ v, M.TrueOf O t v ∧ H t v u ∧ V t u v
+/-- *Omnis S V O suum*: every mother loves a son of hers. -/
+def Model.OmnisSuum : Prop :=
+  (∃ u, M.TrueOf S t u) ∧ ∀ u, M.TrueOf S t u → ∃ v, M.TrueOf O t v ∧ H t v u ∧ V t u v
+/-- *Quidam S V O alicuius S*: the possessive without reciprocation, "a son of some mother". -/
+def Model.QuidamAlicuius : Prop :=
+  ∃ u, M.TrueOf S t u ∧ ∃ v, M.TrueOf O t v ∧ (∃ w, M.TrueOf S t w ∧ H t v w) ∧ V t u v
+
+/-- *Suum* "supposes just as its antecedent does": to descend under the mother is to fix
+whose son is meant. -/
+theorem suum_supponit_per_antecedens (h : M.OmnisSuum V H S O t) (u : M.Thing)
+    (hu : M.Supponit S t u) : ∃ v, M.TrueOf O t v ∧ H t v u ∧ V t u v := h.2 u hu
+
+/-- The derivative reciprocal gives the plain object: she loves a son. -/
+theorem suum_ad_quendam (h : M.QuidamSuum V H S O t) : M.QuidamQuendam V S O t := by
+  obtain ⟨u, hu, v, hv, -, hV⟩ := h
+  exact ⟨u, hu, v, hv, hV⟩
+
+theorem omnis_suum_ad_quendam (h : M.OmnisSuum V H S O t) : M.OmnisQuendam V S O t :=
+  ⟨h.1, fun u hu => let ⟨v, hv, _, hV⟩ := h.2 u hu; ⟨v, hv, hV⟩⟩
+
+/-- And the non-reciprocal possessive: she loves a son of some mother. -/
+theorem suum_ad_alicuius (h : M.QuidamSuum V H S O t) : M.QuidamAlicuius V H S O t := by
+  obtain ⟨u, hu, v, hv, hH, hV⟩ := h
+  exact ⟨u, hu, v, hv, ⟨u, hu, hH⟩, hV⟩
+
+/-- The simple reciprocal is the limiting case, where what is one's own is oneself. -/
+theorem se_ut_suum :
+    M.QuidamSuum V (fun _ v u => v = u) S S t ↔ M.QuidamSe V S t := by
+  constructor
+  · rintro ⟨u, hu, v, -, rfl, hV⟩
+    exact ⟨v, hu, hV⟩
+  · rintro ⟨u, hu, hV⟩
+    exact ⟨u, hu, u, hu, rfl, hV⟩
+
+/-- Tense and mode pass to the derivative reciprocal through the verb: who loves her son can
+love him. -/
+theorem suum_ab_esse_ad_posse (h : M.QuidamSuum V H S O t) :
+    M.QuidamSuum V.possibile H S O t := by
+  obtain ⟨u, hu, v, hv, hH, hV⟩ := h
+  exact ⟨u, hu, v, hv, hH, t, hV⟩
+
+end Suum
+
+/-- Two mothers and their two sons.  A thing is a pair: the first component says whether it is
+a mother, the second which family it belongs to.  Mothers are the subsistent things. -/
+private noncomputable def familiae : Model ι :=
+  Model.entium (Bool × Bool) (fun _ => True) (fun _ => True) (fun u => u.1 = true)
+    (fun _ h => h) (fun _ _ => trivial)
+
+/-- `v` is `u`'s son. -/
+private def filius : (familiae (ι := ι)).Verbum :=
+  fun _ v u => v.1 = false ∧ u.1 = true ∧ v.2 = u.2
+
+/-- From the plain object, or from "a son of some mother", *suum* does not follow: each mother
+may love only the other's son. -/
+theorem alicuius_non_ad_suum :
+    ∃ (M : Model ι) (V H : M.Verbum) (S O : Trm ι) (t : M.Time),
+      M.QuidamAlicuius V H S O t ∧ ¬ M.QuidamSuum V H S O t := by
+  refine ⟨familiae, fun _ u v => u.1 = true ∧ v.1 = false ∧ u.2 ≠ v.2, filius,
+    .ens .primarius, .aliud (.ens .primarius), (), ?_, ?_⟩
+  · exact ⟨(true, true), rfl, (false, false), by simp [Model.TrueOf, familiae, Model.entium],
+      ⟨(true, false), rfl, rfl, rfl, rfl⟩, rfl, rfl, by simp⟩
+  · rintro ⟨u, -, v, -, ⟨-, -, h⟩, -, -, h'⟩
+    exact h' h.symm
+
+/-- The rule of III.3 holds here too: *suum* is not to be resolved before its antecedent.
+"Every mother loves her son" does not give "there is a son whom every mother loves". -/
+theorem suum_non_resolvitur_ante_antecedens :
+    ∃ (M : Model ι) (V H : M.Verbum) (S O : Trm ι) (t : M.Time),
+      M.OmnisSuum V H S O t ∧ ¬ M.QuendamOmnis V S O t := by
+  refine ⟨familiae, fun _ u v => filius () v u, filius,
+    .ens .primarius, .aliud (.ens .primarius), (), ⟨⟨(true, true), rfl⟩, ?_⟩, ?_⟩
+  · rintro ⟨a, b⟩ (hu : a = true)
+    subst hu
+    exact ⟨(false, b), by simp [Model.TrueOf, familiae, Model.entium], ⟨rfl, rfl, rfl⟩,
+      ⟨rfl, rfl, rfl⟩⟩
+  · rintro ⟨v, -, h⟩
+    have h₁ := (h (true, true) rfl).2.2
+    have h₂ := (h (true, false) rfl).2.2
+    exact Bool.noConfusion (h₁.symm.trans h₂)
+
 end Thomistica
