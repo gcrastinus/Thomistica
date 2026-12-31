@@ -17,6 +17,9 @@ var TPOL = (function () {
   var REFL = { itself: 1, himself: 1, herself: 1, themselves: 1, se: 1, seipsum: 1, seipsam: 1 };
   var RELPRON = { who: 1, that: 1, which: 1, qui: 1, quae: 1, quod: 1 };
   var COP = { is: 1, are: 1, est: 1, sunt: 1 };
+  // words that begin a tensed or modal copula or verb
+  var AUX = { was: 1, were: 1, will: 1, can: 1, cannot: 1, must: 1, necessarily: 1, fuit: 1, fuerunt: 1, erit: 1, erunt: 1, potest: 1, possunt: 1, possibiliter: 1, necessario: 1 };
+  var PREPS = { to: 1, from: 1, 'with': 1, 'for': 1, ad: 1, ab: 1, cum: 1 };
   var IRREGULAR = { men: 'man', women: 'woman', people: 'person', children: 'child', hominem: 'homo', homines: 'homo', mulierem: 'mulier', animalia: 'animal' };
 
   function words(s) { return s.replace(/[,;:]/g, ' ').split(/\s+/).filter(Boolean); }
@@ -28,9 +31,12 @@ var TPOL = (function () {
   }
 
   function parse(text, declared) {
-    var notes = [], errors = [], terms = [], names = [], verbs = [], nouns = [];
+    var notes = [], errors = [], terms = [], names = [], verbs = [], nouns = [], prepOf = {};
     (declared || '').split(/[,;\n]+/).map(function (v) { return v.trim().toLowerCase(); }).filter(Boolean).forEach(function (v) {
-      if (/\s+of$/.test(v)) nouns.push(v.replace(/\s+of$/, '')); else verbs.push(v);
+      var parts = v.replace(/\.\.\.|…/g, ' ').split(/\s+/).filter(Boolean);
+      if (/\s+of$/.test(v)) nouns.push(v.replace(/\s+of$/, ''));
+      else if (parts.length === 2 && PREPS[parts[1]]) { verbs.push(parts[0]); prepOf[parts[0]] = parts[1]; }      // "gives to"
+      else verbs.push(v);
     });
     var lowerText = ' ' + text.toLowerCase().replace(/[.,;:!?]/g, ' ') + ' ';
     function termIndex(raw, plural) {
@@ -60,21 +66,21 @@ var TPOL = (function () {
     // A verb that was not declared: in a sentence with no copula, the word before the object's sign.
     sentences.forEach(function (s) {
       var w = words(s.replace(ERGO, '')).map(lower), i;
-      if (w.some(function (x) { return COP[x]; })) return;
-      for (i = 2; i < w.length; i++) if ((DET[w[i]] || REFL[w[i]]) && !DET[w[i - 1]] && !RELPRON[w[i - 1]] && !verbOf(w[i - 1]) && w[i - 1] !== 'not' && w[i - 1] !== 'non' && w[i - 1] !== 'of') {
+      if (w.some(function (x) { return COP[x] || x === 'was' || x === 'were' || x === 'be' || x === 'fuit' || x === 'erit' || x === 'esse'; })) return;
+      for (i = 2; i < w.length; i++) if ((DET[w[i]] || REFL[w[i]]) && !DET[w[i - 1]] && !RELPRON[w[i - 1]] && !verbOf(w[i - 1]) && w[i - 1] !== 'not' && w[i - 1] !== 'non' && w[i - 1] !== 'of' && !PREPS[w[i - 1]] && !AUX[w[i - 1]] && verbs.indexOf(w[i - 1]) < 0) {
         verbs.push(w[i - 1]); notes.push('I took “' + w[i - 1] + '” as a verb.');
       }
     });
 
     function sentence(raw) {
-      var s = raw, mode = null, m, i, nvar = 0, pos = 0, toks, err = null;
+      var s = raw, mode = null, m, i, nvar = 0, pos = 0, toks, err = null, prep = null;
       for (i = 0; i < MODES.length; i++) if ((m = MODES[i][0].exec(s))) { mode = MODES[i][1]; s = s.slice(m[0].length); break; }
       toks = words(s);
       function peek(k) { return pos + (k || 0) < toks.length ? lower(toks[pos + (k || 0)]) : null; }
       function fail(msg) { if (!err) err = msg; return null; }
       function stopsNoun(k) {
         var w = peek(k);
-        return w === null || COP[w] || RELPRON[w] || verbOf(w) || w === 'does' || w === 'do' || w === 'non' || w === 'of' || w === 'to';
+        return w === null || COP[w] || AUX[w] || RELPRON[w] || verbOf(w) || w === 'does' || w === 'do' || w === 'non' || w === 'of' || w === prep;
       }
       // a noun phrase: { name } | { refl } | { det, term | noun+of, rel }
       function NP() {
@@ -99,17 +105,33 @@ var TPOL = (function () {
         if (pos === start) return fail('I expected a name or a term at “' + toks[pos] + '”.');
         return { name: nameOf(toks.slice(start, pos).join(' ')) };
       }
-      // a verb phrase: { neg, verb, obj } | { neg, same, obj } | { neg, term } | { neg, noun, obj }
+      // a verb phrase: { neg, tense, verb, obj, obj2 } | { neg, tense, same, obj } | { neg, tense, term } | { neg, tense, noun, obj }
+      // tense is null, 'olim', 'fut', 'poss' or 'nec'
+      function eat() { for (var k = 0; k < arguments.length; k++) if (peek(k) !== arguments[k]) return false; pos += arguments.length; return true; }
+      function copula() {          // -> { tense, neg } with the copula consumed, or null
+        var save = pos, neg = false, t = null;
+        if (eat('non')) neg = true;
+        if (eat('is', 'necessarily') || eat('are', 'necessarily') || eat('necessarily', 'is') || eat('necessarily', 'are') || eat('must', 'be') || eat('necessario', 'est') || eat('necessario', 'sunt')) t = 'nec';
+        else if (eat('is', 'not', 'necessarily') || eat('are', 'not', 'necessarily')) { t = 'nec'; neg = true; }
+        else if (eat('can', 'not', 'be') || eat('cannot', 'be')) { t = 'poss'; neg = true; }
+        else if (eat('can', 'be') || eat('potest', 'esse') || eat('possunt', 'esse') || eat('possibiliter', 'est') || eat('possibiliter', 'sunt')) t = 'poss';
+        else if (eat('will', 'not', 'be')) { t = 'fut'; neg = true; }
+        else if (eat('will', 'be') || eat('erit') || eat('erunt')) t = 'fut';
+        else if (eat('was') || eat('were') || eat('fuit') || eat('fuerunt')) t = 'olim';
+        else if (eat('is') || eat('are') || eat('est') || eat('sunt')) t = null;
+        else { pos = save; return null; }
+        if (eat('not')) neg = true;
+        return { tense: t, neg: neg };
+      }
       function VP() {
-        var w = peek(), neg = false, v;
+        var w = peek(), neg = false, tense = null, v, c, out;
         if (w === null) return fail('The sentence stops before its verb.');
-        if (COP[w]) {
-          pos++;
-          if (peek() === 'not' || peek() === 'non') { neg = true; pos++; }
+        c = copula();
+        if (c) {
           if ((peek() === 'the' && peek(1) === 'same' && peek(2) === 'as') || (peek() === 'idem' && (peek(1) === 'quod' || peek(1) === 'qui'))) {
-            pos += peek() === 'the' ? 3 : 2; return { neg: neg, same: true, obj: NP() };
+            pos += peek() === 'the' ? 3 : 2; return { neg: c.neg, tense: c.tense, same: true, obj: NP() };
           }
-          if (peek() === 'identical' && peek(1) === 'to') { pos += 2; return { neg: neg, same: true, obj: NP() }; }
+          if (peek() === 'identical' && peek(1) === 'to') { pos += 2; return { neg: c.neg, tense: c.tense, same: true, obj: NP() }; }
           if (peek() === 'a' || peek() === 'an') pos++;
           var start = pos;
           while (pos < toks.length && peek() !== 'of') pos++;
@@ -117,19 +139,24 @@ var TPOL = (function () {
           var pred = toks.slice(start, pos).join(' ');
           if (peek() === 'of') {
             if (nouns.indexOf(pred.toLowerCase()) < 0) { nouns.push(pred.toLowerCase()); notes.push('I took “' + pred + ' of” as a relational noun.'); }
-            pos++; return { neg: neg, noun: pred.toLowerCase(), obj: NP() };
+            pos++; return { neg: c.neg, tense: c.tense, noun: pred.toLowerCase(), obj: NP() };
           }
-          return { neg: neg, term: termIndex(pred, w === 'are' || w === 'sunt') };
+          return { neg: c.neg, tense: c.tense, term: termIndex(pred, /^(are|were|sunt|fuerunt|erunt)$/.test(w)) };
         }
-        if ((w === 'does' || w === 'do') && peek(1) === 'not') { neg = true; pos += 2; }
-        else if (w === 'non') {
-          if (peek(1) === 'est' || peek(1) === 'sunt') { pos++; toks.splice(pos + 1, 0, 'non'); return VP(); }
-          neg = true; pos++;
-        }
+        if (eat('does', 'not') || eat('do', 'not') || eat('non')) neg = true;
+        else if (eat('will', 'not')) { tense = 'fut'; neg = true; }
+        else if (eat('will')) tense = 'fut';
+        else if (eat('can', 'not') || eat('cannot')) { tense = 'poss'; neg = true; }
+        else if (eat('can')) tense = 'poss';
+        else if (eat('must')) tense = 'nec';
         v = verbOf(peek() || '');
         if (!v) return fail('I could not find a verb at “' + (toks[pos] || 'the end') + '”. List the verbs of the argument in the box for verbs.');
         pos++;
-        return { neg: neg, verb: v, obj: NP() };
+        var outer = prep; prep = prepOf[v] || 'to';
+        out = { neg: neg, tense: tense, verb: v, obj: NP() };
+        if (!err && peek() === prep) { pos++; prep = outer; out.obj2 = NP(); }      // gives a donkey to Plato
+        prep = outer;
+        return out;
       }
       var subj = NP(), vp = err ? null : VP();
       if (!err && pos < toks.length) fail('I could not read “' + toks.slice(pos).join(' ') + '” at the end.');
@@ -137,11 +164,14 @@ var TPOL = (function () {
 
       // the formula, with scope in the order of the words
       var N = function (p) { return { k: 'neg', p: p }; };
+      // the subject of a past or future proposition is ampliated: what is or was S (Klima, AMPL §6)
+      var amp = vp.tense === 'olim' || vp.tense === 'fut' ? vp.tense : null;
       function quant(np, subjRef, inSubject, body) {
         if (np.name) return body({ c: np.name });
         if (np.refl) return subjRef ? body(subjRef) : (fail('“Itself” has nothing to refer back to.'), body({ v: 0 }));
         var x = nvar++, ref = { v: x }, A, det = np.det === 'any' ? (inSubject ? 'all' : 'some') : np.det;
         if (np.noun) A = quant(np.of, ref, false, function (o) { return { k: 'r', R: np.noun, args: [ref, o] }; });
+        else if (np === subj && amp) A = { k: 'pr', t: ref, P: { k: 'vel', p: { k: 'atom', a: np.term }, q: { k: amp, p: { k: 'atom', a: np.term } } } };
         else A = { k: 'pr', t: ref, P: { k: 'atom', a: np.term } };
         if (np.rel) A = { k: 'et', p: A, q: apply(np.rel, ref) };
         var B = body(ref);
@@ -151,11 +181,20 @@ var TPOL = (function () {
         return { k: 'q', x: x, A: A, B: B };
       }
       function apply(v, s) {
-        var f;
-        if (v.verb) f = quant(v.obj, s, false, function (o) { return { k: 'r', R: v.verb, args: [s, o] }; });
+        var f, P;
+        if (v.term !== undefined) {          // the copula with a term: the tense or mode goes on the predicate
+          P = { k: 'atom', a: v.term };
+          if (v.tense === 'nec') P = { k: 'aliud', p: { k: 'poss', p: { k: 'aliud', p: P } } };
+          else if (v.tense) P = { k: v.tense, p: P };
+          f = { k: 'pr', t: s, P: P };
+          return v.neg ? N(f) : f;
+        }
+        if (v.verb && v.obj2) f = quant(v.obj, s, false, function (o) { return quant(v.obj2, s, false, function (o2) { return { k: 'r', R: v.verb, args: [s, o, o2] }; }); });
+        else if (v.verb) f = quant(v.obj, s, false, function (o) { return { k: 'r', R: v.verb, args: [s, o] }; });
         else if (v.same) f = quant(v.obj, s, false, function (o) { return { k: 'id', a: s, b: o }; });
         else if (v.noun) f = quant(v.obj, s, false, function (o) { return { k: 'r', R: v.noun, args: [s, o] }; });
-        else f = { k: 'pr', t: s, P: { k: 'atom', a: v.term } };
+        if (v.tense === 'nec') f = N({ k: 'poss', p: N(f) });
+        else if (v.tense) f = { k: v.tense, p: f };
         return v.neg ? N(f) : f;
       }
       var ast = quant(subj, null, true, function (s) { return apply(vp, s); });
@@ -185,7 +224,12 @@ var TPOL = (function () {
   // Klima's notation
   var VARS = 'xyzwvu';
   function st(t) { return t.hasOwnProperty('c') ? t.c : (VARS[t.v] || 'x' + t.v); }
-  function showTerm(P, voc) { return P.k === 'atom' ? voc.terms[P.a] : P.k + '(' + showTerm(P.p, voc) + ')'; }
+  function showTerm(P, voc) {
+    if (P.k === 'atom') return voc.terms[P.a];
+    if (P.k === 'vel') return '(' + showTerm(P.p, voc) + ' ∨ ' + showTerm(P.q, voc) + ')';
+    if (P.k === 'aliud' && P.p.k === 'poss' && P.p.p.k === 'aliud') return '□(' + showTerm(P.p.p.p, voc) + ')';
+    return ({ olim: 'P', fut: 'F', poss: '◇', aliud: '~', non: 'non-' })[P.k] + '(' + showTerm(P.p, voc) + ')';
+  }
   function show(f, voc) {
     switch (f.k) {
       case 'pr': return showTerm(f.P, voc) + ' ' + st(f.t);
@@ -217,11 +261,14 @@ var TPOL = (function () {
   function lean(res, verdict) {
     var used = [], T = res.terms.map(function (t) { return ident(t, used); }), V = res.verbs.map(function (t) { return ident(t, used); }), Nn = res.names.map(function (t) { return ident(t, used); });
     function ls(t) { return t.hasOwnProperty('c') ? '(.par .' + Nn[res.names.indexOf(t.c)] + ')' : '(.var ' + t.v + ')'; }
-    function lt(P) { return P.k === 'atom' ? T[P.a] : '(Trm.' + P.k + ' ' + lt(P.p) + ')'; }
+    function lt(P) {
+      if (P.k === 'atom') return T[P.a];
+      return '(Trm.' + ({ olim: 'olim', fut: 'futurum', poss: 'possibile', aliud: 'aliud', non: 'non', vel: 'vel' })[P.k] + ' ' + lt(P.p) + (P.q ? ' ' + lt(P.q) : '') + ')';
+    }
     function lf(f) {
       switch (f.k) {
         case 'pr': return '(.praed ' + ls(f.t) + ' ' + lt(f.P) + ')';
-        case 'r': return '(.duo .' + V[res.verbs.indexOf(f.R)] + ' ' + f.args.map(ls).join(' ') + ')';
+        case 'r': return '(.' + (f.args.length === 3 ? 'tria' : 'duo') + ' .' + V[res.verbs.indexOf(f.R)] + ' ' + f.args.map(ls).join(' ') + ')';
         case 'id': return '(.idem ' + ls(f.a) + ' ' + ls(f.b) + ')';
         case 'et': return '(.et ' + lf(f.p) + ' ' + lf(f.q) + ')';
         case 'poss': return '(.possibile ' + lf(f.p) + ')';

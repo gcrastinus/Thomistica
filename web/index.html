@@ -118,8 +118,8 @@ details { font-size: 14px; color: var(--soft); } summary { cursor: pointer; font
 <div class="cardhead"><h2 id="h-text">Start from sentences</h2><span class="hint">Optional. Or fill in the form below directly.</span></div>
 <label class="hint" for="text">Write the argument one proposition to a sentence, in English or Latin, with “therefore” or “ergo” before the conclusion.</label>
 <textarea id="text" class="field" rows="4" spellcheck="false" placeholder="Every man is an animal. No animal is a stone. Therefore no man is a stone."></textarea>
-<label class="hint" for="verbs">Verbs and relational nouns, if the argument has any (optional): <em>sees, loves, head of</em></label>
-<input id="verbs" class="field" type="text" spellcheck="false" placeholder="sees, loves, head of">
+<label class="hint" for="verbs">Verbs and relational nouns, if the argument has any (optional): <em>sees, loves, gives to, head of</em></label>
+<input id="verbs" class="field" type="text" spellcheck="false" placeholder="sees, loves, gives to, head of">
 <div class="bar">
 <button type="button" class="btn" data-act="parse">Read into the form</button>
 <span class="hint">The reading is a proposal. Check the terms and propositions before you rely on it.</span>
@@ -149,6 +149,8 @@ details { font-size: 14px; color: var(--soft); } summary { cursor: pointer; font
 <li><em>Only</em> S <em>is</em> P · <em>Every</em> S <em>except</em> X <em>is</em> P · <em>Every</em> S, <em>in so far as it is</em> R, <em>is</em> P · <em>Tantum, praeter, inquantum</em></li>
 <li>Before a whole sentence: <em>It is necessary / possible / impossible that …, It was / will be the case that …, It is not the case that …</em> · <em>Necesse est: …, Possibile est: …, Fuit ita: …</em></li>
 <li>With verbs: <em>Every man sees some donkey</em> · <em>Socrates does not see Brunellus</em> · <em>Every man loves himself</em> · <em>Omnis homo videt aliquem asinum</em>, <em>amat se</em></li>
+<li>Three-place verbs, with their preposition listed in the box for verbs (<em>gives to</em>, <em>takes from</em>): <em>Socrates gives some donkey to Plato</em></li>
+<li>Tense and mode in these sentences: <em>was, will be, can be, cannot be, necessarily is, fuit, erit, potest esse</em> · <em>will see, can see, must see</em></li>
 <li>Relative clauses and relational nouns: <em>Every man who sees some donkey is happy</em> · <em>Every head of some horse is a head of some animal</em></li>
 <li>Identity and the definite article: <em>Cicero is the same as Tully</em>, <em>Sortes est idem quod Plato</em> · <em>The king is bald</em></li>
 <li>Terms: any word or phrase; <em>non-</em>P for an infinite term. A sentence with no sign of quantity (<em>Socrates is a man</em>, <em>Sortes non est lapis</em>) is read as singular: its subject stands for one thing.</li>

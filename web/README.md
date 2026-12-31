@@ -99,6 +99,11 @@ or different things is tried; identity is settled by comparing things.
 
 Consequence with verbs is not decidable in general. The checker stops at six things and a
 step limit and then answers "not decided"; a countermodel it reports has always been verified
-by direct evaluation. Scope follows the order of the words. Three-place verbs, tensed and
-modal copulas inside relational sentences, and passives are not read by the page, though the
-checker and the library handle three-place predicates and the ampliator.
+by direct evaluation. Scope follows the order of the words.
+
+A three-place verb is read with its preposition (*gives … to*, listed as `gives to`; `to` is
+assumed otherwise). Tensed and modal copulas (*was, will be, can be, necessarily is*) put the
+tense or mode on the predicate term, and with *was* and *will be* the subject is ampliated to
+what is or was, or is or will be, such, as in Klima's analysis. With a verb, the auxiliaries
+*will, can, must* put the ampliator over the verb and its object. Passives, and past-tense
+forms of verbs (*saw*), are not read.

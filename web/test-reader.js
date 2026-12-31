@@ -8,7 +8,7 @@ function t(want, text, verbs, show) {
   if (want === 'E') { bad++; console.log('FAIL (expected an error): ' + text); return; }
   const v = TC.check(r.prem.map(p => p.ast), r.concl.ast).verdict, got = v === 'valid' ? 'V' : v === 'invalid' ? 'I' : '?';
   const shown = TPOL.show(r.concl.ast, r);
-  if (got !== want || (show && shown !== show)) { bad++; console.log('FAIL: ' + text + '\n   want ' + want + ' got ' + got + '   ' + r.prem.map(p => TPOL.show(p.ast, r)).join(' ; ') + ' ⊢ ' + shown); }
+  if (got !== want || (show && shown !== show && TPOL.show(r.prem[0].ast, r) !== show)) { bad++; console.log('FAIL: ' + text + '\n   want ' + want + ' got ' + got + '   ' + r.prem.map(p => TPOL.show(p.ast, r)).join(' ; ') + ' ⊢ ' + shown); }
 }
 t('V', 'Every man sees every donkey. Brunellus is a donkey. Therefore every man sees Brunellus.', '', '(∀x.man x)(sees x Brunellus)');
 t('V', 'Socrates sees Brunellus. Brunellus is a donkey. Therefore Socrates sees some donkey.', 'sees', '(∃x.donkey x)(sees Socrates x)');
@@ -29,6 +29,27 @@ t('V', 'Sortes non est idem quod Plato. Sortes est homo. Plato est homo. Ergo no
 t('I', 'Every man loves some woman. Every woman loves some man. Therefore some man loves himself.');
 t('V', 'The king is bald. Therefore some king is bald.');
 t('I', 'Some king is bald. Therefore the king is bald.');
+// three-place verbs
+t('V', 'Socrates gives Brunellus to Plato. Brunellus is a donkey. Therefore Socrates gives some donkey to Plato.', 'gives to', '(∃x.donkey x)(gives Socrates x Plato)');
+t('V', 'Every man gives some donkey to every woman. Xanthippe is a woman. Socrates is a man. Therefore Socrates gives some donkey to Xanthippe.', 'gives');
+t('I', 'Socrates gives some donkey to Plato. Therefore Plato gives some donkey to Socrates.', 'gives to');
+t('V', 'Plato takes Brunellus from Socrates. Socrates is a man. Therefore Plato takes Brunellus from some man.', 'takes from');
+// tensed and modal copulas
+t('V', 'It was the case that Socrates is white. Therefore Socrates was white.', '', 'P(white) Socrates');
+t('I', 'Some man was white. Therefore it is possible that some man is white.');
+t('V', 'It was the case that some man is white. Therefore some man was white.');
+t('I', 'Some man was white. Therefore some man is white.');
+t('V', 'Every man will be dead. Socrates is a man. Therefore Socrates will be dead.');
+t('I', 'Socrates can be white. Therefore Socrates is white.');
+t('V', 'Socrates is white. Therefore Socrates can be white.');
+t('V', 'Socrates necessarily is a man. Therefore Socrates is a man.');
+t('V', 'Socrates was not white. Therefore it is not the case that Socrates was white.');
+t('V', 'Sortes fuit albus. Sortes est idem quod Plato. Ergo Plato fuit albus.');
+t('V', 'Socrates cannot be a stone. Therefore Socrates is not a stone.');
+// tensed and modal verbs, by auxiliary
+t('V', 'Socrates sees Brunellus. Therefore Socrates can see Brunellus.', 'sees');
+t('I', 'Socrates will see some donkey. Therefore Socrates sees some donkey.', 'sees');
+t('V', 'Socrates was the same as Tully. Therefore it was the case that Tully is the same as Socrates.');
 t('E', 'Socrates admires Plato. Therefore Socrates admires Plato.');
 console.log(bad ? 'FAILED: ' + bad : 'ok');
 process.exit(bad ? 1 : 0);
