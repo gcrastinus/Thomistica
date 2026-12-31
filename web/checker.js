@@ -28,6 +28,14 @@
 // the sense of the copula), 'realis' or 'primarius' (subsistent); each implies the one before.
 // A simple term is true of a thing only if what it signifies there is actual, so wherever any
 // term is true of anything, something is actual.
+//
+// Two assumptions may be made about a simple term (Ens.lean: Model.Essentialis,
+// Model.TerminusSimplex).  Essential: a thing the term is ever true of is, whenever it is a real
+// being, such that the term is true of it and what the term signifies in it is real.  Simple: in
+// a thing it is ever true of the term signifies that very thing, which is real exactly when it
+// is at all.  These are all that the two conditions come to in the language of terms, save where
+// a simple thing shares a form with another thing under an essential term; a case of that kind
+// is not trusted, and the answer is then "unknown".
 var TC = (function () {
   function T(s, f, t, u) { return { k: 'T', s: s, f: f, t: t, u: u }; }
   function V(s, f, t, g) { return { k: 'V', s: s, f: f, t: t, g: g || null }; }
@@ -388,8 +396,33 @@ var TC = (function () {
     }
     return true;
   }
-  function refutes(m, premises, conclusion, singular) {
+  // Does the model satisfy the assumptions?  true, false, or 'unsure' (see the note at the top).
+  function assumed(m, asm) {
+    var ever = {}, simpleThing = {}, forms = m.forms || {}, a, u, t, v, ok, i, key, p;
+    function was(a, u) {
+      var k = a + '|' + u, x;
+      if (!ever.hasOwnProperty(k)) { ever[k] = false; for (x = 0; x < m.nTimes; x++) if (trueOf(m, { k: 'atom', a: a }, x, u)) ever[k] = true; }
+      return ever[k];
+    }
+    for (i = 0; i < asm.ess.length; i++) for (a = asm.ess[i], u = 0; u < m.nThings; u++) if (was(a, u)) for (t = 0; t < m.nTimes; t++) {
+      if (!fact(m, 'e|' + u + '|' + t)) continue;
+      if (!trueOf(m, { k: 'atom', a: a }, t, u)) return false;
+      if (forms[a]) { for (ok = false, v = 0; v < m.nThings; v++) if (fact(m, 'g|' + a + '|' + u + '|' + t + '|' + v) && fact(m, 'e|' + v + '|' + t)) ok = true; if (!ok) return false; }
+    }
+    for (i = 0; i < asm.simp.length; i++) for (a = asm.simp[i], u = 0; u < m.nThings; u++) if (was(a, u)) for (simpleThing[u] = true, t = 0; t < m.nTimes; t++) {
+      if (fact(m, 'c|' + u + '|' + t) !== fact(m, 'e|' + u + '|' + t)) return false;
+      if (trueOf(m, { k: 'atom', a: a }, t, u) !== fact(m, 'c|' + u + '|' + t)) return false;
+      if (forms[a] && !fact(m, 'g|' + a + '|' + u + '|' + t + '|' + u)) return false;
+    }
+    if (asm.simp.length && asm.ess.length) for (key in m.facts) if (m.facts[key] === true && key.charAt(0) === 'g') {
+      p = key.split('|');
+      if (asm.ess.indexOf(+p[1]) >= 0 && p[2] !== p[4] && (simpleThing[p[2]] || simpleThing[p[4]])) return 'unsure';
+    }
+    return true;
+  }
+  function refutes(m, premises, conclusion, singular, asm) {
     if (!sound(m)) return false;
+    if (asm && assumed(m, asm) !== true) return false;
     if (singular && !respects(m, singular)) return false;
     for (var i = 0; i < premises.length; i++) if (!verum(m, premises[i], 0)) return false;
     return !verum(m, conclusion, 0);
@@ -415,11 +448,11 @@ var TC = (function () {
     });
     return normalise(out);
   }
-  function shrink(m, premises, conclusion, singular) {
+  function shrink(m, premises, conclusion, singular, asm) {
     for (var changed = true; changed;) {
       changed = false;
-      for (var u = m.nThings - 1; u >= 0 && !changed; u--) { var a = without(m, 'thing', u); if (a && refutes(a, premises, conclusion, singular)) { m = a; changed = true; } }
-      for (var t = m.nTimes - 1; t >= 1 && !changed; t--) { var b = without(m, 'time', t); if (refutes(b, premises, conclusion, singular)) { m = b; changed = true; } }
+      for (var u = m.nThings - 1; u >= 0 && !changed; u--) { var a = without(m, 'thing', u); if (a && refutes(a, premises, conclusion, singular, asm)) { m = a; changed = true; } }
+      for (var t = m.nTimes - 1; t >= 1 && !changed; t--) { var b = without(m, 'time', t); if (refutes(b, premises, conclusion, singular, asm)) { m = b; changed = true; } }
     }
     return m;
   }
@@ -441,6 +474,27 @@ var TC = (function () {
       for (var key in f) if (f[key] && typeof f[key] === 'object') walk(f[key]);
     })([premises, conclusion]);
     if (ident) lim.hasSingular = true;
+    var asm = { ess: opts.essential || [], simp: opts.simple || [] }, rules = [];
+    function atomT(sign, a, t, u) { return T(sign, { k: 'atom', a: a }, t, u); }
+    function ever(a, make) {          // for each thing u and times t', t: a is not true of u at t', or make(u, t)
+      return U('thing', function (u) { return [U('time', function (t1) { return [U('time', function (t) {
+        return [alts([[atomT(false, a, t1, u)]].concat(make(u, t)))]; })]; })]; });
+    }
+    asm.ess.forEach(function (a) {
+      rules.push(ever(a, function (u, t) {
+        var holds = lim.forms[a]
+          ? [atomT(true, a, t, u), ex('thing', function (v) { return [F('g|' + a + '|' + u + '|' + t + '|' + v, true), F('e|' + v + '|' + t, true)]; })]
+          : [atomT(true, a, t, u)];
+        return [[F('e|' + u + '|' + t, false)], holds];
+      }));
+    });
+    asm.simp.forEach(function (a) {
+      rules.push(ever(a, function (u, t) {
+        var own = lim.forms[a] ? [F('g|' + a + '|' + u + '|' + t + '|' + u, true)] : [];
+        return [own.concat([F('c|' + u + '|' + t, false), atomT(false, a, t, u)]),
+          own.concat([F('e|' + u + '|' + t, true), atomT(true, a, t, u)])];
+      }));
+    });
     var unknown = false, found = null;
     // every way the parameters may name the same or different things
     (function assign(i, den, used) {
@@ -450,6 +504,7 @@ var TC = (function () {
         lim.den = den;
         premises.forEach(function (p) { b.todo.push(V(true, p, 0)); });
         b.todo.push(V(false, conclusion, 0));
+        Array.prototype.push.apply(b.todo, rules);
         var r = solve(b, lim);
         if (r === UNKNOWN) unknown = true;
         else if (r !== CLOSED) { r.den = Object.assign({}, den); r.forms = lim.forms; found = normalise(r); }
@@ -461,8 +516,9 @@ var TC = (function () {
       }
     })(0, {}, 0);
     if (!found) return { verdict: unknown ? 'unknown' : 'valid', steps: lim.steps };
-    if (!refutes(found, premises, conclusion, singular)) return { verdict: 'unknown', steps: lim.steps, bug: true };
-    return { verdict: 'invalid', model: shrink(found, premises, conclusion, singular), steps: lim.steps };
+    if (assumed(found, asm) === 'unsure') return { verdict: 'unknown', steps: lim.steps };
+    if (!refutes(found, premises, conclusion, singular, asm)) return { verdict: 'unknown', steps: lim.steps, bug: true };
+    return { verdict: 'invalid', model: shrink(found, premises, conclusion, singular, asm), steps: lim.steps };
   }
   return { check: check, verum: verum, trueOf: trueOf, respects: respects, sound: sound };
 })();

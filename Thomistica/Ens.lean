@@ -175,4 +175,39 @@ theorem forma_inhaerens (M : Model ι) (a : ι) (t : M.Time)
     M.Verum (nullus (.absDe a S) est (.ens .primarius)) t := by
   scholastice
 
+/-! ## Essential and simple terms
+
+The two conditions above are about one thing.  As assumptions on a *term* they say: whatever the
+term is ever true of, at any time or in any situation, it is substantial to, or is simple with
+respect to.  These are the assumptions the web page lets one tick. -/
+
+/-- The term `a` is essential to whatever it is ever true of. -/
+def Model.Essentialis (M : Model ι) (a : ι) : Prop :=
+  ∀ u, (∃ t, M.TrueOf (.atom a) t u) → M.Substantiale a u
+
+/-- Whatever the term `a` is ever true of is simple with respect to it. -/
+def Model.TerminusSimplex (M : Model ι) (a : ι) : Prop :=
+  ∀ u, (∃ t, M.TrueOf (.atom a) t u) → M.Simplex a u
+
+/-- What an essential term comes to in the language of terms: a thing it is ever true of is,
+whenever it is a real being, such that the form the term signifies in it is a real being too. -/
+theorem Model.Essentialis.consequens {a : ι} (h : M.Essentialis a) (u : M.Thing) (t t' : M.Time)
+    (hu : M.TrueOf (.atom a) t' u) (hr : M.real t u) : ∃ f, M.sg a u t = some f ∧ M.real t f := by
+  obtain ⟨f, hf, hre, _⟩ := (h u ⟨t', hu⟩).forma_realis t hr
+  exact ⟨f, hf, hre⟩
+
+/-- What a simple term comes to: in a thing it is ever true of it signifies that very thing,
+which is a real being exactly when it is at all. -/
+theorem Model.TerminusSimplex.consequens {a : ι} (h : M.TerminusSimplex a) (u : M.Thing)
+    (t t' : M.Time) (hu : M.TrueOf (.atom a) t' u) :
+    M.sg a u t = some u ∧ (M.real t u ↔ M.actual t u) := by
+  have hs := h u ⟨t', hu⟩ t
+  refine ⟨hs.1, ?_⟩
+  rw [← M.esse_actual t u, hs.2]
+  exact ⟨fun ⟨e, he, ha⟩ => by cases he; exact ha, fun ha => ⟨u, rfl, ha⟩⟩
+
+/-- A simple term is essential. -/
+theorem Model.TerminusSimplex.essentialis {a : ι} (h : M.TerminusSimplex a) : M.Essentialis a :=
+  fun u hu => (h u hu).substantiale
+
 end Thomistica

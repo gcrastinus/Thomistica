@@ -96,8 +96,17 @@ assumed. A term's being true of a thing does not make the thing a being: it make
 term signifies there a being. A countermodel lists what each abstract form is in each thing.
 
 The reader takes *the whiteness of Socrates*, *Socrates's wisdom*, *albedo Sortis*, *exists*,
-*is a real being*, *subsists*. Whether a predicate is essential to a thing, and whether a
-thing's essence is its act of being, are in the library (`Ens.lean`) and not on the page.
+*is a real being*, *subsists*.
+
+Two assumptions can be ticked on a term, and are passed to the checker as `essential` and
+`simple`. Essential (`Model.Essentialis`): the term is substantial to whatever it is ever true
+of, so that such a thing, whenever it is a real being, has the term true of it and the form
+signified real. Simple (`Model.TerminusSimplex`): in whatever it is ever true of, the term
+signifies that very thing, which is its own act of being, so that it is real exactly when it
+is at all. A verdict of "valid" then says on which assumptions it rests, and the Lean text
+carries them as hypotheses. The real distinction of essence and existence is not something
+the page decides or assumes; it remains in the library (`Ens.lean`). The reader does not set
+these boxes.
 
 ## Singular terms
 

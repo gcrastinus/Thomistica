@@ -36,6 +36,8 @@ var PRESETS = [
   { label:'Expository', terms:['Socrates','homo','albus'], sing:[true,false,false], prem:[R('S','0','2'),R('S','0','1')], concl:R('I','1','2') },
   { label:'Inherence', terms:['Socrates','albus'], sing:[true,false], abs:['','albedo'], prem:[R('S','0','1')], concl:R('S','1^0','E3') },
   { label:'Senses of being', terms:['caecitas','homo'], prem:[R('I','0','E3')], concl:R('I','0','E2') },
+  { label:'Essential', terms:['Socrates','homo'], sing:[true,false], ess:[false,true], prem:[R('S','0','1'),R('S','0','E2',{cop:'fuit'})], concl:R('S','0','1',{cop:'fuit'}) },
+  { label:'Simple', terms:['Deus','bonus'], abs:['deitas',''], simp:[true,false], prem:[R('I','0','E3')], concl:R('A','0','0^') },
   { label:'Empty subject', terms:['chimaera','animal'], prem:[R('E','0','1')], concl:R('A','0','1!') }
 ];
 // A term in a row is "2" (term 2), "2!" (non-), "2^" (its abstract counterpart: whiteness),
@@ -89,7 +91,7 @@ function usesNon(r) { return r.s.indexOf('!') >= 0 || r.p.indexOf('!') >= 0 || (
 
 
 function usesSpecial(r) { return isSpecial(r.s) || isSpecial(r.p) || (!isCat(r) && r.form !== 'T' && isSpecial(r.x)); }
-var state = { sing:[], abs:[], lang:'la', terms:PRESETS[0].terms.slice(), prem:PRESETS[0].prem.map(function (r) { return Object.assign({}, r); }),
+var state = { sing:[], abs:[], ess:[], simp:[], lang:'la', terms:PRESETS[0].terms.slice(), prem:PRESETS[0].prem.map(function (r) { return Object.assign({}, r); }),
   concl:Object.assign({}, PRESETS[0].concl), result:null, copied:false };
 
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
@@ -143,18 +145,22 @@ function leanProp(r) {
   var wrap = { nec:['Prp.necesse (', ')'], poss:['Prp.possibile (', ')'], imp:['Prp.neg (Prp.possibile (', '))'], olim:['Prp.olim (', ')'], fut:['Prp.futurum (', ')'], neg:['Prp.neg (', ')'] }[r.mode];
   return wrap ? wrap[0] + body + wrap[1] : body;
 }
+function ticked(list) { var out = []; state.terms.forEach(function (_, i) { if (list[i]) out.push(i); }); return out; }
 function leanText(verdict) {
   var names = state.terms.map(function (_, i) { return leanIdent(i); });
   var claim = '[' + state.prem.map(leanProp).join(',\n     ') + '] ⊨\n    ' + leanProp(state.concl);
   var head = 'import Thomistica\nopen Thomistica\n\nvocabulum Res := ' + names.join(', ') + '\n\n';
-  var sg = singulars(), hyps = [];
-  sg.forEach(function (on, i) { if (on) hyps.push('h' + (i + 1)); });
-  if (hyps.length) {
-    // singular terms enter as hypotheses on the model; a singular proposition is written with quidam
-    var decl = sg.map(function (on, i) { return on ? '(h' + (i + 1) + ' : M.Singularis ' + names[i] + ')' : ''; }).filter(Boolean).join(' ');
-    var body = 'example (M : Model Res) ' + decl + ' :\n    M.Sequitur [' + state.prem.map(leanProp).join(',\n     ') + ']\n    (' + leanProp(state.concl) + ') := by\n  unfold Model.Singularis at ' + hyps.join(' ') + '\n  scholastice';
-    return head + '-- ' + hyps.length + (hyps.length === 1 ? ' term is' : ' terms are') + ' taken as singular: true of at most one thing.\n'
-      + (verdict === 'invalid' ? '-- This consequence fails. The tactic cannot prove it:\n' + body + '   -- error' : body);
+  var sg = singulars(), hyps = [], decl = [], steps = [], notes = [];
+  sg.forEach(function (on, i) { if (on) { hyps.push('h' + (i + 1)); decl.push('(h' + (i + 1) + ' : M.Singularis ' + names[i] + ')'); } });
+  if (hyps.length) notes.push('-- ' + hyps.length + (hyps.length === 1 ? ' term is' : ' terms are') + ' taken as singular: true of at most one thing.');
+  // essential and simple terms are assumptions too; their consequences are put before the tactic
+  ticked(state.ess).forEach(function (i) { decl.push('(e' + (i + 1) + ' : M.Essentialis .' + names[i] + ')'); steps.push('have e' + (i + 1) + "' := e" + (i + 1) + '.consequens'); notes.push('-- ' + names[i] + ' is assumed essential to whatever it is ever true of.'); });
+  ticked(state.simp).forEach(function (i) { decl.push('(s' + (i + 1) + ' : M.TerminusSimplex .' + names[i] + ')'); steps.push('have s' + (i + 1) + "' := s" + (i + 1) + '.consequens'); notes.push('-- ' + names[i] + ' is assumed simple: what it signifies in a thing is that thing, and its being.'); });
+  if (hyps.length) steps.push('unfold Model.Singularis at ' + hyps.join(' '));
+  if (decl.length) {
+    // the assumptions enter as hypotheses on the model; a singular proposition is written with quidam
+    var body = 'example (M : Model Res) ' + decl.join(' ') + ' :\n    M.Sequitur [' + state.prem.map(leanProp).join(',\n     ') + ']\n    (' + leanProp(state.concl) + ') := by\n  ' + steps.concat(['scholastice']).join('\n  ');
+    return head + notes.join('\n') + '\n' + (verdict === 'invalid' ? '-- This consequence fails. The tactic cannot prove it:\n' + body + '   -- error' : body);
   }
   if (verdict === 'invalid') return head + '-- This consequence fails. The tactic cannot prove it:\nexample :\n    ' + claim + ' := by\n  scholastice   -- error';
   return head + 'example :\n    ' + claim + ' := by\n  scholastice';
@@ -178,8 +184,9 @@ function mood() {
 function runCheck() {
   var prem = state.prem.map(rowAst), concl = rowAst(state.concl), sg = singulars(), list = [], r;
   sg.forEach(function (on, i) { if (on) list.push(i); });
-  r = TC.check(prem, concl, { singular: list });
-  if (r.verdict === 'invalid' && !state.prem.concat([state.concl]).some(usesSpecial)) {
+  var assume = ticked(state.ess).length + ticked(state.simp).length > 0;
+  r = TC.check(prem, concl, { singular: list, essential: ticked(state.ess), simple: ticked(state.simp) });
+  if (r.verdict === 'invalid' && !assume && !state.prem.concat([state.concl]).some(usesSpecial)) {
     // prefer a case in which everything exists, when that still refutes the consequence
     var m = { nThings: r.model.nThings, nTimes: r.model.nTimes, facts: Object.assign({}, r.model.facts) };
     for (var u = 0; u < m.nThings; u++) for (var t = 0; t < m.nTimes; t++) m.facts['c|' + u + '|' + t] = true;
@@ -214,6 +221,8 @@ function renderTerms() {
     return '<div class="term"><input class="field" type="text" aria-label="Term ' + (i + 1) + '" data-term="' + i + '" value="' + esc(name) + '">'
       + '<input class="field abs" type="text" aria-label="Abstract form of term ' + (i + 1) + '" placeholder="abstract form" data-abs="' + i + '" value="' + esc(state.abs[i] || '') + '">'
       + '<label class="sing"><input type="checkbox" data-sing="' + i + '"' + (state.sing[i] || forced[i] ? ' checked' : '') + (forced[i] ? ' disabled' : '') + '> singular</label>'
+      + '<label class="sing"><input type="checkbox" data-ess="' + i + '"' + (state.ess[i] ? ' checked' : '') + '> essential</label>'
+      + '<label class="sing"><input type="checkbox" data-simp="' + i + '"' + (state.simp[i] ? ' checked' : '') + '> simple</label>'
       + (state.terms.length > 2 ? '<button type="button" class="btn small" data-act="rmterm" data-i="' + i + '" aria-label="Remove term ' + (i + 1) + '">Remove</button>' : '') + '</div>';
   }).join('');
   if (state.terms.length < 5) h += '<button type="button" class="btn" data-act="addterm">Add a term</button>';
@@ -252,7 +261,9 @@ function renderResult() {
   if (res.verdict === 'valid') {
     var md = mood();
     h += '<section class="panel valid"><div class="eyebrow">Valet consequentia</div><h2>The conclusion follows.</h2>'
-      + '<p>There is no case in which these premises are true and the conclusion false, at any time or in any possible situation. The consequence is formal: it holds whatever the terms signify.</p>'
+      + '<p>There is no case in which these premises are true and the conclusion false, at any time or in any possible situation. '
+      + (ticked(state.ess).length + ticked(state.simp).length ? 'It holds on what you have assumed: ' + ticked(state.ess).map(function (i) { return '<em>' + esc(plainName(i)) + '</em> is essential' }).concat(ticked(state.simp).map(function (i) { return '<em>' + esc(plainName(i)) + '</em> is simple'; })).join(', ') + '. Without that it may fail.'
+        : 'The consequence is formal: it holds whatever the terms signify.') + '</p>'
       + (md ? '<p class="mood">A syllogism in ' + md.name + ', ' + ['first','second','third','fourth'][md.fig - 1] + ' figure' + (md.swapped ? ', with the minor premise stated first.' : '.') + '</p>' : '') + '</section>';
   } else if (res.verdict === 'invalid') {
     var m = res.model, letters = ['a','b','c','d','e','f'], rowsAll = state.prem.concat([state.concl]), special = rowsAll.some(usesSpecial), showExists = special || rowsAll.some(usesNon);
@@ -261,7 +272,9 @@ function renderResult() {
     var absCols = state.terms.map(function (_, i) { return i; }).filter(function (i) { return m.forms && m.forms[i] && absName(i); });
     absCols.forEach(function (i) { heads.push(absName(i)); });
     if (showExists) heads.push(special ? (lang === 'la' ? 'est' : 'is') : 'exists');
-    if (uses(2) || uses(1)) heads.push(lang === 'la' ? 'ens reale' : 'real');
+    var assume = ticked(state.ess).length + ticked(state.simp).length > 0, showReal = assume || uses(2) || uses(1);
+    if (assume && !showExists) { showExists = true; heads.push(lang === 'la' ? 'est' : 'is'); }
+    if (showReal) heads.push(lang === 'la' ? 'ens reale' : 'real');
     if (uses(1)) heads.push(lang === 'la' ? 'subsistit' : 'subsists');
     function tname(t) { return t === 0 ? 'now' : 'time ' + (t + 1); }
     function cell(yes) { return '<td class="' + (yes ? 'yes' : 'no') + '">' + (yes ? 'yes' : 'no') + '</td>'; }
@@ -283,7 +296,7 @@ function renderResult() {
         h += '<tr><th scope="row">' + (letters[u] || 'x' + u) + '</th>' + state.terms.map(function (_, i) { return cell(m.facts['a|' + i + '|' + u + '|' + t] === true); }).join('')
           + absCols.map(function (i) { return cell(TC.trueOf(m, { k:'abs', a:i }, t, u)); }).join('')
           + (showExists ? cell(m.facts['c|' + u + '|' + t] === true) : '')
-          + (uses(2) || uses(1) ? cell(m.facts['e|' + u + '|' + t] === true) : '') + (uses(1) ? cell(m.facts['s|' + u + '|' + t] === true) : '') + '</tr>';
+          + (showReal ? cell(m.facts['e|' + u + '|' + t] === true) : '') + (uses(1) ? cell(m.facts['s|' + u + '|' + t] === true) : '') + '</tr>';
       }
       h += '</tbody></table></div>';
       // what each term with an abstract form signifies in each thing
@@ -388,6 +401,8 @@ document.addEventListener('input', function (e) {
 });
 document.addEventListener('change', function (e) {
   var t = e.target;
+  if (t.hasAttribute('data-ess')) { state.ess[parseInt(t.getAttribute('data-ess'), 10)] = t.checked; changed(); renderResult(); return; }
+  if (t.hasAttribute('data-simp')) { state.simp[parseInt(t.getAttribute('data-simp'), 10)] = t.checked; changed(); renderResult(); return; }
   if (t.hasAttribute('data-sing')) { state.sing[parseInt(t.getAttribute('data-sing'), 10)] = t.checked; changed(); renderResult(); return; }
   if (!t.hasAttribute('data-row')) return;
   var id = t.getAttribute('data-row'), r = id === 'c' ? state.concl : state.prem[parseInt(id, 10)];
@@ -426,7 +441,7 @@ document.addEventListener('click', function (e) {
       h = out.errors.map(function (er) { return '<div class="err">' + (er.sentence ? '<q>' + esc(er.sentence) + '</q> — ' : '') + esc(er.message) + '</div>'; }).join('');
       box.innerHTML = h; return;
     }
-    state.terms = out.terms.slice(); state.sing = out.sing.slice(); state.abs = (out.abs || []).slice();
+    state.terms = out.terms.slice(); state.sing = out.sing.slice(); state.abs = (out.abs || []).slice(); state.ess = []; state.simp = [];
     state.prem = out.prem.map(function (r) { return R(r.form, r.s, r.p, r); });
     state.concl = R(out.concl.form, out.concl.s, out.concl.p, out.concl);
     if (/\b(omnis|omne|nullus|nullum|quidam|ergo|est|tantum)\b/i.test(document.getElementById('text').value)) state.lang = 'la'; else state.lang = 'en';
@@ -449,7 +464,7 @@ document.addEventListener('click', function (e) {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pt).then(function () { t.textContent = 'Copied'; }, function () {});
     return;
   }
-  if (act === 'addterm') { state.terms.push(''); state.sing.push(false); state.abs.push(''); }
+  if (act === 'addterm') { state.terms.push(''); state.sing.push(false); state.abs.push(''); state.ess.push(false); state.simp.push(false); }
   else if (act === 'rmterm') {
     var mv = function (a) { return a === i ? 0 : (a > i ? a - 1 : a); };
     var fix = function (v) {
@@ -459,13 +474,13 @@ document.addEventListener('click', function (e) {
       return mv(p.atom) + (p.neg ? '!' : '');
     };
     var fixRow = function (r) { return Object.assign({}, r, { s: fix(r.s), p: fix(r.p), x: fix(r.x) }); };
-    state.terms.splice(i, 1); state.sing.splice(i, 1); state.abs.splice(i, 1); state.prem = state.prem.map(fixRow); state.concl = fixRow(state.concl);
+    state.terms.splice(i, 1); state.sing.splice(i, 1); state.abs.splice(i, 1); state.ess.splice(i, 1); state.simp.splice(i, 1); state.prem = state.prem.map(fixRow); state.concl = fixRow(state.concl);
   }
   else if (act === 'addprem') state.prem.push(R('A', '0', '1'));
   else if (act === 'rmprem') state.prem.splice(i, 1);
   else if (act === 'preset') {
     var p = PRESETS[i];
-    state.pol = null; state.terms = p.terms.slice(); state.sing = (p.sing || []).slice(); state.abs = (p.abs || []).slice(); state.prem = p.prem.map(function (r) { return Object.assign({}, r); }); state.concl = Object.assign({}, p.concl);
+    state.pol = null; state.terms = p.terms.slice(); state.sing = (p.sing || []).slice(); state.abs = (p.abs || []).slice(); state.ess = (p.ess || []).slice(); state.simp = (p.simp || []).slice(); state.prem = p.prem.map(function (r) { return Object.assign({}, r); }); state.concl = Object.assign({}, p.concl);
   }
   changed(); renderAll();
 });

@@ -53,10 +53,15 @@ for (let i = 0; i < count; i++) {
   const prem = Array.from({ length: 1 + rnd(2) }, () => prop(2)), concl = prop(2);
   // every third argument declares one or two of the terms singular
   const sing = i % 3 === 2 ? (rnd(2) ? [rnd(3)] : [0, 1 + rnd(2)]) : [];
-  const verdict = TC.check(prem, concl, { singular: sing }).verdict, claim = '[' + prem.map(lp).join(', ') + ']';
-  const lean = sing.length === 0 ? 'example : ' + claim + ' ⊨ ' + lp(concl) + ' := by scholastice'
-    : 'example (M : Model Res) ' + sing.map((a, j) => '(h' + j + ' : M.Singularis ' + names[a] + ')').join(' ') + ' : M.Sequitur ' + claim + ' ' + lp(concl)
-      + ' := by unfold Model.Singularis at ' + sing.map((_, j) => 'h' + j).join(' ') + '; scholastice';
+  // with abstract terms and being, half the arguments also assume a term essential or simple
+  const ess = FORMS && rnd(2) ? [rnd(3)] : [], simp = FORMS && rnd(4) === 0 ? [rnd(3)] : [];
+  const verdict = TC.check(prem, concl, { singular: sing, essential: ess, simple: simp }).verdict, claim = '[' + prem.map(lp).join(', ') + ']';
+  const hyps = sing.map((a, j) => '(h' + j + ' : M.Singularis ' + names[a] + ')')
+    .concat(ess.map((a, j) => '(e' + j + ' : M.Essentialis .' + names[a] + ')'), simp.map((a, j) => '(s' + j + ' : M.TerminusSimplex .' + names[a] + ')'));
+  const steps = ess.map((_, j) => 'have e' + j + "' := e" + j + '.consequens; ').join('') + simp.map((_, j) => 'have s' + j + "' := s" + j + '.consequens; ').join('')
+    + (sing.length ? 'unfold Model.Singularis at ' + sing.map((_, j) => 'h' + j).join(' ') + '; ' : '');
+  const lean = hyps.length === 0 ? 'example : ' + claim + ' ⊨ ' + lp(concl) + ' := by scholastice'
+    : 'example (M : Model Res) ' + hyps.join(' ') + ' : M.Sequitur ' + claim + ' ' + lp(concl) + ' := by ' + steps + 'scholastice';
   cases.push({ verdict: verdict, lean: lean, sing: sing.length > 0 });
 }
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'thomistica-'));

@@ -169,7 +169,7 @@ either invalid or beyond the automation; a countermodel settles which.
 
 ## Limits
 
-- On the web page, abstract terms and the senses of being are available; essential predication, simplicity and the real distinction of essence and existence are in `Ens` only.
+- On the web page, abstract terms and the senses of being are available; a term can be assumed essential or simple; the unity of substantial form and the real distinction of essence and existence are in `Ens` only.
 
 - The polyadic language of `Polyadica` has predicates of one, two and three places; Klima's has any number, and more follow the same pattern. Free restricted variables and Klima's indexical terms (*this man*) are not included: truth is defined for sentences. Consequence there is not decidable in general, and the tactic `polyadice` finds most proofs but not all.
 

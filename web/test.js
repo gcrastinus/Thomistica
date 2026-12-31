@@ -66,5 +66,23 @@ console.log('singular cases',sg.length);
   fm.forEach((c, i) => { const r = TC.check(c[1], c[2]), want = c[0] === 'V' ? 'valid' : 'invalid';
     if (r.verdict !== want || (r.model && !TC.sound(r.model))) { bad++; console.log('MISMATCH forms', i, want, r.verdict); } });
   console.log('abstract terms and being', fm.length);
+  // assumptions: a term essential, or simple.  0 Socrates, 1 man, 2 God
+  const ol = p => ({ k: 'olim', p: p });
+  const as = [
+    ['V', [I(a(0), a(1)), I(a(0), ol(ens('realis')))], I(a(0), ol(a(1))), { singular: [0], essential: [1] }],      // what was real and is a man, was a man
+    ['I', [I(a(0), a(1)), I(a(0), ol(ens('realis')))], I(a(0), ol(a(1))), { singular: [0] }],
+    ['I', [I(a(0), a(1)), I(a(0), ol(ens('rationis')))], I(a(0), ol(a(1))), { singular: [0], essential: [1] }],     // only of what was real
+    ['V', [I(a(0), a(1)), I(a(0), ens('realis'))], I(de(1, a(0)), ens('realis')), { singular: [0], essential: [1] }],
+    ['I', [I(a(0), a(1)), I(a(0), ens('realis'))], I(de(1, a(0)), ens('realis')), { singular: [0] }],
+    ['I', [I(a(1), a(1))], I(a(1), ab(1)), { essential: [1] }],                                                     // essential is not simple
+    ['V', [I(a(2), ens('rationis'))], A(a(2), ab(2)), { simple: [2] }],                                             // God is deity
+    ['I', [I(a(2), ens('rationis'))], A(a(2), ab(2)), {}],
+    ['V', [I(a(2), ens('rationis'))], I(a(2), ens('realis')), { simple: [2] }],
+    ['V', [I(ab(2), a(2))], I(a(2), ens('realis')), { simple: [2] }],
+    ['I', [I(a(2), ens('rationis'))], I(a(2), ens('primarius')), { simple: [2] }]
+  ];
+  as.forEach((c, i) => { const r = TC.check(c[1], c[2], c[3]), want = c[0] === 'V' ? 'valid' : 'invalid';
+    if (r.verdict !== want) { bad++; console.log('MISMATCH assumptions', i, want, r.verdict); } });
+  console.log('essential and simple', as.length);
 }
 if (n !== 24 || unk || bad) { console.log('FAILED'); process.exit(1); } else console.log('ok');
