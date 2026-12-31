@@ -2,6 +2,12 @@
 // atom, non, et, vel, olim, fut, poss, aliud and propositions A E I O neg et vel si poss olim fut.
 // A closed tableau proves validity. An open, saturated branch is a countermodel, which is then
 // checked by direct evaluation. If the size or step limits are reached the answer is "unknown".
+//
+// Some simple terms may be declared singular: true of at most one thing, at whatever time
+// (Model.Singularis).  The verdict is then about every model in which they are singular, which
+// is a material consequence in the library's terms.  With singular terms a new witness is no
+// longer the most general choice, since it might be a thing already in view, so each choice of
+// witness is tried: every thing in view, and a new thing distinct from all of them.
 var TC = (function () {
   function T(s, f, t, u) { return { k: 'T', s: s, f: f, t: t, u: u }; }
   function V(s, f, t) { return { k: 'V', s: s, f: f, t: t }; }
@@ -67,7 +73,7 @@ var TC = (function () {
 
   function clone(b) {
     return { nThings: b.nThings, nTimes: b.nTimes, facts: Object.assign({}, b.facts), todo: b.todo.slice(),
-      later: b.later.slice(), exq: b.exq.slice(), univ: b.univ.slice(), done: b.done.slice() };
+      later: b.later.slice(), exq: b.exq.slice(), univ: b.univ.slice(), done: b.done.slice(), owner: Object.assign({}, b.owner) };
   }
   var CLOSED = 'closed', UNKNOWN = 'unknown';
 
@@ -79,6 +85,13 @@ var TC = (function () {
         if (it.k === 'F') {
           if (b.facts.hasOwnProperty(it.key)) { if (b.facts[it.key] !== it.val) return CLOSED; }
           else b.facts[it.key] = it.val;
+          if (it.val && it.key.charAt(0) === 'a') {      // a singular term already true of another thing
+            var kp = it.key.split('|');
+            if (lim.singular[kp[1]]) {
+              if (b.owner.hasOwnProperty(kp[1]) && b.owner[kp[1]] !== kp[2]) return CLOSED;
+              b.owner[kp[1]] = kp[2];
+            }
+          }
         } else if (it.k === 'V') { Array.prototype.push.apply(b.todo, expandV(it)); }
         else if (it.k === 'T') { Array.prototype.push.apply(b.todo, expandT(it)); }
         else if (it.k === 'U') { b.univ.push(it); b.done.push(0); }
@@ -104,6 +117,18 @@ var TC = (function () {
       if (b.exq.length) {
         var e = b.exq.shift(), isThing = e.sort === 'thing';
         var count = isThing ? b.nThings : b.nTimes, cap = isThing ? lim.maxThings : lim.maxTimes;
+        if (isThing && lim.hasSingular) {
+          var open = count >= cap;               // at the cap the new-thing case goes unexplored
+          for (var w = count; w >= 0; w--) {
+            if (w === count && count >= cap) continue;
+            var wb = clone(b);
+            if (w === count) wb.nThings++;
+            Array.prototype.push.apply(wb.todo, e.make(w));
+            var wr = solve(wb, lim);
+            if (wr === UNKNOWN) open = true; else if (wr !== CLOSED) return wr;
+          }
+          return open ? UNKNOWN : CLOSED;
+        }
         if (count < cap) {
           var fb = clone(b);
           if (isThing) fb.nThings++; else fb.nTimes++;
@@ -159,7 +184,18 @@ var TC = (function () {
     }
     throw new Error('prop ' + f.k);
   }
-  function refutes(m, premises, conclusion) {
+  function respects(m, singular) {
+    var owner = {};
+    for (var key in m.facts) if (m.facts[key] === true && key.charAt(0) === 'a') {
+      var p = key.split('|');
+      if (!singular[p[1]]) continue;
+      if (owner.hasOwnProperty(p[1]) && owner[p[1]] !== p[2]) return false;
+      owner[p[1]] = p[2];
+    }
+    return true;
+  }
+  function refutes(m, premises, conclusion, singular) {
+    if (singular && !respects(m, singular)) return false;
     for (var i = 0; i < premises.length; i++) if (!verum(m, premises[i], 0)) return false;
     return !verum(m, conclusion, 0);
   }
@@ -175,27 +211,30 @@ var TC = (function () {
     });
     return out;
   }
-  function shrink(m, premises, conclusion) {
+  function shrink(m, premises, conclusion, singular) {
     for (var changed = true; changed;) {
       changed = false;
-      for (var u = m.nThings - 1; u >= 0 && !changed; u--) { var a = without(m, 'thing', u); if (refutes(a, premises, conclusion)) { m = a; changed = true; } }
-      for (var t = m.nTimes - 1; t >= 1 && !changed; t--) { var b = without(m, 'time', t); if (refutes(b, premises, conclusion)) { m = b; changed = true; } }
+      for (var u = m.nThings - 1; u >= 0 && !changed; u--) { var a = without(m, 'thing', u); if (refutes(a, premises, conclusion, singular)) { m = a; changed = true; } }
+      for (var t = m.nTimes - 1; t >= 1 && !changed; t--) { var b = without(m, 'time', t); if (refutes(b, premises, conclusion, singular)) { m = b; changed = true; } }
     }
     return m;
   }
   // -> { verdict: 'valid' } | { verdict: 'invalid', model } | { verdict: 'unknown' }
   function check(premises, conclusion, opts) {
     opts = opts || {};
-    var lim = { steps: 0, maxSteps: opts.maxSteps || 400000, maxThings: opts.maxThings || 5, maxTimes: opts.maxTimes || 4 };
-    var b = { nThings: 0, nTimes: 1, facts: {}, todo: [], later: [], exq: [], univ: [], done: [] };
+    var singular = {};
+    (opts.singular || []).forEach(function (a) { singular[a] = true; });
+    var lim = { steps: 0, maxSteps: opts.maxSteps || 400000, maxThings: opts.maxThings || 5, maxTimes: opts.maxTimes || 4,
+      singular: singular, hasSingular: (opts.singular || []).length > 0 };
+    var b = { nThings: 0, nTimes: 1, facts: {}, todo: [], later: [], exq: [], univ: [], done: [], owner: {} };
     premises.forEach(function (p) { b.todo.push(V(true, p, 0)); });
     b.todo.push(V(false, conclusion, 0));
     var r = solve(b, lim);
     if (r === CLOSED) return { verdict: 'valid', steps: lim.steps };
     if (r === UNKNOWN) return { verdict: 'unknown', steps: lim.steps };
-    if (!refutes(r, premises, conclusion)) return { verdict: 'unknown', steps: lim.steps, bug: true };
-    return { verdict: 'invalid', model: shrink(r, premises, conclusion), steps: lim.steps };
+    if (!refutes(r, premises, conclusion, singular)) return { verdict: 'unknown', steps: lim.steps, bug: true };
+    return { verdict: 'invalid', model: shrink(r, premises, conclusion, singular), steps: lim.steps };
   }
-  return { check: check, verum: verum, trueOf: trueOf };
+  return { check: check, verum: verum, trueOf: trueOf, respects: respects };
 })();
 if (typeof module !== 'undefined') module.exports = TC;

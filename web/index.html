@@ -37,6 +37,8 @@ input.field { width: 150px; }
 .field:focus-visible, .btn:focus-visible { outline: 2px solid var(--rubric); outline-offset: 2px; }
 #terms { display: flex; flex-wrap: wrap; gap: 12px; }
 .term { display: flex; gap: 4px; align-items: center; }
+.sing { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; font-size: 14px; color: var(--soft); white-space: nowrap; }
+.sing input { width: 18px; height: 18px; accent-color: var(--rubric); }
 #rows { display: flex; flex-direction: column; gap: 20px; }
 .row { display: flex; flex-direction: column; gap: 8px; }
 .row.concl { border-top: 1px solid var(--ink); padding-top: 20px; }
@@ -141,14 +143,14 @@ details { font-size: 14px; color: var(--soft); } summary { cursor: pointer; font
 <li>Copulas: <em>is, was, will be, can be, necessarily is</em> and their negations · <em>est, fuit, erit, possibiliter est, necessario est</em></li>
 <li><em>Only</em> S <em>is</em> P · <em>Every</em> S <em>except</em> X <em>is</em> P · <em>Every</em> S, <em>in so far as it is</em> R, <em>is</em> P · <em>Tantum, praeter, inquantum</em></li>
 <li>Before a whole sentence: <em>It is necessary / possible / impossible that …, It was / will be the case that …, It is not the case that …</em> · <em>Necesse est: …, Possibile est: …, Fuit ita: …</em></li>
-<li>Terms: any word or phrase; <em>non-</em>P for an infinite term. A sentence with no sign of quantity (<em>Socrates is a man</em>) is read as particular.</li>
+<li>Terms: any word or phrase; <em>non-</em>P for an infinite term. A sentence with no sign of quantity (<em>Socrates is a man</em>, <em>Sortes non est lapis</em>) is read as singular: its subject stands for one thing.</li>
 </ul>
 <p class="hint">It does not read verbs other than the copula (<em>men love wisdom</em>), relative clauses, or conditionals. Recast those first: <em>every man is a lover of wisdom</em>.</p>
 </details>
 </section>
 
 <section class="card" aria-labelledby="h-terms">
-<div class="cardhead"><h2 id="h-terms">Terms</h2><span class="hint">Up to five. A term may be empty; nothing is assumed to exist.</span></div>
+<div class="cardhead"><h2 id="h-terms">Terms</h2><span class="hint">Up to five. A term may be empty; nothing is assumed to exist. Tick “singular” for a term that stands for one thing, such as Socrates.</span></div>
 <div id="terms"></div>
 </section>
 

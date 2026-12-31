@@ -30,7 +30,7 @@ ok('Every animal except man is irrational. Therefore no man is irrational.',
 ok('Every man, in so far as it is rational, is risible. Ergo every man is risible.',
    'none R man est risible rational | none A man est risible');
 ok('Socrates is a man. Every man is mortal. Therefore Socrates is mortal.',
-   'none I socrates est man | none A man est mortal | none I socrates est mortal');
+   'none S Socrates est man | none A man est mortal | none S Socrates est mortal');
 ok('Not every man is white. Therefore some man is not white.',
    'none O man est white | none O man est white');
 ok('No chimaera is an animal. So every chimaera is a non-animal.',
@@ -55,6 +55,13 @@ ok(reply, 'none A virtue est habit | none A habit est quality | none A virtue es
 const rr = TP.parse(reply);
 if (!rr.ok || rr.remarks.length !== 2 || !rr.notes.some(x => x.includes('Supplied'))) { bad++; console.log('FAIL reply', rr); }
 ok('```\nARGUMENT:\n- Omnis virtus est habitus.\n- Ergo quidam habitus est virtus.\n```', 'none A virtus est habitus | none I habitus est virtus');
+ok('Socrates is not a stone. Therefore some man is not a stone.', 'none N Socrates est stone | none O man est stone');
+ok('A man is running. Therefore some man is running.', 'none I man est running | none I man est running');
+ok('Men are animals. Therefore some man is an animal.', 'none I man est animal | none I man est animal');
+ok('Sortes est albus. Sortes est homo. Ergo quidam homo est albus.', 'none S Sortes est albus | none S Sortes est homo | none I homo est albus');
+ok('This man was white. Therefore some man was white.', 'none S this man fuit white | none I man fuit white');
+const sgl = TP.parse('Socrates is a man. Every man is mortal. Therefore Socrates is mortal.');
+if (!sgl.ok || sgl.sing.join() !== 'true,false,false') { bad++; console.log('FAIL sing', sgl.sing); }
 const n = TP.parse('Socrates is a man. Every man is mortal. Socrates is mortal.');
 if (!n.ok || n.notes.length < 2) { bad++; console.log('FAIL notes', n.notes); }
 console.log(bad ? 'FAILED: ' + bad : 'ok');

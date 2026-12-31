@@ -9,20 +9,23 @@ var MOODS = {
 };
 var WORDS = {
   la: { ergo:'Ergo',
-    form: { A:'Omnis', E:'Nullus', I:'Quidam', O:'Quidam … non', T:'Tantum', X:'Omnis … praeter', R:'Omnis … inquantum' },
+    form: { A:'Omnis', E:'Nullus', I:'Quidam', O:'Quidam … non', S:'— (singularis)', N:'— … non (singularis)', T:'Tantum', X:'Omnis … praeter', R:'Omnis … inquantum' },
     cop: { est:'est', fuit:'fuit', erit:'erit', poss:'possibiliter est', nec:'necessario est' },
     copNeg: { est:'non est', fuit:'non fuit', erit:'non erit', poss:'non possibiliter est', nec:'non necessario est' },
     mode: { none:'—', nec:'Necesse est:', poss:'Possibile est:', imp:'Impossibile est:', olim:'Fuit ita:', fut:'Erit ita:', neg:'Non:' },
     praeter:'praeter', inquantum:'inquantum' },
   en: { ergo:'Therefore',
-    form: { A:'Every', E:'No', I:'Some', O:'Some … not', T:'Only', X:'Every … except', R:'Every … in so far as' },
+    form: { A:'Every', E:'No', I:'Some', O:'Some … not', S:'— (singular)', N:'— … not (singular)', T:'Only', X:'Every … except', R:'Every … in so far as' },
     cop: { est:'is', fuit:'was', erit:'will be', poss:'can be', nec:'necessarily is' },
     copNeg: { est:'is not', fuit:'was not', erit:'will not be', poss:'cannot be', nec:'is not necessarily' },
     mode: { none:'—', nec:'It is necessary that', poss:'It is possible that', imp:'It is impossible that', olim:'It was the case that', fut:'It will be the case that', neg:'It is not the case that' },
     praeter:'except', inquantum:'in so far as it is' }
 };
-var FORMS = ['A','E','I','O','T','X','R'], COPS = ['est','fuit','erit','poss','nec'], MODES = ['none','nec','poss','imp','olim','fut','neg'];
-// a row is { mode, form, s, p, cop, x }
+var FORMS = ['A','E','I','O','S','N','T','X','R'], COPS = ['est','fuit','erit','poss','nec'], MODES = ['none','nec','poss','imp','olim','fut','neg'];
+// a row is { mode, form, s, p, cop, x }.  S and N are the singular affirmative and negative: in the
+// logic they are I and O, with the subject declared a singular term (true of at most one thing).
+function kind(f) { return f === 'S' ? 'I' : f === 'N' ? 'O' : f; }
+function isSing(r) { return r.form === 'S' || r.form === 'N'; }
 function R(form, s, p, more) { var r = { mode:'none', form:form, s:s, p:p, cop:'est', x:'0' }; if (more) for (var k in more) r[k] = more[k]; return r; }
 var PRESETS = [
   { label:'Barbara', terms:['homo','animal','substantia'], prem:[R('A','1','2'),R('A','0','1')], concl:R('A','0','2') },
@@ -30,23 +33,24 @@ var PRESETS = [
   { label:'Only', terms:['homo','risibilis'], prem:[R('T','0','1')], concl:R('A','1','0') },
   { label:'Composite and divided', terms:['sedens','stans'], prem:[R('I','0','1',{cop:'poss'})], concl:R('I','0','1',{mode:'poss'}) },
   { label:'Past tense', terms:['homo','albus'], prem:[R('I','0','1',{mode:'olim'})], concl:R('I','0','1',{cop:'fuit'}) },
+  { label:'Expository', terms:['Socrates','homo','albus'], sing:[true,false,false], prem:[R('S','0','2'),R('S','0','1')], concl:R('I','1','2') },
   { label:'Empty subject', terms:['chimaera','animal'], prem:[R('E','0','1')], concl:R('A','0','1!') }
 ];
 function parseTerm(v) { return { atom: parseInt(v, 10), neg: v.charAt(v.length - 1) === '!' }; }
 function termAst(v) { var t = parseTerm(v), a = { k:'atom', a:t.atom }; return t.neg ? { k:'non', p:a } : a; }
 function rowAst(r) {
-  var S = termAst(r.s), P = termAst(r.p), X = termAst(r.x), f;
+  var S = termAst(r.s), P = termAst(r.p), X = termAst(r.x), F = kind(r.form), f;
   function al(p) { return { k:'aliud', p:p }; }
   function et(p, q) { return { k:'et', p:p, q:q }; }
   function c(k, s, p) { return { k:k, s:s, p:p }; }
   if (r.form === 'T') f = et(c('I', S, P), c('E', al(S), P));
   else if (r.form === 'X') f = et(c('A', et(S, al(X)), P), et(c('A', X, S), c('E', X, P)));
   else if (r.form === 'R') f = et(c('A', S, P), et(c('A', S, X), et(c('A', X, P), { k:'si', p:c('I', X, X), q:c('A', X, P) })));
-  else if (r.cop === 'fuit') f = c(r.form, { k:'vel', p:S, q:{ k:'olim', p:S } }, { k:'olim', p:P });
-  else if (r.cop === 'erit') f = c(r.form, { k:'vel', p:S, q:{ k:'fut', p:S } }, { k:'fut', p:P });
-  else if (r.cop === 'poss') f = c(r.form, S, { k:'poss', p:P });
-  else if (r.cop === 'nec') f = c(r.form, S, al({ k:'poss', p:al(P) }));
-  else f = c(r.form, S, P);
+  else if (r.cop === 'fuit') f = c(F, { k:'vel', p:S, q:{ k:'olim', p:S } }, { k:'olim', p:P });
+  else if (r.cop === 'erit') f = c(F, { k:'vel', p:S, q:{ k:'fut', p:S } }, { k:'fut', p:P });
+  else if (r.cop === 'poss') f = c(F, S, { k:'poss', p:P });
+  else if (r.cop === 'nec') f = c(F, S, al({ k:'poss', p:al(P) }));
+  else f = c(F, S, P);
   if (r.mode === 'nec') return { k:'neg', p:{ k:'poss', p:{ k:'neg', p:f } } };
   if (r.mode === 'poss') return { k:'poss', p:f };
   if (r.mode === 'imp') return { k:'neg', p:{ k:'poss', p:f } };
@@ -55,11 +59,18 @@ function rowAst(r) {
   if (r.mode === 'neg') return { k:'neg', p:f };
   return f;
 }
-function isCat(r) { return r.form === 'A' || r.form === 'E' || r.form === 'I' || r.form === 'O'; }
+function isCat(r) { var f = kind(r.form); return f === 'A' || f === 'E' || f === 'I' || f === 'O'; }
+function isNeg(r) { return kind(r.form) === 'O'; }
+// the terms taken as singular: those ticked, and the subject of every singular proposition
+function singulars() {
+  var on = state.terms.map(function (_, i) { return !!state.sing[i]; });
+  state.prem.concat([state.concl]).forEach(function (r) { if (isSing(r)) on[parseTerm(r.s).atom] = true; });
+  return on;
+}
 function usesNon(r) { return r.s.indexOf('!') >= 0 || r.p.indexOf('!') >= 0 || (!isCat(r) && r.form !== 'T' && r.x.indexOf('!') >= 0); }
 
 
-var state = { lang:'la', terms:PRESETS[0].terms.slice(), prem:PRESETS[0].prem.map(function (r) { return Object.assign({}, r); }),
+var state = { sing:[], lang:'la', terms:PRESETS[0].terms.slice(), prem:PRESETS[0].prem.map(function (r) { return Object.assign({}, r); }),
   concl:Object.assign({}, PRESETS[0].concl), result:null, copied:false };
 
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
@@ -73,6 +84,7 @@ function sentence(r, lang) {
   else if (r.form === 'X') body = w.form.A + ' ' + s + ' ' + w.praeter + ' ' + x + ' ' + w.cop.est + ' ' + p;
   else if (r.form === 'R') body = lang === 'la' ? 'Omnis ' + s + ' inquantum ' + x + ' est ' + p : 'Every ' + s + ', in so far as it is ' + x + ', is ' + p;
   else if (r.form === 'O') body = w.form.I + ' ' + s + ' ' + w.copNeg[r.cop] + ' ' + p;
+  else if (isSing(r)) body = s + ' ' + (r.form === 'N' ? w.copNeg : w.cop)[r.cop] + ' ' + p;
   else body = w.form[r.form] + ' ' + s + ' ' + w.cop[r.cop] + ' ' + p;
   if (r.mode === 'none') return body;
   return w.mode[r.mode] + ' ' + body.charAt(0).toLowerCase() + body.slice(1);
@@ -89,7 +101,7 @@ function leanTerm(v) { var t = parseTerm(v), n = leanIdent(t.atom); return t.neg
 function leanArg(v) { var t = leanTerm(v); return t.indexOf('non-') === 0 ? '(' + t + ')' : t; }
 function leanProp(r) {
   var s = leanTerm(r.s), p = leanTerm(r.p), x = leanTerm(r.x), sa = leanArg(r.s), pa = leanArg(r.p), body;
-  var q = { A:'omnis ', E:'nullus ', I:'quidam ', O:'quidam ' }[r.form], cop = r.form === 'O' ? ' non est ' : ' est ';
+  var q = { A:'omnis ', E:'nullus ', I:'quidam ', O:'quidam ' }[kind(r.form)], cop = isNeg(r) ? ' non est ' : ' est ';
   if (r.form === 'T') body = 'tantum ' + s + ' est ' + p;
   else if (r.form === 'X') body = 'omnis ' + s + ' praeter ' + x + ' est ' + p;
   else if (r.form === 'R') body = 'omnis ' + s + ' inquantum ' + x + ' est ' + p;
@@ -105,6 +117,15 @@ function leanText(verdict) {
   var names = state.terms.map(function (_, i) { return leanIdent(i); });
   var claim = '[' + state.prem.map(leanProp).join(',\n     ') + '] ⊨\n    ' + leanProp(state.concl);
   var head = 'import Thomistica\nopen Thomistica\n\nvocabulum Res := ' + names.join(', ') + '\n\n';
+  var sg = singulars(), hyps = [];
+  sg.forEach(function (on, i) { if (on) hyps.push('h' + (i + 1)); });
+  if (hyps.length) {
+    // singular terms enter as hypotheses on the model; a singular proposition is written with quidam
+    var decl = sg.map(function (on, i) { return on ? '(h' + (i + 1) + ' : M.Singularis ' + names[i] + ')' : ''; }).filter(Boolean).join(' ');
+    var body = 'example (M : Model Res) ' + decl + ' :\n    M.Sequitur [' + state.prem.map(leanProp).join(',\n     ') + ']\n    (' + leanProp(state.concl) + ') := by\n  unfold Model.Singularis at ' + hyps.join(' ') + '\n  scholastice';
+    return head + '-- ' + hyps.length + (hyps.length === 1 ? ' term is' : ' terms are') + ' taken as singular: true of at most one thing.\n'
+      + (verdict === 'invalid' ? '-- This consequence fails. The tactic cannot prove it:\n' + body + '   -- error' : body);
+  }
   if (verdict === 'invalid') return head + '-- This consequence fails. The tactic cannot prove it:\nexample :\n    ' + claim + ' := by\n  scholastice   -- error';
   return head + 'example :\n    ' + claim + ' := by\n  scholastice';
 }
@@ -125,13 +146,16 @@ function mood() {
   return name ? { name: name, fig: fig, swapped: swapped } : null;
 }
 function runCheck() {
-  var prem = state.prem.map(rowAst), concl = rowAst(state.concl), r = TC.check(prem, concl);
+  var prem = state.prem.map(rowAst), concl = rowAst(state.concl), sg = singulars(), list = [], r;
+  sg.forEach(function (on, i) { if (on) list.push(i); });
+  r = TC.check(prem, concl, { singular: list });
   if (r.verdict === 'invalid') {
     // prefer a case in which everything exists, when that still refutes the consequence
     var m = { nThings: r.model.nThings, nTimes: r.model.nTimes, facts: Object.assign({}, r.model.facts) };
     for (var u = 0; u < m.nThings; u++) for (var t = 0; t < m.nTimes; t++) m.facts['c|' + u + '|' + t] = true;
     var ok = true;
     for (var i = 0; i < prem.length; i++) if (!TC.verum(m, prem[i], 0)) ok = false;
+    if (!TC.respects(m, list.reduce(function (o, a) { o[a] = true; return o; }, {}))) ok = false;
     if (ok && !TC.verum(m, concl, 0)) r.model = m;
   }
   state.result = r; state.copied = false;
@@ -148,8 +172,11 @@ function termOptions() {
   return out;
 }
 function renderTerms() {
+  var forced = state.terms.map(function () { return false; });
+  state.prem.concat([state.concl]).forEach(function (r) { if (isSing(r)) forced[parseTerm(r.s).atom] = true; });
   var h = state.terms.map(function (name, i) {
     return '<div class="term"><input class="field" type="text" aria-label="Term ' + (i + 1) + '" data-term="' + i + '" value="' + esc(name) + '">'
+      + '<label class="sing"><input type="checkbox" data-sing="' + i + '"' + (state.sing[i] || forced[i] ? ' checked' : '') + (forced[i] ? ' disabled' : '') + '> singular</label>'
       + (state.terms.length > 2 ? '<button type="button" class="btn small" data-act="rmterm" data-i="' + i + '" aria-label="Remove term ' + (i + 1) + '">Remove</button>' : '') + '</div>';
   }).join('');
   if (state.terms.length < 5) h += '<button type="button" class="btn" data-act="addterm">Add a term</button>';
@@ -165,7 +192,7 @@ function renderRow(r, idx, isConcl) {
   h += sel('form', FORMS.map(function (f) { return { value:f, label:w.form[f] }; }), 'form');
   h += sel('s', tops, 'subject');
   if (r.form === 'X' || r.form === 'R') h += '<span class="word">' + esc(r.form === 'X' ? w.praeter : w.inquantum) + '</span>' + sel('x', tops, 'third term');
-  if (isCat(r)) h += sel('cop', COPS.map(function (c) { return { value:c, label:(r.form === 'O' ? w.copNeg : w.cop)[c] }; }), 'copula');
+  if (isCat(r)) h += sel('cop', COPS.map(function (c) { return { value:c, label:(isNeg(r) ? w.copNeg : w.cop)[c] }; }), 'copula');
   else h += '<span class="word">' + esc(w.cop.est) + '</span>';
   h += sel('p', tops, 'predicate');
   if (!isConcl && state.prem.length > 1) h += '<button type="button" class="btn small" data-act="rmprem" data-i="' + idx + '" aria-label="Remove ' + esc(label) + '">Remove</button>';
@@ -238,9 +265,10 @@ document.addEventListener('input', function (e) {
 });
 document.addEventListener('change', function (e) {
   var t = e.target;
+  if (t.hasAttribute('data-sing')) { state.sing[parseInt(t.getAttribute('data-sing'), 10)] = t.checked; changed(); renderResult(); return; }
   if (!t.hasAttribute('data-row')) return;
   var id = t.getAttribute('data-row'), r = id === 'c' ? state.concl : state.prem[parseInt(id, 10)];
-  r[t.getAttribute('data-key')] = t.value; changed(); renderArgument(); renderResult();
+  r[t.getAttribute('data-key')] = t.value; changed(); renderAll();
   var again = document.querySelector('[data-row="' + id + '"][data-key="' + t.getAttribute('data-key') + '"]');
   if (again) again.focus();
 });
@@ -260,7 +288,7 @@ document.addEventListener('click', function (e) {
       h = out.errors.map(function (er) { return '<div class="err">' + (er.sentence ? '<q>' + esc(er.sentence) + '</q> — ' : '') + esc(er.message) + '</div>'; }).join('');
       box.innerHTML = h; return;
     }
-    state.terms = out.terms.slice();
+    state.terms = out.terms.slice(); state.sing = out.sing.slice();
     state.prem = out.prem.map(function (r) { return R(r.form, r.s, r.p, r); });
     state.concl = R(out.concl.form, out.concl.s, out.concl.p, out.concl);
     if (/\b(omnis|omne|nullus|nullum|quidam|ergo|est|tantum)\b/i.test(document.getElementById('text').value)) state.lang = 'la'; else state.lang = 'en';
@@ -283,17 +311,17 @@ document.addEventListener('click', function (e) {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pt).then(function () { t.textContent = 'Copied'; }, function () {});
     return;
   }
-  if (act === 'addterm') state.terms.push('');
+  if (act === 'addterm') { state.terms.push(''); state.sing.push(false); }
   else if (act === 'rmterm') {
     var fix = function (v) { var p = parseTerm(v), a = p.atom === i ? 0 : (p.atom > i ? p.atom - 1 : p.atom); return a + (p.neg ? '!' : ''); };
     var fixRow = function (r) { return Object.assign({}, r, { s: fix(r.s), p: fix(r.p), x: fix(r.x) }); };
-    state.terms.splice(i, 1); state.prem = state.prem.map(fixRow); state.concl = fixRow(state.concl);
+    state.terms.splice(i, 1); state.sing.splice(i, 1); state.prem = state.prem.map(fixRow); state.concl = fixRow(state.concl);
   }
   else if (act === 'addprem') state.prem.push(R('A', '0', '1'));
   else if (act === 'rmprem') state.prem.splice(i, 1);
   else if (act === 'preset') {
     var p = PRESETS[i];
-    state.terms = p.terms.slice(); state.prem = p.prem.map(function (r) { return Object.assign({}, r); }); state.concl = Object.assign({}, p.concl);
+    state.terms = p.terms.slice(); state.sing = (p.sing || []).slice(); state.prem = p.prem.map(function (r) { return Object.assign({}, r); }); state.concl = Object.assign({}, p.concl);
   }
   changed(); renderAll();
 });

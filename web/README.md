@@ -74,3 +74,12 @@ defined from these (the exponibles, `necesse`, the divided modals, tensed copula
 
 Not covered: abstract terms, the senses of *ens*, simple and material supposition,
 appellation, and reciprocal verbs.
+
+## Singular terms
+
+A term may be marked singular: true of at most one thing, at whatever time (`Model.Singularis`
+in the library). A singular proposition, *Socrates est homo* or *Socrates non est lapis*, is a
+particular affirmative or negative whose subject is such a term, so with an empty subject the
+affirmative is false and the negative true. The checker then decides the consequence over the
+models in which the marked terms are singular, and the Lean statement it prints carries that as
+a hypothesis. `crosscheck.js` declares singular terms in every third random argument.

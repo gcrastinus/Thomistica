@@ -76,8 +76,8 @@ var TP = (function () {
     t = t.replace(/^(a|an|the)\s+/i, '');
     var m = /^non[- ]\s*(.+)$/i.exec(t);
     if (m) { neg = true; t = m[1].replace(/^(a|an|the)\s+/i, ''); }
-    var name = clean(t).toLowerCase();
-    return { name: plural ? singular(name) : name, neg: neg };
+    var name = clean(t).toLowerCase(), shown = /^(this|that|hic|haec|hoc|iste|ista|istud)\s/i.test(clean(t)) ? name : clean(t);
+    return { shown: shown, name: plural ? singular(name) : name, neg: neg };
   }
   function parseSentence(raw, notes) {
     var s = raw, mode = 'none', i, m;
@@ -98,8 +98,14 @@ var TP = (function () {
     if (form === 'T' || form === 'X' || form === 'R') {
       if (k.cop !== 'est' || k.neg) return { error: 'An exclusive, exceptive or reduplicative proposition must be affirmative and in the present tense here.' };
     } else if (form === null) {
-      form = k.neg ? 'O' : 'I';
-      notes.push('“' + raw + '” has no sign of quantity. I read it as ' + (k.neg ? 'a particular negative' : 'a particular affirmative') + ' (indefinite). A singular term is treated as a common term.');
+      // no sign of quantity: singular ("Socrates is a man"), unless the wording is plainly indefinite
+      if (/^(a|an)\s/i.test(clean(subj)) || /^(are|were|aren't|weren't|sunt|fuerunt|erunt)\b/i.test(c[1]) || /\s(are|sunt)$/i.test(c[1])) {
+        form = k.neg ? 'O' : 'I';
+        notes.push('“' + raw + '” has no sign of quantity. I read it as indefinite, that is, as particular: “some …”.');
+      } else {
+        form = k.neg ? 'N' : 'S';
+        notes.push('“' + raw + '” has no sign of quantity. I read its subject as a singular term, standing for one thing. If you meant it indefinitely, write “Some …”.');
+      }
     } else if (k.neg) {
       if (form === 'I') form = 'O';
       else if (form === 'A') return { error: '“Every … is not …” is ambiguous. Write “No … is …” or “Not every … is …”.' };
@@ -144,15 +150,19 @@ var TP = (function () {
       }
       terms.push(name); return terms.length - 1;
     }
+    var sing = [], shown = {};
     var out = rows.map(function (r) {
       var s = index(r.s), x = r.x ? index(r.x) : 0, p = index(r.p);
+      if (r.form === 'S' || r.form === 'N') { sing[s] = true; if (!shown.hasOwnProperty(s)) shown[s] = r.s.shown; }
       return { mode: r.mode, form: r.form, cop: r.cop, s: s + (r.s.neg ? '!' : ''), p: p + (r.p.neg ? '!' : ''), x: x + (r.x && r.x.neg ? '!' : '') };
     });
     if (terms.length > 5) return { ok: false, notes: notes, errors: [{ sentence: '', message: 'The form takes at most five terms; I found ' + terms.length + ': ' + terms.join(', ') + '. If two of these are meant as one term, write them the same way.' }] };
     if (terms.length < 2) terms.push('');
+    for (var si in shown) terms[si] = shown[si];          // a name keeps its capital
+    sing = terms.map(function (_, i) { return !!sing[i]; });
     var concl = out[conclIdx], prem = out.filter(function (_, i) { return i !== conclIdx; });
     if (conclIdx !== sentences.length - 1) notes.push('The conclusion was not stated last; I moved it to the end.');
-    return { ok: true, terms: terms, prem: prem, concl: concl, notes: notes, remarks: un.remarks };
+    return { ok: true, terms: terms, sing: sing, prem: prem, concl: concl, notes: notes, remarks: un.remarks };
   }
   return { parse: parse };
 })();

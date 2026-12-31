@@ -37,7 +37,13 @@ function lp(f) {
 const cases = [];
 for (let i = 0; i < count; i++) {
   const prem = Array.from({ length: 1 + rnd(2) }, () => prop(2)), concl = prop(2);
-  cases.push({ verdict: TC.check(prem, concl).verdict, lean: 'example : [' + prem.map(lp).join(', ') + '] ⊨ ' + lp(concl) + ' := by scholastice' });
+  // every third argument declares one or two of the terms singular
+  const sing = i % 3 === 2 ? (rnd(2) ? [rnd(3)] : [0, 1 + rnd(2)]) : [];
+  const verdict = TC.check(prem, concl, { singular: sing }).verdict, claim = '[' + prem.map(lp).join(', ') + ']';
+  const lean = sing.length === 0 ? 'example : ' + claim + ' ⊨ ' + lp(concl) + ' := by scholastice'
+    : 'example (M : Model Res) ' + sing.map((a, j) => '(h' + j + ' : M.Singularis ' + names[a] + ')').join(' ') + ' : M.Sequitur ' + claim + ' ' + lp(concl)
+      + ' := by unfold Model.Singularis at ' + sing.map((_, j) => 'h' + j).join(' ') + '; scholastice';
+  cases.push({ verdict: verdict, lean: lean, sing: sing.length > 0 });
 }
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'thomistica-'));
 const tally = {}; let disagreements = 0;
@@ -47,7 +53,7 @@ for (let k = 0; k < cases.length; k += 40) {          // Lean stops reporting af
   const out = spawnSync('lake', ['env', 'lean', file], { encoding: 'utf8' });
   const failed = new Set([...(out.stdout + out.stderr).matchAll(/\.lean:(\d+):\d+: error/g)].map(m => parseInt(m[1], 10)));
   chunk.forEach((c, j) => {
-    const proved = !failed.has(j + 4), key = c.verdict + (proved ? ', Lean proves' : ', Lean rejects');
+    const proved = !failed.has(j + 4), key = (c.sing ? 'singular: ' : '') + c.verdict + (proved ? ', Lean proves' : ', Lean rejects');
     tally[key] = (tally[key] || 0) + 1;
     if (c.verdict === 'invalid' && proved) { disagreements++; console.log('DISAGREEMENT: ' + c.lean); }
     if (c.verdict === 'valid' && !proved) console.log('valid, but the tactic did not find the proof: ' + c.lean);

@@ -32,4 +32,15 @@ let bad=0;cases.forEach((c,i)=>{const t0=Date.now();const r=TC.check(c[1],c[2]);
  if(r.verdict!==want){bad++;console.log('MISMATCH',i,want,r.verdict,r.steps);} if(Date.now()-t0>300)console.log('slow',i,Date.now()-t0,'ms',r.steps);
 });
 console.log('cases',cases.length,'mismatches',bad);
+// singular terms: the expository syllogism (JST III.8) holds only where the middle is singular
+const sg=[
+ ['V',[I(M,P),I(M,S)],I(S,P),[1]],['I',[I(M,P),I(M,S)],I(S,P),[]],
+ ['V',[O(M,P),I(M,S)],O(S,P),[1]],['V',[I(M,P),I(S,M)],I(S,P),[1]],['V',[I(P,M),I(S,M)],I(S,P),[1]],
+ ['I',[I(M,P),O(M,S)],O(S,P),[1]],['V',[I(S,P)],A(S,P),[0]],['I',[I(S,P)],A(S,P),[]],
+ ['I',[I(S,M),I(P,M)],I(S,P),[0,2]],['V',[I(S,M),A(M,P)],I(S,P),[0]],['V',[I(S,poss(P))],A(S,poss(P)),[0]],
+ ['V',[polim(I(S,P)),I(S,S)],I(S,olim(P)),[0]],['I',[polim(I(S,P)),I(S,S)],I(S,olim(P)),[]],
+];
+sg.forEach((c,i)=>{const r=TC.check(c[1],c[2],{singular:c[3]});const want=c[0]==='V'?'valid':'invalid';
+ if(r.verdict!==want){bad++;console.log('MISMATCH singular',i,want,r.verdict);}});
+console.log('singular cases',sg.length);
 if (n !== 24 || unk || bad) { console.log('FAILED'); process.exit(1); } else console.log('ok');
