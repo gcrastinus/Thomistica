@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klima's formulas, step by step</title>
+<meta name="claude:search" content="A step-by-step walkthrough of every formula in Gyula Klima's article on the semantic principles of Aquinas's metaphysics of being, in the order the article gives them. Each step shows where the formula stands in the paper, builds it up piece by piece from the inside out, reads it in plain English, gives an example, and says what it is for. Thirty-four steps covering notes 40 to 100 and the scheme (EP).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* layout: contents at the left, one formula at a time in the reading column, built up in numbered pieces */
+  --bg: #f3f5f9; --surface: #ffffff; --ink: #18212f; --soft: #55607a; --line: #d5dbe6;
+  --accent: #2743a6; --accent-soft: #e4e9fb; --zero: #8a5d00; --zero-soft: #fbf0d6; --yes: #1c7a4a;
+  --math: "STIX Two Text", "Cambria Math", Georgia, serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #10141c; --surface: #181e2a; --ink: #e7ebf3; --soft: #a2adc2; --line: #2c3547;
+    --accent: #8ea6ff; --accent-soft: #212b4a; --zero: #e0b050; --zero-soft: #3a2e12; --yes: #5fd098;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #10141c; --surface: #181e2a; --ink: #e7ebf3; --soft: #a2adc2; --line: #2c3547;
+  --accent: #8ea6ff; --accent-soft: #212b4a; --zero: #e0b050; --zero-soft: #3a2e12; --yes: #5fd098;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.6; }
+a { color: var(--accent); }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 80px; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 36px; }
+@media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+header.top { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+header.top h1 { font-family: var(--math); font-weight: 600; font-size: 34px; line-height: 1.15; margin: 0; text-wrap: balance; }
+header.top p { margin: 0; color: var(--soft); max-width: 70ch; }
+header.top p.links { font-size: 15px; }
+nav.toc { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; display: flex; flex-direction: column; gap: 1px; font-size: 14.5px; padding-right: 4px; }
+nav.toc .grp { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); font-weight: 600; margin: 12px 0 4px 8px; }
+nav.toc .grp:first-child { margin-top: 0; }
+nav.toc button { display: flex; gap: 8px; align-items: baseline; text-align: left; font: inherit; padding: 5px 8px; border-radius: 6px; border: 0; background: none; color: var(--soft); cursor: pointer; }
+nav.toc button:hover { background: var(--accent-soft); color: var(--ink); }
+nav.toc button.cur { background: var(--accent); color: var(--surface); }
+nav.toc button .n { width: 1.7em; flex: none; font-variant-numeric: tabular-nums; }
+nav.toc button.seen:not(.cur) .n { color: var(--yes); }
+.jump { display: none; }
+@media (max-width: 900px) { nav.toc { display: none; } .jump { display: block; } }
+select { font: inherit; font-size: 16px; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); min-height: 42px; width: 100%; }
+main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 28px; display: flex; flex-direction: column; gap: 16px; }
+@media (max-width: 520px) { .card { padding: 20px 16px; } }
+.where { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h2 { font-family: var(--math); font-weight: 600; font-size: 27px; line-height: 1.2; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); font-weight: 600; margin: 0; }
+p { margin: 0; max-width: 70ch; }
+.m { font-family: var(--math); font-size: 1.08em; }
+.z { color: var(--zero); font-weight: 600; }
+sub { font-size: .7em; line-height: 0; }
+.formula { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; background: var(--bg); padding: 16px 18px; font-family: var(--math); font-size: 21px; line-height: 1.75; overflow-wrap: anywhere; }
+.formula .l { display: block; }
+.formula .l + .l { margin-top: 6px; }
+.block { display: flex; flex-direction: column; gap: 8px; }
+ol.parts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+ol.parts li { display: grid; grid-template-columns: 2em minmax(0, 1fr); gap: 4px 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; }
+ol.parts li .n { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+ol.parts li .f { font-family: var(--math); font-size: 19px; overflow-wrap: anywhere; }
+ol.parts li .s { grid-column: 2; color: var(--ink); font-size: 16px; }
+ol.parts li.hid { display: none; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn { font: inherit; font-size: 16px; padding: 9px 16px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; min-height: 42px; }
+.btn:hover { border-color: var(--accent); }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: var(--surface); font-weight: 500; }
+.btn[disabled] { opacity: .45; cursor: default; }
+.btn:focus-visible, nav.toc button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.plain { font-size: 18px; }
+.eg { border-left: 3px solid var(--line); padding-left: 14px; }
+.eg .m { overflow-wrap: anywhere; }
+.note { color: var(--soft); font-size: 15.5px; }
+table.t { border-collapse: collapse; width: 100%; font-size: 16px; }
+table.t td, table.t th { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-top: 1px solid var(--line); }
+table.t th { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--soft); border-top: 0; }
+table.t td:first-child { white-space: nowrap; color: var(--accent); font-weight: 600; }
+.scroll { overflow-x: auto; }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.count { color: var(--soft); font-size: 15px; font-variant-numeric: tabular-nums; }
+.bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>Klima's formulas, step by step</h1>
+  <p>Every formula in “The Semantic Principles Underlying Saint Thomas Aquinas's Metaphysics of Being”, in the order the article gives them. Each is built up piece by piece, read in plain English, and tried on an example.</p>
+  <p class="links"><a href="index.html">The lesson on the signs</a> · <a href="index.html#glossary">Glossary</a> · <a href="https://ars-syllogistica.studiuminstitute.org/">The checker</a></p>
+</header>
+<nav class="toc" id="toc" aria-label="Steps"></nav>
+<main>
+  <div class="jump"><select id="jump" aria-label="Go to step"></select></div>
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+  <article class="card" id="card" aria-live="polite"></article>
+  <div class="foot">
+    <button type="button" class="btn" id="back">← Back</button>
+    <span class="count" id="count"></span>
+    <button type="button" class="btn pri" id="next">Next →</button>
+  </div>
+  <p class="note">Page numbers are those of the printed article (<em>Medieval Philosophy and Theology</em> 5, 1996, pp. 87–141). Formulas are given as printed; explanations and most examples are this page's own. The arrow keys move between steps.</p>
+</main>
+</div>
+<script>
+(function () {
+'use strict';
+// shorthands used in the formulas
+var I1 = 'is<sub>1</sub>', I2 = 'is<sub>2</sub>', IX = 'is<sub>x</sub>', IB = 'is<sub>[1]</sub>', IH = 'is<sub>1/2</sub>',
+    B2 = 'being<sub>2</sub>', BH = 'being<sub>1/2</sub>', Z = '<span class="z">0</span>';
+function q(s) { return '‘' + s + '’'; }
+
+var STEPS = [
+// ---------- section IV, note 40 ----------
+{ g: '§IV · The inherence theory', where: 'Note 40, p. 108', title: 'What a predicate signifies',
+  f: ['SGT(P)(u)(t) ∈ W ∪ {' + Z + '}'],
+  parts: [
+    ['SGT(P)', 'The signification of the common term P. So far a rule waiting for a thing and a time.'],
+    ['SGT(P)(u)', 'That rule applied to the individual u. Still waiting for a time.'],
+    ['SGT(P)(u)(t)', 'Its value at time t: the “ultimate significate” of P in u at t. This is u’s own individual form.'],
+    ['W ∪ {' + Z + '}', 'W is the domain of the model, everything that can be talked about. ' + '{0} is the set holding only the zero-entity. Their union is “any thing in the domain, or else 0”.'],
+    ['SGT(P)(u)(t) ∈ W ∪ {' + Z + '}', 'The whole: the significate is a member of that union.']
+  ],
+  plain: 'What a predicate signifies in a thing at a time is either something in the domain or the zero-entity.',
+  eg: 'SGT(' + q('white') + ')(Socrates)(now) = Socrates’s whiteness, which is in W.',
+  why: 'This is the stage for everything after it. The note adds that 0 ∉ W: the zero-entity is a marker for “nothing”, kept outside the domain.' },
+{ where: 'Note 40, p. 108', title: 'When a predicate signifies nothing',
+  f: ['SGT(P)(u)(t) = ' + Z],
+  parts: [['SGT(P)(u)(t)', 'What P signifies in u at t.'], ['= ' + Z, 'It is the zero-entity: there is no such form, not even a merely possible one.']],
+  plain: 'P signifies nothing in u.',
+  eg: 'Klima’s example: ' + q('red') + ' signifies nothing in the number 2. The question whether 2 is red does not arise.',
+  why: 'It separates two ways of not being P. A grey wall is not red, but could be. The number 2 is not the kind of thing that could be.' },
+{ where: 'Note 40, p. 108', title: 'Nothing has no forms',
+  f: ['SGT(P)(' + Z + ')(t) = ' + Z],
+  parts: [['SGT(P)(' + Z + ')', 'P applied, in the place where a thing goes, to the zero-entity itself.'], ['SGT(P)(' + Z + ')(t) = ' + Z, 'Whatever the time, the value is again the zero-entity.']],
+  plain: 'Any predicate signifies nothing in nothing.',
+  eg: 'If ' + q('chimera') + ' stands for nothing, then ' + q('animal') + ' signifies nothing in what it stands for.',
+  why: 'A stipulation, and a useful one. It is what makes sentences with an empty subject come out false (step 8).' },
+{ where: 'Note 40, p. 108', title: 'The things that are actual',
+  f: ['A(t) ⊆ W'],
+  parts: [['A(t)', 'A function from times to sets: the set of things actual at time t.'], ['⊆ W', 'It is a subset of the domain: everything actual at t is in W.']],
+  plain: 'The things actual at a time are some of the things in the domain.',
+  eg: 'Socrates is in W. He was in A(399 BC in the morning). He is not in A(today).',
+  why: 'W is allowed to be bigger than A(t). That is how the model can speak of what was, will be or could be.' },
+{ where: 'Principle (1), p. 107, and note 40', title: 'The truth rule',
+  f: [q('u is P') + ' is true at t &nbsp;iff&nbsp; SGT(P)(u)(t) ∈ A(t)'],
+  parts: [
+    [q('u is P') + ' is true at t', 'A present-tense predication, whose copula marks the time t at which it is said.'],
+    ['iff', 'If and only if: true in exactly the case that follows, false in every other.'],
+    ['SGT(P)(u)(t)', 'u’s P-form.'],
+    ['∈ A(t)', 'is among the things actual at t.']
+  ],
+  plain: 'A predication is true just when the form the predicate signifies in the thing actually exists.',
+  eg: '“Socrates is white” is true now iff Socrates’s whiteness ∈ A(now).',
+  why: 'This is the inherence theory of predication, the article’s first principle. Note that if the significate is 0, the sentence is false, since 0 is in no A(t).' },
+{ where: 'Note 40, p. 108', title: 'Two kinds of model',
+  f: ['SGT(P)(u)(t) = u', 'or', 'SGT(P)(u)(t) ≠ u'],
+  parts: [
+    ['SGT(P)(u)(t) = u', 'What P signifies in u is u itself. No extra entity.'],
+    ['SGT(P)(u)(t) ≠ u', 'What P signifies in u is something distinct from u: a form inhering in it.'],
+    ['SGT(' + q('round') + ')(ball)(t) = ball', 'Klima’s example of the first kind: roundness is nothing over and above the ball.'],
+    ['SGT(' + q('round') + ')(cube)(t) = ' + Z, 'And in the same model ' + q('round') + ' signifies nothing in a cube.']
+  ],
+  plain: 'The truth rule works the same whether or not a form is a thing distinct from its subject.',
+  eg: 'In the first kind of model “the ball is round” is true iff ball ∈ A(t).',
+  why: 'The central claim of the article. The semantics does not decide the ontology. Someone wary of extra entities can keep the rules and identify the forms with the things.' },
+// ---------- section V ----------
+{ g: '§V · Supposition and abstract terms', where: 'Note 47, p. 112', title: 'What a term stands for',
+  f: ['SUP(P)(t) ∈ {u : SGT(P)(u)(t) ∈ A(t)}', 'provided {u : SGT(P)(u)(t) ∈ A(t)} ≠ ∅', 'otherwise SUP(P)(t) = ' + Z],
+  parts: [
+    ['SGT(P)(u)(t) ∈ A(t)', 'The truth rule from step 5: u is P at t.'],
+    ['{u : SGT(P)(u)(t) ∈ A(t)}', 'The set of all u that pass that test: the things that are P at t.'],
+    ['SUP(P)(t)', 'A thing the term P supposits for (stands for, refers to) as subject of a sentence whose copula is for time t.'],
+    ['SUP(P)(t) ∈ {u : …}', 'It is one of the things that are P at t.'],
+    ['provided … ≠ ∅', 'This holds on condition that the set is not empty: something is P at t.'],
+    ['otherwise SUP(P)(t) = ' + Z, 'If nothing is P at t, the term stands for nothing.']
+  ],
+  plain: 'A term stands for the things it is actually true of at the time of the copula. If there are none, it stands for nothing.',
+  eg: 'SUP(' + q('man') + ')(now) is one of the men alive now. SUP(' + q('dodo') + ')(now) = 0.',
+  why: 'A term signifies forms but stands for the things that have them. The rule is for plain present-tense sentences; tense and modality would widen the set.' },
+{ where: 'Note 47, p. 112', title: 'An empty subject makes an affirmative false',
+  f: ['SUP(S)(t) = ' + Z, 'SGT(P)(' + Z + ')(t) = ' + Z, Z + ' ∉ A(t)'],
+  parts: [
+    ['SUP(S)(t) = ' + Z, 'Suppose nothing is S at t. By step 7 the subject stands for nothing.'],
+    ['SGT(P)(SUP(S)(t))(t)', 'To judge “An S is P” we need what P signifies in what S stands for.'],
+    ['SGT(P)(' + Z + ')(t) = ' + Z, 'By step 3 that is the zero-entity.'],
+    [Z + ' ∉ A(t)', 'And 0 is not in W, so it is not in A(t). The truth rule fails.']
+  ],
+  plain: 'When the subject stands for nothing, an affirmative sentence is false.',
+  eg: '“A chimera is an animal” is false. So is “Every chimera is a chimera”.',
+  why: 'Klima states the result and leaves the three lines to the reader. It is the medieval doctrine that affirmatives have existential import.' },
+{ where: 'Note 48, p. 113', title: 'Abstract terms signify the same',
+  f: ['SGT([P])(u)(t) = SGT(P)(u)(t)'],
+  parts: [
+    ['[P]', 'The abstract counterpart of P: ' + q('whiteness') + ' for ' + q('white') + ', ' + q('humanity') + ' for ' + q('man') + '.'],
+    ['SGT([P])(u)(t)', 'What the abstract term signifies in u at t.'],
+    ['= SGT(P)(u)(t)', 'The very same form the concrete term signifies there.']
+  ],
+  plain: 'An abstract term and its concrete term signify the same forms.',
+  eg: 'SGT(' + q('whiteness') + ')(Socrates)(t) = SGT(' + q('white') + ')(Socrates)(t) = Socrates’s whiteness.',
+  why: 'The two terms differ only in what they stand for, which is the next step.' },
+{ where: 'Note 48, p. 113', title: 'Abstract terms stand for the forms',
+  f: ['SUP([P])(t) = SGT(P)(SUP(P)(t))(t)', 'if SGT(P)(SUP(P)(t))(t) ∈ A(t)', 'otherwise SUP([P])(t) = ' + Z],
+  parts: [
+    ['SUP(P)(t)', 'Innermost: a thing that is P at t.'],
+    ['SGT(P)(SUP(P)(t))(t)', 'What P signifies in that thing: its P-form.'],
+    ['SUP([P])(t) = …', 'That form is what the abstract term stands for.'],
+    ['if … ∈ A(t)', 'On condition that the form is actual at t.'],
+    ['otherwise SUP([P])(t) = ' + Z, 'If not, the abstract term stands for nothing.']
+  ],
+  plain: 'The abstract term stands for what the concrete term signifies in the things it stands for.',
+  eg: 'SUP(' + q('man') + ')(t) is a man, say Socrates. SGT(' + q('man') + ')(Socrates)(t) is his humanity. So SUP(' + q('humanity') + ')(t) is Socrates’s humanity.',
+  why: 'Abstract terms exist to let us refer to significata. This is principle (4) of the article, and it is used again and again below.' },
+{ where: 'Note 48, p. 113', title: 'God and deity',
+  f: ['SGT(' + q('God') + ')(SUP(' + q('God') + ')(t))(t) = SUP(' + q('deity') + ')(t) = SUP(' + q('God') + ')(t)'],
+  parts: [
+    ['SUP(' + q('God') + ')(t)', 'What ' + q('God') + ' stands for: God.'],
+    ['SGT(' + q('God') + ')(SUP(' + q('God') + ')(t))(t)', 'What ' + q('God') + ' signifies in God: the divine nature.'],
+    ['= SUP(' + q('deity') + ')(t)', 'By step 10 that is what the abstract term ' + q('deity') + ' stands for.'],
+    ['= SUP(' + q('God') + ')(t)', 'And, in a model of Aquinas’s metaphysics, that is God himself.']
+  ],
+  plain: 'What “God” signifies, what “deity” stands for and what “God” stands for are one and the same.',
+  eg: 'Hence “God is his deity” is true, where “Socrates is his humanity” is not.',
+  why: 'Divine simplicity, written as an equation. The first “=” is semantics and holds in every model. The second is metaphysics.' },
+{ where: 'Note 48, p. 113', title: 'Man and humanity',
+  f: ['SGT(' + q('man') + ')(SUP(' + q('man') + ')(t))(t) = SUP(' + q('humanity') + ')(t) ≠ SUP(' + q('man') + ')(t)'],
+  parts: [
+    ['SGT(' + q('man') + ')(SUP(' + q('man') + ')(t))(t) = SUP(' + q('humanity') + ')(t)', 'As before: what ' + q('man') + ' signifies in a man is what ' + q('humanity') + ' stands for.'],
+    ['≠ SUP(' + q('man') + ')(t)', 'But it is not the man.'],
+    ['… = SUP(' + q('humanity') + ')(t) = SUP(' + q('man') + ')(t)', 'The note adds that the same semantic system permits a model in which they are identical.']
+  ],
+  plain: 'In Aquinas’s model a man is not his humanity. The semantics would allow a model where he is.',
+  eg: 'Socrates’s humanity ≠ Socrates.',
+  why: 'Again the split between rules and models. A different metaphysics is a different model under the same rules.' },
+// ---------- section VI ----------
+{ g: '§VI · The semantic principles', where: 'Note 49, p. 114', title: 'Signification runs through concepts',
+  f: ['SGT(P)(u)(t) = CON(m,t)(P)(u)(t)'],
+  parts: [
+    ['CON(m,t)(P)', 'The concept to which the word P is subordinated in a mind m at time t. This is what P signifies immediately.'],
+    ['CON(m,t)(P)(u)(t)', 'What that concept represents in the particular u at t.'],
+    ['SGT(P)(u)(t) = …', 'The ultimate significate of P is defined as what its concept represents.']
+  ],
+  plain: 'A word signifies in things whatever the concept behind it represents in them.',
+  eg: 'If English speakers came to attach a different concept to ' + q('fish') + ', then SGT(' + q('fish') + ') would change with it.',
+  why: 'This is principle (1) of section VI. Because the concept is indexed to a mind and a time, the formula leaves room for a word’s meaning to change.' },
+{ where: 'Section VI, from p. 114', title: 'The five principles and their formulas', table: [
+    ['(1)', 'Common terms signify concepts immediately and, through them, the forms of particular things.', 'Step 13'],
+    ['(2)', 'A concrete term is true of a thing iff the form it signifies in that thing is actual.', 'Step 5'],
+    ['(3)', 'A concrete term stands for a thing, as subject, iff the form it signifies in that thing is actual (relative to the copula).', 'Step 7'],
+    ['(4)', 'An abstract term signifies what its concrete term signifies, and stands for those significata when they are actual.', 'Steps 9–10'],
+    ['(5)', 'An affirmative categorical is true iff its predicate is true of what its subject stands for (all or some, by quantity).', 'Steps 5 and 7 together']
+  ],
+  plain: 'Put (2), (3) and (5) together and “An S is P” is true at t iff SGT(P)(SUP(S)(t))(t) ∈ A(t).',
+  why: 'The principles are stated in words in the body of the article; the footnotes you have just read are their exact form. Everything in section VII is built from that last formula.' },
+// ---------- section VII: copula and predicate ----------
+{ g: '§VII · “Is” as copula and as predicate', where: 'Sentences (1)–(11), pp. 120–121', title: 'The sentences the notes analyse', table: [
+    ['(1)–(6)', 'S is P · ‘S is P’ is true · It is true that S is P · That S is P is true · That S is P is · That S is P is a being.', 'All six are equivalent, and “is” has one sense throughout.'],
+    ['(7)–(9)', 'A significate of P in a suppositum of S is · A [P] of an S is · A [P] of an S is a being.', 'What stands on the right of the inherence theory.'],
+    ['(10)', 'A man is sighted iff the sight of a man is.', 'The sight is a real being.'],
+    ['(11)', 'A man is blind iff the blindness of a man is.', 'The blindness is a being of reason.']
+  ],
+  plain: 'The copula always carries the same sense of “is”. What varies is the sense in which the thing signified by the predicate can be said to be.',
+  why: 'Klima now marks the senses with subscripts. ‘is<sub>2</sub>’ and ‘being<sub>2</sub>’ are “is” and “being” in the sense of the copula, the sense that also covers beings of reason.' },
+{ where: 'Note 65, p. 120', title: 'The copula and the absolute predicate signify the same',
+  f: ['SGT(' + q(I2) + ')(SGT(P))(SUP(S)(t))(t)', '= SGT(' + q(I2) + ')(SGT(P)(SUP(S)(t))(t))(t)'],
+  parts: [
+    ['SGT(' + q(I2) + ')', 'The signification of “is” in the copula sense. A rule waiting for arguments.'],
+    ['SGT(' + q(I2) + ')(SGT(P))', 'Left side. As a <em>copula</em> it takes first the signification of the predicate, SGT(P). Notice that its argument is a rule, not a thing.'],
+    ['SGT(' + q(I2) + ')(SGT(P))(SUP(S)(t))(t)', 'Then a thing the subject stands for, then the time. Result: what the copula signifies in “An S is P”.'],
+    ['SGT(P)(SUP(S)(t))(t)', 'Right side, innermost: the P-form of an S. A thing.'],
+    ['SGT(' + q(I2) + ')(SGT(P)(SUP(S)(t))(t))(t)', 'As an <em>absolute predicate</em>, “is” is applied to that thing and a time: the being of the P-form of an S.']
+  ],
+  plain: 'What the copula signifies in “An S is P” is what “is” signifies when said outright of the P-form of an S.',
+  eg: 'The “is” of “A man is blind” signifies the same as the “is” of “The blindness of a man is”.',
+  why: 'The only difference between the two sides is where a parenthesis closes. On the left ‘is<sub>2</sub>’ has three arguments (rule, thing, time); on the right two (thing, time).' },
+{ where: 'Note 65, p. 120', title: 'Bringing in the abstract term',
+  f: ['SGT(P)(SUP(S)(t))(t) = SUP([P])(t)', 'SGT(' + q(I2) + ')(SGT(P))(SUP(S)(t))(t) = SGT(' + q(I2) + ')(SUP([P])(t))(t)'],
+  parts: [
+    ['SGT(P)(SUP(S)(t))(t) = SUP([P])(t)', 'Rule (4), step 10: the P-form of an S is a thing the abstract term [P] stands for.'],
+    ['SGT(' + q(I2) + ')(SUP([P])(t))(t)', 'So the right side of the last step can be rewritten: “is” said of what [P] stands for.'],
+    ['SGT(' + q(I2) + ')(SGT(P))(SUP(S)(t))(t) = SGT(' + q(I2) + ')(SUP([P])(t))(t)', 'The copula of “An S is P” signifies the same as the predicate of “A [P] is”.']
+  ],
+  plain: '‘is<sub>2</sub>’ has the same sense in “An S is<sub>2</sub> P” and in “A [P] is<sub>2</sub>”.',
+  eg: '“A man is white” and “A whiteness is”.',
+  why: 'This is why sentences (1) and (8) of the list are equivalent.' },
+{ where: 'Note 65, p. 120', title: '“Is” and “a being”',
+  f: ['SGT(' + q(I2) + ')(SUP([P])(t))(t) = SGT(' + q(B2) + ')(SUP([P])(t))(t)',
+      'SGT(' + q(I2) + ')(SUP(' + q('blindness') + ')(t))(t)', '= SGT(' + q(I2) + ')(SGT(' + q(B2) + '))(SUP(' + q('blindness') + ')(t))(t)', '= SGT(' + q(B2) + ')(SUP(' + q('blindness') + ')(t))(t)'],
+  parts: [
+    ['SGT(' + q(I2) + ')(SUP([P])(t))(t) = SGT(' + q(B2) + ')(SUP([P])(t))(t)', 'Said outright of what [P] stands for, “is” and “being” signify the same.'],
+    ['SGT(' + q(I2) + ')(SUP(' + q('blindness') + ')(t))(t)', 'The particular case. First: “A blindness is”.'],
+    ['SGT(' + q(I2) + ')(SGT(' + q(B2) + '))(SUP(' + q('blindness') + ')(t))(t)', 'Second: “A blindness is a being”, with “is” as copula taking the signification of the predicate “being”, as in step 16.'],
+    ['SGT(' + q(B2) + ')(SUP(' + q('blindness') + ')(t))(t)', 'Third: “being” said outright of a blindness. All three are one.']
+  ],
+  plain: 'In “A blindness is a being”, the copula and the predicate express the same sense of being.',
+  eg: 'So blindness is, and is a being, but only in the sense that the copula of a true affirmative expresses.',
+  why: 'The note also prints a general form, SGT(' + q(I2) + ')(SGT(P))(SUP(S)(t))(t) = SGT(' + q(B2) + ')(SUP(S)(t))(t). The particular case shows how to take it: put ‘being<sub>2</sub>’ where P stands. That reading is this page’s.' },
+{ where: 'Note 65, p. 120', title: 'Back to “An S is blind”',
+  f: ['SGT(' + q(I2) + ')(SUP(' + q('blindness') + ')(t))(t)', '= SGT(' + q(I2) + ')(SGT(' + q('blind') + '))(SUP(S)(t))(t)'],
+  parts: [
+    ['SGT(' + q(I2) + ')(SUP(' + q('blindness') + ')(t))(t)', 'The predicate of “A blindness is”.'],
+    ['SGT(' + q(I2) + ')(SGT(' + q('blind') + '))(SUP(S)(t))(t)', 'The copula of “An S is blind”.']
+  ],
+  plain: 'To say that a blindness is, is to say what the copula says when we assert that something is blind.',
+  eg: '“Brunellus’s blindness is” and “Brunellus is blind”.',
+  why: 'Step 17 with ‘blind’ put for P. It ties the abstract-sounding claim “blindness exists” to an everyday predication.' },
+{ where: 'Note 69, p. 123', title: 'Sight: a real but secondary being',
+  f: ['SGT(' + q(IH) + ')(SUP(' + q('sight') + ')(t))(t) = SGT(' + q(BH) + ')(SUP(' + q('sight') + ')(t))(t)',
+      'SGT(' + q(BH) + ')(SUP(' + q('sight') + ')(t))(t) ≠ SGT(' + q(I2) + ')(SGT(' + q(BH) + '))(SUP(' + q('sight') + ')(t))(t)',
+      'SGT(' + q(I2) + ')(SGT(' + q(BH) + '))(SUP(' + q('sight') + ')(t))(t) = SGT(' + q(I2) + ')(SUP(' + q('sight') + ')(t))(t)'],
+  parts: [
+    [q(IH) + ', ' + q(BH), 'New subscript. “Is” and “being” in the sense true of really inhering accidents but not of mere beings of reason: real being, in a secondary way.'],
+    ['SGT(' + q(IH) + ')(SUP(' + q('sight') + ')(t))(t) = SGT(' + q(BH) + ')(SUP(' + q('sight') + ')(t))(t)', 'Line 1. “A sight is” and “a sight is a being”: in this sense the two predicates signify the same.'],
+    ['… ≠ SGT(' + q(I2) + ')(SGT(' + q(BH) + '))(SUP(' + q('sight') + ')(t))(t)', 'Line 2. But that is not what the <em>copula</em> of “A sight is a being” signifies. The copula is always ‘is<sub>2</sub>’.'],
+    ['… = SGT(' + q(I2) + ')(SUP(' + q('sight') + ')(t))(t)', 'Line 3. What the copula signifies there is just what ‘is<sub>2</sub>’ would signify in “A sight is<sub>2</sub>”.']
+  ],
+  plain: 'For a sight, real being and copula-being come apart. For a blindness (step 18) they did not, because a blindness has only the second.',
+  eg: '“A sight is a being”: the predicate says real being, the copula only says that it is so.',
+  why: 'This is the contrast case to note 65. A real form has two beings to speak of, a privation one.' },
+// ---------- section VII: with respect to ----------
+{ g: '§VII · Being with respect to something', where: 'Note 71, p. 124', title: 'Being blind is being with respect to blindness',
+  f: ['SGT(' + q(I2 + ' blind') + ')(SUP(' + q('man') + ')(t))', '= SGT(' + q(I2) + ')(SGT(' + q('blind') + '))(SUP(' + q('man') + ')(t))', '= SGT(' + q(I1 + ' with-respect-to blindness') + ')(SUP(' + q('man') + ')(t))(t)', '= SGT(' + q(I2) + ')(SUP(' + q('blindness') + '))(t))(t)'],
+  parts: [
+    [q(I1), 'New subscript. “Is” in its primary sense, the sense in which it is said outright of substances.'],
+    ['SGT(' + q(I2 + ' blind') + ')(SUP(' + q('man') + ')(t))', 'The whole predicate “is blind”, treated as one unit, applied to a man.'],
+    ['SGT(' + q(I2) + ')(SGT(' + q('blind') + '))(SUP(' + q('man') + ')(t))', 'The same, split into copula and predicate as in step 16.'],
+    ['SGT(' + q(I1 + ' with-respect-to blindness') + ')(SUP(' + q('man') + ')(t))(t)', 'The same again: the complex predicate “is, with respect to blindness” applied to the man.'],
+    ['SGT(' + q(I2) + ')(SUP(' + q('blindness') + '))(t))(t)', 'And the same as “is” said of the blindness.']
+  ],
+  plain: '“A man is blind”, “A man’s blindness is” and “A man is with respect to his blindness” attribute one and the same being.',
+  eg: 'Latin has it in one word: <em>homo est secundum caecitatem</em>.',
+  why: 'Every predication turns out to be a predication of being, outright or qualified. The article prints these lines with some closing “(t)” left off and one bracket out of place; read each with the time understood.' },
+{ where: 'Note 71, p. 124', title: 'How the qualified predicate is put together',
+  f: ['SGT(' + q(I1 + ' with-respect-to blindness') + ')', '= SGT(' + q('with-respect-to') + ')(SGT(' + q(I1) + '))(SUP(' + q('blindness') + ')(t))'],
+  parts: [
+    ['SGT(' + q('with-respect-to') + ')', 'The qualifier, treated as one word (Latin <em>respectu</em> or <em>secundum</em>). It is a rule that modifies other rules.'],
+    ['SGT(' + q('with-respect-to') + ')(SGT(' + q(I1) + '))', 'Applied to the signification of “is” in its primary sense.'],
+    ['…(SUP(' + q('blindness') + ')(t))', 'And to a blindness: the thing with respect to which.'],
+    ['SGT(' + q(I1 + ' with-respect-to blindness') + ') = …', 'The result is the signification of the complex predicate.']
+  ],
+  plain: 'The meaning of “is with respect to blindness” is built from the meanings of its parts.',
+  eg: 'Like “runs quickly” from “runs” and “quickly”.',
+  why: 'This is compositionality. It shows the qualified senses of being are derived from the primary one by adding a qualification.' },
+{ where: 'Note 72, p. 125', title: 'For a blindness to be is for a sight not to be',
+  f: ['SGT(' + q(I2) + ')(SUP(' + q('blindness') + ')(t))(t)', '= SGT(' + q('not') + ')(SGT(' + q(I2) + '))(SUP(' + q('sight') + ')(t))(t)'],
+  parts: [
+    ['SGT(' + q(I2) + ')(SUP(' + q('blindness') + ')(t))(t)', 'Left: the being of a blindness.'],
+    ['SGT(' + q('not') + ')', 'Right: negation is a rule too. It takes the signification of a predicate and gives back the signification of its negation.'],
+    ['SGT(' + q('not') + ')(SGT(' + q(I2) + '))', 'Applied to “is”: the signification of “is not”.'],
+    ['SGT(' + q('not') + ')(SGT(' + q(I2) + '))(SUP(' + q('sight') + ')(t))(t)', 'Applied to a sight at t: the not-being of a sight.']
+  ],
+  plain: 'The being of a blindness is the not-being of a sight.',
+  eg: 'Brunellus’s blindness is, exactly because his sight is not.',
+  why: 'This is the precise sense in which a privation is a being of reason: its “being” is a lack, taken by the mind as if it were a form.' },
+{ where: 'Note 72, p. 125', title: 'The three rules for “not”',
+  f: ['SGT(' + q('not') + ')(SGT(P))(SUP(S)(t))(t) ∈ A(t), &nbsp;if SGT(P)(SUP(S)(t))(t) ∈ W − A(t)',
+      'SGT(' + q('not') + ')(SGT(P))(SUP(S)(t))(t) ∈ W − A(t), &nbsp;if SGT(P)(SUP(S)(t))(t) ∈ A(t)',
+      'SGT(' + q('not') + ')(SGT(P))(SUP(S)(t))(t) = ' + Z + ', &nbsp;if SGT(P)(SUP(S)(t))(t) = ' + Z],
+  parts: [
+    ['SGT(P)(SUP(S)(t))(t)', 'The P-form of an S. Three things can be true of it.'],
+    ['∈ W − A(t)', 'Case 1. It is in the domain but not actual. Then the not-P of that S is actual: the S is not P.'],
+    ['∈ A(t)', 'Case 2. It is actual. Then the not-P is in the domain but not actual.'],
+    ['= ' + Z, 'Case 3. P signifies nothing in that S. Then not-P signifies nothing in it either.']
+  ],
+  plain: 'A negated predicate is true of a thing when the positive form could be there and is not. If the predicate does not apply at all, neither does its negation.',
+  eg: 'The number 2 is neither sighted nor blind. A stone is not blind either.',
+  why: 'This is <em>internal</em> negation: it presupposes that the predicate makes sense of the subject. “It is not the case that 2 is sighted” is a different, external negation, and is true.' },
+{ where: 'Note 72, p. 125', title: 'No sights, and no blindnesses either',
+  f: ['SGT(' + q(I2) + ')(SUP(' + q('blindness') + ')(t))(t) ∉ A(t)', 'SGT(' + q(IH) + ')(SUP(' + q('sight') + ')(t))(t) ∉ A(t)',
+      'SGT(' + q(I2) + ')(SUP(' + q('blindness') + ')(t))(t) = SGT(' + q('not') + ')(SGT(' + q(I2) + '))(SUP(' + q('sight') + ')(t))(t) = ' + Z],
+  parts: [
+    ['SGT(' + q(I2) + ')(SUP(' + q('blindness') + ')(t))(t) ∉ A(t)', 'There are no blindnesses: the being of a blindness is not actual.'],
+    ['SGT(' + q(IH) + ')(SUP(' + q('sight') + ')(t))(t) ∉ A(t)', 'And, compatibly, there are no sights either.'],
+    ['… = SGT(' + q('not') + ')(…)(…)(t) = ' + Z, 'How both can hold: if there are no minds to form the concept of negation, the negation signifies nothing, and with it the being of blindness.'],
+    ['SGT(' + q(I2) + ')(SUP(' + q('sight') + ')(t))(t) ∉ A(t)', 'The note adds that then not even the copula-sense being of a sight need be actual.']
+  ],
+  plain: 'A world of sightless animals and no minds would contain neither sights nor blindnesses.',
+  eg: 'The lack of sight would be there. The blindness, as a being of reason, needs an intellect to conceive the lack as something.',
+  why: 'Klima is answering an objection: if blindness just is absence of sight, must there be blindness wherever sight is absent? No, because a being of reason needs both a foundation in things and a mind.' },
+// ---------- section VII: EP ----------
+{ g: '§VII · The scheme (EP)', where: 'Scheme (EP), p. 127, and note 78', title: 'The equivalences of predication',
+  f: ['(i) An S ' + I2 + ' P', 'iff &nbsp;(ii) An S’s [P] ' + IX, 'iff &nbsp;(iii) An S ' + I1 + ' with respect to [P]'],
+  parts: [
+    ['(i) An S ' + I2 + ' P', 'An ordinary predication. Its copula is always “is” in the copula sense.'],
+    ['(ii) An S’s [P] ' + IX, '“Is” said outright of the form. New subscript x: a blank for <em>whichever</em> sense of “is” makes the sentence true, depending on what kind of thing [P] is.'],
+    ['(iii) An S ' + I1 + ' with respect to [P]', '“Is” in the primary sense, said of the substance, but qualified.'],
+    ['(i) iff (ii) iff (iii)', 'Note 78: a chain of “iff” only abbreviates “(i) iff (ii), and (ii) iff (iii)”. Any member is equivalent to any other.']
+  ],
+  plain: 'A thing is P, just when its P-ness is in the appropriate sense, just when the thing is with respect to its P-ness.',
+  eg: '“A man is white” iff “A man’s whiteness is” iff “A man is with respect to whiteness”.',
+  why: 'This scheme is the hinge of the article. What you substitute for P decides which sense of being stands at x, and so sorts beings into kinds.' },
+{ where: 'Instance (E₂P), p. 128, and note 79', title: 'Substituting a privation',
+  f: ['(i) An animal ' + I2 + ' blind', 'iff &nbsp;(ii) The blindness of an animal ' + I2, 'iff &nbsp;(iii) An animal ' + I1 + ' with respect to blindness', 'SGT(' + q('being<sub>1</sub> of reason') + ') = SGT(' + q(I2) + ') = SGT(' + q(B2) + ')'],
+  parts: [
+    ['P := blind, S := animal', 'Put a term that signifies a being of reason for P.'],
+    ['(ii) … ' + I2, 'Then the x of (ii) must be 2. A blindness is only in the copula sense.'],
+    ['SGT(' + q('being<sub>1</sub> of reason') + ') = SGT(' + q(I2) + ') = SGT(' + q(B2) + ')', 'Note 79. “A being of reason”, where “being” is primary and “of reason” diminishes it, signifies the same as ‘is<sub>2</sub>’.']
+  ],
+  plain: 'A being of reason is a being only in a qualified sense, and the qualification takes something away.',
+  eg: 'From “A blindness is a being of reason” you cannot infer “A blindness is a being”, any more than from “a toy gun” you get “a gun”.',
+  why: 'The secondary sense of being is derived from the primary one by a diminishing qualification.' },
+{ where: 'Note 80, p. 129', title: 'Two inferences that look alike',
+  f: ['SGT(' + q(I2) + ')(SGT(' + q('blind') + ')(SUP(' + q('animal') + ')(t))(t))(t)', '= SGT(' + q(I1 + ' with-respect-to blindness') + ')(SUP(' + q('animal') + ')(t))(t)',
+      'SGT(' + q(I1 + ' with-respect-to blindness') + ')', '= SGT(' + q('with-respect-to') + ')(SGT(' + q(I1) + '))(SGT(' + q('blind') + '))', '= SGT(' + q(I2) + ')(SGT(' + q('blind') + '))'],
+  parts: [
+    ['“The blindness of an animal ' + I2 + '; so a blindness ' + I1 + '”', 'First inference. Invalid.'],
+    ['“An animal ' + I1 + ' with respect to blindness; so an animal ' + I1 + '”', 'Second inference. Valid.'],
+    ['SGT(' + q(I2) + ')(SGT(' + q('blind') + ')(SUP(' + q('animal') + ')(t))(t))(t) = SGT(' + q(I1 + ' with-respect-to blindness') + ')(SUP(' + q('animal') + ')(t))(t)', 'Yet both premises attribute the very same act of being.'],
+    ['SGT(' + q(I1 + ' with-respect-to blindness') + ') = … = SGT(' + q(I2) + ')(SGT(' + q('blind') + '))', 'Because the qualified predicate just is the copula joined to ‘blind’ (compare step 22).']
+  ],
+  plain: 'The same being is attributed in both premises, but to different subjects: to the blindness in one, to the animal in the other.',
+  eg: 'The second is valid because of what the terms mean: nothing can be blind unless it exists. The form alone would not license it.',
+  why: 'It answers the worry that dropping a diminishing qualification should never be valid. The conclusions are about different things, so the two inferences do not bear on one another.' },
+{ where: 'Note 82, p. 130', title: 'Diminishing and non-diminishing qualifications',
+  f: ['SGT(' + q('white<sub>1</sub> with-respect-to a-part-of-surface') + ') = SGT(' + q('white<sub>2</sub>') + ')', '≠ SGT(' + q('white<sub>1</sub>') + ') = SGT(' + q('white<sub>1</sub> with-respect-to whole-surface') + ')'],
+  parts: [
+    [q('white<sub>1</sub>'), 'The strict use of “white”: white all over.'],
+    [q('white<sub>2</sub>'), 'A looser use: white enough to be called white.'],
+    ['SGT(' + q('white<sub>1</sub> with-respect-to a-part-of-surface') + ') = SGT(' + q('white<sub>2</sub>') + ')', '“With respect to a part” diminishes: it yields the looser sense.'],
+    ['SGT(' + q('white<sub>1</sub>') + ') = SGT(' + q('white<sub>1</sub> with-respect-to whole-surface') + ')', '“With respect to the whole” does not diminish: it gives back the strict sense.']
+  ],
+  plain: 'A diminishing qualification removes a condition, so the qualified term applies to more things.',
+  eg: 'Klima’s example: the white pages of a phone book are white<sub>2</sub>, black print and all.',
+  why: 'The subscripts here mark senses of “white”, to make the same point about senses of “is”: analogical senses arise by qualification of a primary sense.' },
+// ---------- substantial forms ----------
+{ g: '§VII–VIII · Substantial forms and God', where: 'Instances (E₁P) and (E₍₁₎P), p. 134', title: 'Substituting a substantial predicate',
+  f: ['(i) God ' + I2 + ' God &nbsp;iff&nbsp; (ii) God’s divinity ' + I1 + ' &nbsp;iff&nbsp; (iii) God ' + I1 + ' with respect to divinity',
+      '(i) A tree ' + I2 + ' a tree &nbsp;iff&nbsp; (ii) A tree’s arboreity ' + IB + ' &nbsp;iff&nbsp; (iii) A tree ' + I1 + ' with respect to arboreity'],
+  parts: [
+    ['P := God, S := God', 'First instance. In (ii) the x is 1: God’s divinity is in the primary sense, since it is God.'],
+    ['P := tree, S := tree', 'Second instance, with ‘arboreity’ as the name for what ‘tree’ signifies in trees.'],
+    [q(IB), 'New subscript [1]. The sense in which “is” is true of a substantial form that does not itself subsist.'],
+    ['(ii) A tree’s arboreity ' + IB, 'So even here (ii) is true only in a qualified sense, although for a tree to be at all is to have this form.']
+  ],
+  plain: 'A subsistent form is in the primary sense. A substantial form that only inheres is in a sense of its own, close to the primary one.',
+  eg: 'The tree is that which is. Its arboreity is that <em>by which</em> the tree is.',
+  why: 'Aquinas’s case for the human soul would be the case that for ‘man’ the x in (ii) is 1. The semantics says what that claim means; it does not prove it.' },
+{ where: 'Note 95, p. 134', title: 'One act of being, two senses',
+  f: ['SGT(' + q(I1) + ')(u)(t) = SGT(' + q(IB) + ')(SGT(P)(u)(t))(t)', 'SGT(' + q(I1) + ') ≠ SGT(' + q(IB) + ')',
+      'SGT(' + q(IB) + ')(SGT(P)(u)(t))(t) ∈ A(t)', 'SGT(' + q(I1) + ')(SGT(P)(u)(t))(t) = ' + Z + ' &nbsp;and&nbsp; SGT(' + q(IB) + ')(u)(t) = ' + Z],
+  parts: [
+    ['SGT(' + q(I1) + ')(u)(t)', 'The substance’s own act of being, in the primary sense.'],
+    ['SGT(' + q(IB) + ')(SGT(P)(u)(t))(t)', 'The being of its substantial form, in the form’s own sense.'],
+    ['SGT(' + q(I1) + ')(u)(t) = SGT(' + q(IB) + ')(SGT(P)(u)(t))(t)', 'Line 1. If P is substantial to u, these are the same act of being.'],
+    ['SGT(' + q(I1) + ') ≠ SGT(' + q(IB) + ')', 'Line 2. Yet the two predicates do not signify the same: they are different rules.'],
+    ['SGT(' + q(IB) + ')(SGT(P)(u)(t))(t) ∈ A(t)', 'Line 3. When u is actually P, the form’s being is actual.'],
+    ['… = ' + Z, 'Line 4. But primary “is” signifies nothing in the form, and the form’s “is” signifies nothing in the substance.']
+  ],
+  plain: 'The substance and its form share one act of being, but it is attributed to each in a different sense.',
+  eg: 'The tree’s being and its arboreity’s being are one. “Is” as said of the tree cannot be said of the arboreity.',
+  why: 'Two rules can differ and still give the same value at particular arguments, as “x + x” and “x × x” do at 2. That is how the identity and the difference hold together.' },
+{ where: 'Note 98, p. 137', title: 'Substantial and accidental predicates',
+  f: ['P is substantial to u &nbsp;iff&nbsp; SGT(' + q(IX) + ')(SGT(P)(u)(t))(t) = SGT(' + q(I1) + ')(u)(t)', 'otherwise P is accidental to u'],
+  parts: [
+    ['SGT(P)(u)(t)', 'u’s P-form.'],
+    ['SGT(' + q(IX) + ')(SGT(P)(u)(t))(t)', 'The being of that form, in whichever sense is true of it.'],
+    ['SGT(' + q(I1) + ')(u)(t)', 'u’s own act of being.'],
+    ['… = …', 'P is substantial to u when these are the same act.'],
+    ['otherwise', 'If the form’s being is a further act, P is accidental to u.']
+  ],
+  plain: 'A predicate is substantial to a thing when the being of the form it signifies is the thing’s own being.',
+  eg: 'For Socrates’s humanity to be is for Socrates to be. For his whiteness to be is only for him to be white.',
+  why: 'The general definition behind the last step. It follows that a substantial predicate is true of a thing for as long as the thing exists.' },
+{ where: 'Scheme (EP*), p. 137, and note 99', title: 'The scheme extended',
+  f: ['(i) An S ' + I2 + ' P &nbsp;iff&nbsp; (ii) An S’s [P] ' + IX, 'iff &nbsp;(iii) An S ' + I1 + ' with respect to [P] &nbsp;iff&nbsp; (iv) An S ' + I1,
+      'SGT(' + q(I1) + ')(u)(t) = SGT(' + q(I1 + ' with-respect-to [P]') + ')(u)(t)'],
+  parts: [
+    ['(i) iff (ii) iff (iii)', 'The scheme (EP) of step 26.'],
+    ['iff (iv) An S ' + I1, 'A fourth member, on condition that P is a substantial predicate of what S stands for: the S simply is.'],
+    ['SGT(' + q(I1) + ')(u)(t) = SGT(' + q(I1 + ' with-respect-to [P]') + ')(u)(t)', 'Note 99. For substantial P, the unqualified being of u and its being with respect to [P] are the same.']
+  ],
+  plain: 'For a substance, to be without qualification is to be with respect to its substantial form.',
+  eg: 'A diamond can be only in the way a diamond can be; a tree only in the way a tree can.',
+  why: 'So even the primary sense of “is” carries an implied determination by the thing’s form. That determination is a limit, and different forms give different degrees of being.' },
+{ where: 'Note 100, p. 138', title: 'Being without limit',
+  f: ['SGT(P)(u)(t) = SGT(' + q(I1) + ')(u)(t)'],
+  parts: [
+    ['SGT(P)(u)(t)', 'What a substantial predicate P signifies in u: its nature or essence.'],
+    ['SGT(' + q(I1) + ')(u)(t)', 'What “is” signifies in u: its act of being.'],
+    ['SGT(P)(u)(t) = SGT(' + q(I1) + ')(u)(t)', 'Suppose there is a P and a u for which these are the same.']
+  ],
+  plain: 'A thing whose nature is its very act of being.',
+  eg: 'For creatures the two sides differ: SGT(' + q('man') + ')(Socrates)(t) ≠ SGT(' + q(I1) + ')(Socrates)(t). That inequality is the real distinction of essence and existence.',
+  why: 'With nothing distinct from the act of being to limit it, such being is unlimited, and there can be only one such thing. Aquinas argues that God is so. The formula says exactly what is being claimed, and the argument for it is metaphysics.' }
+];
+
+// ---------- state ----------
+var state = { at: 0, seen: [] };
+try { var sv = JSON.parse(localStorage.getItem('klima-walk') || 'null'); if (sv && typeof sv.at === 'number') state = { at: Math.min(Math.max(0, sv.at), STEPS.length - 1), seen: sv.seen || [] }; } catch (e) {}
+var shown = 1;
+function save() { try { localStorage.setItem('klima-walk', JSON.stringify(state)); } catch (e) {} }
+function $(id) { return document.getElementById(id); }
+function plainText(h) { var d = document.createElement('div'); d.innerHTML = h; return d.textContent; }
+
+function buildToc() {
+  var h = '', o = '';
+  STEPS.forEach(function (s, i) {
+    if (s.g) { h += '<div class="grp">' + s.g + '</div>'; o += (i ? '</optgroup>' : '') + '<optgroup label="' + s.g + '">'; }
+    h += '<button type="button" data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span>' + s.title + '</span></button>';
+    o += '<option value="' + i + '">' + (i + 1) + '. ' + plainText(s.title) + '</option>';
+  });
+  $('toc').innerHTML = h; $('jump').innerHTML = o + '</optgroup>';
+}
+function render() {
+  var s = STEPS[state.at], h = '';
+  h += '<div class="where">Step ' + (state.at + 1) + ' · ' + s.where + '</div><h2>' + s.title + '</h2>';
+  if (s.f) h += '<div class="formula">' + s.f.map(function (l) { return '<span class="l">' + l + '</span>'; }).join('') + '</div>';
+  if (s.table) h += '<div class="scroll"><table class="t"><tbody>' + s.table.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  if (s.parts) {
+    h += '<div class="block"><h3>Piece by piece</h3><ol class="parts">' + s.parts.map(function (p, i) {
+      return '<li class="' + (i < shown ? '' : 'hid') + '"><span class="n">' + (i + 1) + '</span><span class="f">' + p[0] + '</span><span class="s">' + p[1] + '</span></li>'; }).join('') + '</ol>'
+      + '<div class="row"><button type="button" class="btn" id="more"' + (shown >= s.parts.length ? ' disabled' : '') + '>Show the next piece</button>'
+      + '<button type="button" class="btn" id="all"' + (shown >= s.parts.length ? ' disabled' : '') + '>Show all</button>'
+      + '<span class="count">' + Math.min(shown, s.parts.length) + ' of ' + s.parts.length + '</span></div></div>';
+  }
+  h += '<div class="block"><h3>In plain words</h3><p class="plain">' + s.plain + '</p></div>';
+  if (s.eg) h += '<div class="block"><h3>Example</h3><p class="eg"><span class="m">' + s.eg + '</span></p></div>';
+  h += '<div class="block"><h3>What it is for</h3><p>' + s.why + '</p></div>';
+  $('card').innerHTML = h;
+  $('count').textContent = (state.at + 1) + ' of ' + STEPS.length;
+  $('bar').style.width = ((state.at + 1) / STEPS.length * 100) + '%';
+  $('back').disabled = state.at === 0;
+  $('next').disabled = state.at === STEPS.length - 1;
+  $('jump').value = String(state.at);
+  document.querySelectorAll('#toc button').forEach(function (b) {
+    var i = +b.getAttribute('data-i');
+    b.className = (i === state.at ? 'cur' : '') + (state.seen.indexOf(i) >= 0 ? ' seen' : '');
+    if (i === state.at) { b.setAttribute('aria-current', 'step'); if (b.scrollIntoView && b.offsetParent) b.scrollIntoView({ block: 'nearest' }); } else b.removeAttribute('aria-current');
+  });
+}
+function go(i) {
+  if (i < 0 || i >= STEPS.length) return;
+  if (state.seen.indexOf(state.at) < 0) state.seen.push(state.at);
+  state.at = i; shown = 1; save(); render();
+  window.scrollTo(0, 0);
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('#toc button');
+  if (b) return go(+b.getAttribute('data-i'));
+  if (e.target.id === 'back') return go(state.at - 1);
+  if (e.target.id === 'next') return go(state.at + 1);
+  if (e.target.id === 'more') { shown++; render(); var m = $('more'); if (m && !m.disabled) m.focus(); return; }
+  if (e.target.id === 'all') { shown = 99; render(); }
+});
+$('jump').addEventListener('change', function () { go(+this.value); });
+document.addEventListener('keydown', function (e) {
+  if (e.target.tagName === 'SELECT' || e.altKey || e.metaKey || e.ctrlKey) return;
+  if (e.key === 'ArrowRight') go(state.at + 1); else if (e.key === 'ArrowLeft') go(state.at - 1);
+});
+function start(data) {
+  if (data && typeof data.at === 'number') state = data;
+  buildToc(); render();
+  if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(function () { return state; });
+}
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start); else start(null);
+})();
+</script>
+</body>
+</html>

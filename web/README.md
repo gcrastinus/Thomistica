@@ -143,3 +143,12 @@ same verb with its terms exchanged; without an agent, something is understood to
 agent. Regular English forms and some sixty irregular verbs are known; any other verb can be
 listed with its forms, `smites/smote/smitten` or `videt/vidit/videtur`. In a Latin argument
 a name is recognised across its cases (*Sortes*, *a Sorte*; *Plato*, *Platonem*), with a note.
+
+## The notation lesson
+
+`notation/index.html` teaches the symbols of Klima's article from nothing (sets,
+functions, the logical words, the model, signification, supposition, abstract
+terms, the senses of being). `notation/walkthrough.html` then takes every formula
+in the article in order, one step at a time. Both are single self-contained pages
+with no build step; the main page links to them, and they deploy with the rest of
+this folder.

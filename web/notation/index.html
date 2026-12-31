@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading Klima's notation</title>
+<meta name="claude:search" content="An interactive lesson on the symbols and the model-theoretic method in Gyula Klima's article on the semantic principles of Aquinas's metaphysics of being. It defines the signs of set theory, functions and logic from nothing, each with examples, then builds a small toy world you can change to see signification, supposition, abstract terms, the senses of being and essential predication at work. Eleven short lessons with questions to check yourself and a glossary of symbols.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* layout: one reading column with a table of contents beside it; formulas set in a text face with real mathematical signs */
+  --bg: #f3f5f9; --surface: #ffffff; --ink: #18212f; --soft: #55607a; --line: #d5dbe6;
+  --accent: #2743a6; --accent-soft: #e4e9fb; --zero: #8a5d00; --zero-soft: #fbf0d6;
+  --yes: #1c7a4a; --yes-soft: #dff3e8; --no: #b3362b; --no-soft: #fbe5e2;
+  --math: "STIX Two Text", "Cambria Math", Georgia, serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #10141c; --surface: #181e2a; --ink: #e7ebf3; --soft: #a2adc2; --line: #2c3547;
+    --accent: #8ea6ff; --accent-soft: #212b4a; --zero: #e0b050; --zero-soft: #3a2e12;
+    --yes: #5fd098; --yes-soft: #15342a; --no: #ff8d7e; --no-soft: #3d1f1c;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #10141c; --surface: #181e2a; --ink: #e7ebf3; --soft: #a2adc2; --line: #2c3547;
+  --accent: #8ea6ff; --accent-soft: #212b4a; --zero: #e0b050; --zero-soft: #3a2e12;
+  --yes: #5fd098; --yes-soft: #15342a; --no: #ff8d7e; --no-soft: #3d1f1c;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.6; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 80px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; }
+@media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+header.top { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+header.top h1 { font-family: var(--math); font-weight: 600; font-size: 34px; line-height: 1.15; margin: 0; text-wrap: balance; }
+header.top p { margin: 0; color: var(--soft); max-width: 68ch; }
+header.top p.links { font-size: 15px; }
+a { color: var(--accent); }
+nav.toc { position: sticky; top: 16px; align-self: start; display: flex; flex-direction: column; gap: 2px; font-size: 15px; }
+nav.toc a { display: flex; gap: 8px; align-items: baseline; padding: 6px 10px; border-radius: 6px; color: var(--soft); text-decoration: none; }
+nav.toc a:hover { background: var(--accent-soft); color: var(--ink); }
+nav.toc a.done .n { color: var(--yes); }
+nav.toc a .n { font-variant-numeric: tabular-nums; width: 1.7em; flex: none; color: var(--soft); }
+nav.toc .gl { margin-top: 12px; }
+@media (max-width: 860px) { nav.toc { position: static; flex-direction: row; flex-wrap: wrap; } nav.toc a { padding: 4px 8px; } nav.toc a .t { display: none; } nav.toc .gl .t { display: inline; } nav.toc .gl { margin-top: 0; } }
+main { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+section.lesson { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 28px 28px 24px; display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 12px; }
+@media (max-width: 520px) { section.lesson { padding: 20px 16px; } }
+.eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h2 { font-family: var(--math); font-weight: 600; font-size: 27px; line-height: 1.2; margin: 0; text-wrap: balance; }
+h3 { font-size: 16px; font-weight: 600; margin: 8px 0 0; }
+p, ul, ol { margin: 0; max-width: 68ch; }
+ul, ol { padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+.m { font-family: var(--math); font-size: 1.08em; white-space: nowrap; }
+.wrapok { white-space: normal; }
+.z { color: var(--zero); font-weight: 600; }
+table.sym { border-collapse: collapse; width: 100%; font-size: 16px; }
+table.sym th, table.sym td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-top: 1px solid var(--line); }
+table.sym th { font-weight: 600; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--soft); border-top: 0; }
+table.sym td:first-child { font-family: var(--math); font-size: 21px; white-space: nowrap; padding-right: 18px; }
+.scroll { overflow-x: auto; }
+/* a formula whose parts can be tapped */
+.fx { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; background: var(--bg); }
+.fx .line { font-family: var(--math); font-size: 22px; line-height: 1.7; overflow-x: auto; white-space: nowrap; padding-bottom: 2px; }
+.fx .hint { font-size: 14px; color: var(--soft); }
+.fx .note { font-size: 16px; min-height: 2.9em; }
+.tk { cursor: pointer; border-radius: 4px; padding: 1px 2px; border-bottom: 2px dotted var(--accent); background: none; font: inherit; color: inherit; border-top: 0; border-left: 0; border-right: 0; }
+.tk:hover, .tk.on { background: var(--accent-soft); }
+.tk:focus-visible, button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* widgets */
+.widget { border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.widget > .wt { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); font-weight: 600; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+select { font: inherit; font-size: 16px; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); min-height: 40px; max-width: 100%; }
+.out { background: var(--bg); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.out .step { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.out .step .k { font-size: 13px; color: var(--soft); width: 4.6em; flex: none; }
+.verdict { font-weight: 600; padding: 2px 10px; border-radius: 999px; display: inline-block; }
+.verdict.t { background: var(--yes-soft); color: var(--yes); }
+.verdict.f { background: var(--no-soft); color: var(--no); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 14.5px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+.chip.form { border-style: dashed; }
+.chip.zero { background: var(--zero-soft); color: var(--zero); border-color: var(--zero); font-family: var(--math); font-weight: 600; }
+/* the toy world board */
+.world { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 620px) { .world { grid-template-columns: minmax(0, 1fr); } }
+.world .time { display: flex; flex-direction: column; gap: 8px; }
+.world .time h4 { margin: 0; font-size: 15px; font-weight: 600; }
+.world .time h4 .m { font-weight: 400; color: var(--soft); }
+.world .grp { font-size: 12.5px; color: var(--soft); letter-spacing: .04em; text-transform: uppercase; }
+.tog { font: inherit; font-size: 14.5px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--soft); cursor: pointer; text-align: left; }
+.tog.form { border-style: dashed; }
+.tog[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); border-style: solid; }
+.tog[disabled] { cursor: default; opacity: .75; }
+.status { font-size: 14.5px; color: var(--soft); min-height: 1.5em; }
+.legend { font-size: 14px; color: var(--soft); }
+/* questions */
+.quiz { display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+.q { display: flex; flex-direction: column; gap: 8px; }
+.q .ask { font-weight: 500; }
+.q .opts { display: flex; flex-direction: column; gap: 6px; }
+.opt { font: inherit; font-size: 16px; text-align: left; padding: 9px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.opt:hover { border-color: var(--accent); }
+.opt.right { background: var(--yes-soft); border-color: var(--yes); }
+.opt.wrong { background: var(--no-soft); border-color: var(--no); }
+.q .why { font-size: 15.5px; color: var(--soft); }
+.aside { border-left: 3px solid var(--line); padding-left: 14px; color: var(--soft); font-size: 16px; }
+dl.gloss { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 18px; margin: 0; }
+dl.gloss dt { font-family: var(--math); font-size: 20px; white-space: nowrap; }
+dl.gloss dd { margin: 0; }
+@media (max-width: 520px) { dl.gloss { grid-template-columns: minmax(0, 1fr); gap: 2px; } dl.gloss dd { margin-bottom: 10px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>Reading Klima's notation</h1>
+  <p>A slow walk through the symbols in Gyula Klima's “The Semantic Principles Underlying Saint Thomas Aquinas's Metaphysics of Being”. Nothing is assumed: every sign is defined and tried out on a small world you can change. When you can read the signs, the <a href="walkthrough.html">walkthrough of the paper</a> takes every formula in the article in order.</p>
+  <p class="links"><a href="walkthrough.html">Walkthrough of the paper’s formulas</a> · <a href="https://ars-syllogistica.studiuminstitute.org/">The checker</a></p>
+</header>
+
+<nav class="toc" id="toc" aria-label="Lessons"></nav>
+
+<main>
+
+<section class="lesson" id="start">
+  <div class="eyebrow">Lesson 1</div>
+  <h2>What a model is, and why he uses one</h2>
+  <p>Klima's footnotes are full of lines like <span class="m">SGT(P)(u)(t) ∈ A(t)</span>. They look forbidding, but they say something simple, and they all belong to one method.</p>
+  <p>The method is this. To say exactly how words relate to things, you build a small imaginary world, list what is in it, and lay down rules for how each kind of word attaches to the things in it. That imaginary world, with its rules, is called a <strong>model</strong>. Once you have it, “this sentence is true” stops being a matter of feel. It becomes something you can work out, step by step, the way you work out a sum.</p>
+  <p>Three things follow, and they are the whole point of the article.</p>
+  <ul>
+    <li><strong>Meaning is pinned down.</strong> A claim such as “a thing is white because its whiteness exists” gets an exact form that can be checked.</li>
+    <li><strong>Validity is defined.</strong> An argument is valid when there is no model at all in which its premises come out true and its conclusion false.</li>
+    <li><strong>Semantics and metaphysics come apart.</strong> The rules say how words work. They do not say what the world contains. Two philosophers can share the rules and fill the model differently. Klima's claim is that Aquinas's disputes are of that kind.</li>
+  </ul>
+  <p>The plan: three lessons on the general signs (sets, functions, the logical words), then the model itself, then the rules Klima builds on it. By the end you will read his footnotes aloud in plain English.</p>
+  <div class="quiz" data-quiz="start"></div>
+</section>
+
+<section class="lesson" id="sets">
+  <div class="eyebrow">Lesson 2</div>
+  <h2>Sets: collections and membership</h2>
+  <p>A <strong>set</strong> is a collection of things, considered as one object. The things in it are its <strong>members</strong>. Order does not matter and nothing is counted twice.</p>
+  <div class="scroll"><table class="sym">
+    <thead><tr><th>Sign</th><th>Read it as</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td>{ … }</td><td>“the set whose members are …”</td><td><span class="m">{Socrates, Plato}</span> is the set of those two men. <span class="m">{2, 4, 6}</span> is a set of three numbers.</td></tr>
+      <tr><td>∈</td><td>“is a member of”, “is in”</td><td><span class="m">Socrates ∈ {Socrates, Plato}</span>. <span class="m">4 ∈ {2, 4, 6}</span>.</td></tr>
+      <tr><td>∉</td><td>“is not a member of”</td><td><span class="m">Brunellus ∉ {Socrates, Plato}</span>. <span class="m">5 ∉ {2, 4, 6}</span>.</td></tr>
+      <tr><td>{u : …}</td><td>“the set of all u such that …”</td><td><span class="m">{u : u is a philosopher}</span> is the set of philosophers. <span class="m">{n : n is even}</span> is the set of even numbers. The letter is a placeholder; any letter would do.</td></tr>
+      <tr><td>⊆</td><td>“is a subset of”: every member of the first is a member of the second</td><td><span class="m">{Socrates} ⊆ {Socrates, Plato}</span>. The set of donkeys ⊆ the set of animals.</td></tr>
+      <tr><td>∪</td><td>“union”: the two sets poured together</td><td><span class="m">{Socrates} ∪ {Plato} = {Socrates, Plato}</span>. <span class="m">{1, 2} ∪ {2, 3} = {1, 2, 3}</span>.</td></tr>
+      <tr><td>−</td><td>“minus”: the members of the first that are not in the second</td><td><span class="m">{1, 2, 3} − {2} = {1, 3}</span>. Animals − donkeys = the animals that are not donkeys.</td></tr>
+      <tr><td>∅</td><td>“the empty set”: the set with no members</td><td><span class="m">{u : u is a chimera} = ∅</span>. <span class="m">{1} − {1} = ∅</span>.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Try it on the toy world used in the rest of the lessons. It holds four individuals and some of their forms (their whitenesses, humanities and so on). Pick a thing and a set.</p>
+  <div class="widget">
+    <div class="wt">Is it a member?</div>
+    <div class="controls">
+      <select id="set-thing" aria-label="Thing"></select>
+      <span>and the set</span>
+      <select id="set-set" aria-label="Set"></select>
+    </div>
+    <div class="out" id="set-out"></div>
+  </div>
+  <div class="quiz" data-quiz="sets"></div>
+</section>
+
+<section class="lesson" id="functions">
+  <div class="eyebrow">Lesson 3</div>
+  <h2>Functions: a rule that gives one answer</h2>
+  <p>A <strong>function</strong> is a rule that takes something in and gives exactly one thing back. What goes in is the <strong>argument</strong>; what comes out is the <strong>value</strong>. The notation puts the argument in parentheses after the function's name.</p>
+  <div class="scroll"><table class="sym">
+    <thead><tr><th>Sign</th><th>Read it as</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td>f(x)</td><td>“f of x”: the value the rule f gives for x</td><td><span class="m">double(3) = 6</span>. <span class="m">mother(Solomon) = Bathsheba</span>.</td></tr>
+      <tr><td>=</td><td>“is the very same thing as”</td><td><span class="m">double(3) = 6</span>. <span class="m">Cicero = Tully</span>.</td></tr>
+      <tr><td>≠</td><td>“is not the same thing as”</td><td><span class="m">double(3) ≠ 7</span>. <span class="m">Socrates ≠ Plato</span>.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Klima's functions take their arguments <strong>one at a time</strong>, each in its own parentheses. Read <span class="m">SGT(P)(u)(t)</span> from left to right as three questions answered in turn: which word? in which thing? at what time? It is like a card index: first the drawer for the word, then the card for the thing, then the line for the time.</p>
+  <p>An everyday function of the same shape: <span class="m">temperature(Rome)(noon)</span>. First pick the city, then the hour; out comes one number.</p>
+  <div class="widget">
+    <div class="wt">Feed the function one argument at a time</div>
+    <div class="controls">
+      <span class="m">SGT(</span><select id="fn-p" aria-label="Predicate"></select><span class="m">)(</span><select id="fn-u" aria-label="Thing"></select><span class="m">)(</span><select id="fn-t" aria-label="Time"></select><span class="m">)</span>
+    </div>
+    <div class="out" id="fn-out"></div>
+  </div>
+  <p class="aside">You do not need to know yet what SGT means. Notice only the shape: three arguments in, one value out, and the value is a thing in the toy world, or else the special marker <span class="m z">0</span>, which lesson 5 explains.</p>
+  <div class="quiz" data-quiz="functions"></div>
+</section>
+
+<section class="lesson" id="logic-words">
+  <div class="eyebrow">Lesson 4</div>
+  <h2>The small words that carry the logic</h2>
+  <p>Klima mostly writes his logic in English words, used strictly.</p>
+  <div class="scroll"><table class="sym">
+    <thead><tr><th>Word</th><th>What it claims</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td>iff</td><td>“if and only if”: the two sides are true together and false together</td><td>A number is even iff it is divisible by 2. Today is the day after Monday iff today is Tuesday.</td></tr>
+      <tr><td>if … then</td><td>One direction only: when the first holds, so does the second</td><td>If it is a donkey, then it is an animal (not the reverse). If n is divisible by 4, then n is even.</td></tr>
+      <tr><td>provided</td><td>Sets a condition under which the rule applies</td><td>The average of a list is its sum divided by its length, provided the list is not empty.</td></tr>
+      <tr><td>otherwise</td><td>What to do when that condition fails</td><td>… otherwise there is no average.</td></tr>
+    </tbody>
+  </table></div>
+  <p>“Iff” is what makes a definition. “S is P is true iff …” says exactly when the sentence is true and exactly when it is false, with no cases left over.</p>
+  <p>Klima sometimes chains them: “(i) iff (ii) iff (iii)”. He means only that all three stand or fall together: (i) iff (ii), and (ii) iff (iii).</p>
+  <h3>Letters that stand in for things</h3>
+  <p>A lone letter is a placeholder, like “so-and-so”. Klima keeps to these:</p>
+  <div class="scroll"><table class="sym">
+    <thead><tr><th>Letter</th><th>Stands for</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td>P, S</td><td>a common term (a predicate, or a subject term)</td><td>‘white’, ‘man’, ‘blind’</td></tr>
+      <tr><td>u</td><td>an individual thing</td><td>Socrates, Brunellus, this whiteness</td></tr>
+      <tr><td>t</td><td>a time</td><td>now; the time a sentence is uttered</td></tr>
+      <tr><td>‘ ’</td><td>quotation marks name the word itself</td><td>‘man’ has three letters; man is an animal.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="quiz" data-quiz="logic-words"></div>
+</section>
+
+<section class="lesson" id="model">
+  <div class="eyebrow">Lesson 5</div>
+  <h2>The model: W, the times, A(t), and 0</h2>
+  <p>Now the stage on which everything else happens. A model has four ingredients.</p>
+  <div class="scroll"><table class="sym">
+    <thead><tr><th>Sign</th><th>What it is</th><th>In the toy world</th></tr></thead>
+    <tbody>
+      <tr><td>W</td><td>The <strong>domain</strong>: the set of everything the model can talk about, whether or not it exists at a given time. Forms are in it too, alongside the things that have them.</td><td>Socrates, Plato, Brunellus, the number 2, and their whitenesses, humanities, a sight and a blindness.</td></tr>
+      <tr><td>t</td><td>A <strong>time</strong>. The model has several.</td><td><em>now</em> and <em>later</em>.</td></tr>
+      <tr><td>A(t)</td><td>The set of things that are <strong>actual</strong> at time t. It is a function: give it a time, it gives back a set. Always <span class="m">A(t) ⊆ W</span>.</td><td>The filled-in chips below.</td></tr>
+      <tr><td class="z">0</td><td>The <strong>zero-entity</strong>. It is not a thing. It is a marker meaning “nothing here”, so that every function always has some value to give. <span class="m">0 ∉ W</span>.</td><td>What ‘white’ signifies in the number 2.</td></tr>
+    </tbody>
+  </table></div>
+  <p>The important move is that <span class="m">W</span> is larger than <span class="m">A(t)</span>. Socrates is in <span class="m">W</span> for good, since we can always talk about him. Whether he is in <span class="m">A(now)</span> is a separate question, and the answer can change from time to time. Existence becomes membership in a set.</p>
+  <p>Tap a chip to make a thing actual or not at that time. Dashed chips are forms. This same world drives every later lesson, and your changes carry over.</p>
+  <div class="widget">
+    <div class="wt">The toy world</div>
+    <div class="world" data-world></div>
+    <div class="status" data-status></div>
+    <div class="legend">A form cannot be actual without its subject, so switching Socrates off switches off his forms. The blindness is worked out for you: lesson 9 says how.</div>
+  </div>
+  <div class="quiz" data-quiz="model"></div>
+</section>
+
+<section class="lesson" id="signification">
+  <div class="eyebrow">Lesson 6</div>
+  <h2>Signification, and when a sentence is true</h2>
+  <p>Here is the first principle of the article in symbols. A common term such as ‘white’ <strong>signifies</strong>, in each thing, that thing's own individual form: in Socrates, Socrates's whiteness; in Plato, Plato's. The function that records this is <span class="m">SGT</span>, short for <em>significate</em>.</p>
+  <div class="fx">
+    <div class="hint">Tap any part of the formula.</div>
+    <div class="line">
+      <button class="tk" data-x="SGT is a function: the ‘significate’ function. It tells you what a word signifies in a thing at a time.">SGT</button><button class="tk" data-x="First argument: P, a common term such as ‘white’ or ‘man’.">(P)</button><button class="tk" data-x="Second argument: u, an individual thing, such as Socrates.">(u)</button><button class="tk" data-x="Third argument: t, a time.">(t)</button>
+      <button class="tk" data-x="‘is a member of’. The value on the left is one of the things in the set on the right.">∈</button>
+      <button class="tk" data-x="W is the domain: everything the model can talk about.">W</button>
+      <button class="tk" data-x="Union: W with one more item poured in.">∪</button>
+      <button class="tk" data-x="The set whose only member is the zero-entity 0. So W ∪ {0} is ‘any thing in the domain, or else 0’.">{0}</button>
+    </div>
+    <div class="note" aria-live="polite">In words: what P signifies in u at t is either something in the domain or the zero-entity.</div>
+  </div>
+  <p>The value is <span class="m z">0</span> when the term has no bearing on the thing at all. ‘Red’ signifies nothing in the number 2: the question whether 2 is red does not arise.</p>
+  <p>Now truth. This is the <strong>inherence theory of predication</strong>: a thing is white just when its whiteness actually exists.</p>
+  <div class="fx">
+    <div class="hint">Tap any part.</div>
+    <div class="line">
+      <button class="tk" data-x="The sentence being judged: the predicate P said of the individual u, in the present tense, at time t.">‘u is P’ is true at t</button>
+      <button class="tk" data-x="‘if and only if’: the sentence is true exactly when what follows holds, and false in every other case.">iff</button>
+      <button class="tk" data-x="What P signifies in u at t: u's own form. For ‘white’ and Socrates, Socrates's whiteness.">SGT(P)(u)(t)</button>
+      <button class="tk" data-x="‘is a member of’.">∈</button>
+      <button class="tk" data-x="The set of things actual at t. So the right-hand side says: u's form is actual at t.">A(t)</button>
+    </div>
+    <div class="note" aria-live="polite">In words: ‘u is P’ is true at t if and only if what P signifies in u at t is among the things actual at t.</div>
+  </div>
+  <div class="widget">
+    <div class="wt">Work out a sentence</div>
+    <div class="controls">
+      <select id="tr-u" aria-label="Subject"></select><span>is</span><select id="tr-p" aria-label="Predicate"></select><span>, said</span><select id="tr-t" aria-label="Time"></select>
+    </div>
+    <div class="out" id="tr-out"></div>
+    <div class="world" data-world></div>
+    <div class="status" data-status></div>
+  </div>
+  <p class="aside">Notice what the rule leaves open. It never says whether Socrates's whiteness is a thing distinct from Socrates. In one model <span class="m">SGT(P)(u)(t) ≠ u</span>; in another <span class="m">SGT(P)(u)(t) = u</span>. The rule about truth is the same in both. That is the gap between semantics and metaphysics that the article turns on.</p>
+  <div class="quiz" data-quiz="signification"></div>
+</section>
+
+<section class="lesson" id="supposition">
+  <div class="eyebrow">Lesson 7</div>
+  <h2>Supposition: what a term stands for</h2>
+  <p>A term <em>signifies</em> forms, but in a sentence it <em>stands for</em> the things that have those forms. Standing-for is called <strong>supposition</strong>, and the things stood for are the term's <strong>supposita</strong>. ‘White’ signifies whitenesses; as the subject of “A white thing is running” it stands for the white things.</p>
+  <p>First, the set of things a term is true of at a time. It is built with the “set of all u such that” sign from lesson 2:</p>
+  <div class="fx">
+    <div class="hint">Tap any part.</div>
+    <div class="line">
+      <button class="tk" data-x="Opens a set described by a condition.">{</button><button class="tk" data-x="The placeholder: each thing u in turn is tested.">u</button> <button class="tk" data-x="‘such that’.">:</button>
+      <button class="tk" data-x="The test: is u's P-form actual at t? This is exactly the truth condition from lesson 6, so the test is ‘u is P at t’.">SGT(P)(u)(t) ∈ A(t)</button><button class="tk" data-x="Closes the set.">}</button>
+    </div>
+    <div class="note" aria-live="polite">In words: the set of all things u whose P-form is actual at t. That is, the things that are P at t.</div>
+  </div>
+  <p>Then the rule for supposition:</p>
+  <div class="fx">
+    <div class="hint">Tap any part.</div>
+    <div class="line">
+      <button class="tk" data-x="SUP is the supposition function. SUP(P)(t) is a thing the term P stands for in a sentence whose copula is for time t.">SUP(P)(t)</button>
+      <button class="tk" data-x="‘is a member of’: the thing stood for is one of the things in this set.">∈</button>
+      <button class="tk" data-x="The set of things that are P at t.">{u : SGT(P)(u)(t) ∈ A(t)}</button><span>, </span>
+      <button class="tk" data-x="The rule applies on this condition.">provided</button>
+      <button class="tk" data-x="…that the set is not the empty set: something is P at t.">that set ≠ ∅</button><span>; </span>
+      <button class="tk" data-x="When nothing is P at t…">otherwise</button>
+      <button class="tk" data-x="…the term stands for nothing, and the function returns the zero-entity.">SUP(P)(t) = 0</button>
+    </div>
+    <div class="note" aria-live="polite">In words: a term stands for one of the things it is actually true of at the time, if there are any. If there are none, it stands for nothing.</div>
+  </div>
+  <p>The last clause has a famous consequence. Since <span class="m">SGT(P)(0)(t) = 0</span> and <span class="m">0 ∉ A(t)</span>, an affirmative sentence whose subject stands for nothing is <strong>false</strong>. “A chimera is an animal” is false, and so is “Every chimera is a chimera”. This is why, for the medievals, “Every S is P” implies that there is an S.</p>
+  <div class="widget">
+    <div class="wt">What does the term stand for?</div>
+    <div class="controls">
+      <span>Subject term</span><select id="su-s" aria-label="Subject term"></select><span>predicate</span><select id="su-p" aria-label="Predicate term"></select><span>time</span><select id="su-t" aria-label="Time"></select>
+    </div>
+    <div class="out" id="su-out"></div>
+    <div class="world" data-world></div>
+    <div class="status" data-status></div>
+  </div>
+  <p class="aside">Try switching every man off at one time and watch “Every man is white” go false there, while “No man is white” goes true.</p>
+  <div class="quiz" data-quiz="supposition"></div>
+</section>
+
+<section class="lesson" id="abstract">
+  <div class="eyebrow">Lesson 8</div>
+  <h2>Abstract terms: [P]</h2>
+  <p>‘White’ stands for white things. How do we talk about the whitenesses themselves? With the <strong>abstract term</strong>, ‘whiteness’. Klima writes <span class="m">[P]</span> for the abstract counterpart of <span class="m">P</span>: if <span class="m">P</span> is ‘man’, <span class="m">[P]</span> is ‘humanity’.</p>
+  <div class="fx">
+    <div class="hint">Tap any part.</div>
+    <div class="line">
+      <button class="tk" data-x="What the abstract term [P] stands for at t.">SUP([P])(t)</button>
+      <button class="tk" data-x="‘is the very same thing as’.">=</button>
+      <button class="tk" data-x="Read from the inside out. Innermost: SUP(P)(t), a thing that is P at t. Then SGT(P) applied to that thing at t: the P-form of that thing.">SGT(P)(SUP(P)(t))(t)</button>
+    </div>
+    <div class="note" aria-live="polite">In words: the abstract term stands for what the concrete term signifies in the things it stands for. ‘Whiteness’ stands for the whitenesses of white things.</div>
+  </div>
+  <p>This formula has a function inside a function. Work from the inside: <span class="m">SUP(‘man’)(t)</span> gives a man, say Socrates; then <span class="m">SGT(‘man’)(Socrates)(t)</span> gives Socrates's humanity. So ‘humanity’ stands for Socrates's humanity.</p>
+  <div class="widget">
+    <div class="wt">Concrete and abstract side by side</div>
+    <div class="controls">
+      <span>Term</span><select id="ab-p" aria-label="Term"></select><span>time</span><select id="ab-t" aria-label="Time"></select>
+    </div>
+    <div class="out" id="ab-out"></div>
+    <div class="world" data-world></div>
+    <div class="status" data-status></div>
+  </div>
+  <p>In the toy world the two columns never share a member: no man <em>is</em> his humanity. That is a fact about how this model was filled in, and it is Aquinas's view of creatures. The rules would work just as well in a model where the two coincide. For Aquinas there is one such case:</p>
+  <ul>
+    <li><span class="m wrapok">SGT(‘man’)(SUP(‘man’)(t))(t) = SUP(‘humanity’)(t) ≠ SUP(‘man’)(t)</span>: a man is not his humanity.</li>
+    <li><span class="m wrapok">SGT(‘God’)(SUP(‘God’)(t))(t) = SUP(‘deity’)(t) = SUP(‘God’)(t)</span>: God is his deity. This is divine simplicity, stated as an equation.</li>
+  </ul>
+  <div class="quiz" data-quiz="abstract"></div>
+</section>
+
+<section class="lesson" id="being">
+  <div class="eyebrow">Lesson 9</div>
+  <h2>Two senses of “is”: is₁ and is₂</h2>
+  <p>Aquinas says being is said in more than one way. Klima marks the senses with subscripts on the word, and treats each as a predicate with its own signification.</p>
+  <div class="scroll"><table class="sym">
+    <thead><tr><th>Sign</th><th>Sense</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td>is₂</td><td>Being as the truth of a proposition, the sense of the copula. Whatever one can truly say “there is” of. It covers <em>beings of reason</em>: privations and negations.</td><td>There is blindness in this eye. Socrates is.</td></tr>
+      <tr><td>is₁</td><td>Real being: what falls in the ten categories. Substances, and (in a qualified way) their real forms.</td><td>Socrates is₁. Brunellus's sight is, in the way a form is. His blindness is not, in this sense.</td></tr>
+    </tbody>
+  </table></div>
+  <p>A privation such as blindness is the lack of a form in a subject fit to have it. Klima gives the rule with a function for ‘not’. In the toy world it comes to this:</p>
+  <div class="fx">
+    <div class="hint">Tap any part.</div>
+    <div class="line">
+      <button class="tk" data-x="Brunellus's blindness, which is what ‘blind’ signifies in Brunellus.">SGT(‘blind’)(Brunellus)(t)</button>
+      <button class="tk" data-x="‘is a member of’.">∈</button>
+      <button class="tk" data-x="The things actual at t.">A(t)</button>
+      <button class="tk" data-x="exactly when">iff</button>
+      <button class="tk" data-x="Brunellus's sight.">SGT(‘sighted’)(Brunellus)(t)</button>
+      <button class="tk" data-x="‘is a member of’.">∈</button>
+      <button class="tk" data-x="W minus A(t): the things in the domain that are NOT actual at t.">W − A(t)</button>
+    </div>
+    <div class="note" aria-live="polite">In words: the blindness is actual exactly when the sight is not. (And only while there is a Brunellus to be blind.)</div>
+  </div>
+  <p>And where the positive term signifies <span class="m z">0</span>, so does its negation. The number 2 is neither sighted nor blind: neither term applies to it at all.</p>
+  <div class="widget">
+    <div class="wt">Sight and blindness</div>
+    <div class="controls"><span>Time</span><select id="be-t" aria-label="Time"></select></div>
+    <div class="out" id="be-out"></div>
+    <div class="world" data-world></div>
+    <div class="status" data-status></div>
+  </div>
+  <p class="aside">Switch Brunellus's sight off. His blindness becomes actual, so “Brunellus is blind” and “Brunellus's blindness is₂” are true. Yet nothing has been added to the real furniture of the world: the blindness is a being of reason, and “is₁” stays false of it.</p>
+  <div class="quiz" data-quiz="being"></div>
+</section>
+
+<section class="lesson" id="essence">
+  <div class="eyebrow">Lesson 10</div>
+  <h2>Essential predicates, and essence and existence</h2>
+  <p>Each thing has its own act of being. Since ‘is₁’ is treated as a predicate, that act is simply what ‘is₁’ signifies in the thing: <span class="m">SGT(‘is₁’)(u)(t)</span>. A form has being as well, though not always in that primary sense, so Klima writes ‘isₓ’ for “is, in whichever sense fits the thing”: <span class="m">SGT(‘isₓ’)(SGT(P)(u)(t))(t)</span> is the being of u's P-form.</p>
+  <p>With those two expressions Klima defines what it is for a predicate to be <strong>substantial</strong> (essential) to a thing:</p>
+  <div class="fx">
+    <div class="hint">Tap any part.</div>
+    <div class="line">
+      <button class="tk" data-x="The claim being defined.">P is substantial to u</button>
+      <button class="tk" data-x="exactly when">iff</button>
+      <button class="tk" data-x="Inside out: SGT(P)(u)(t) is u's P-form. Then ‘isₓ’ applied to that form: the form's being, in whatever sense a form of that kind has being.">SGT(‘isₓ’)(SGT(P)(u)(t))(t)</button>
+      <button class="tk" data-x="‘is the very same thing as’.">=</button>
+      <button class="tk" data-x="u's own act of being.">SGT(‘is₁’)(u)(t)</button>
+    </div>
+    <div class="note" aria-live="polite">In words: P is substantial to u when the being of u's P-form is u's own being. Otherwise P is accidental to u.</div>
+  </div>
+  <p>For Socrates's humanity to be is for Socrates to be: one act of being, so ‘man’ is substantial to him. For his whiteness to be is only for him to be white: a different, added act, so ‘white’ is accidental. From the definition it follows that an essential predicate is true of a thing for as long as the thing exists.</p>
+  <div class="widget">
+    <div class="wt">Lose an accident, lose an essence</div>
+    <div class="controls"><span>Time</span><select id="es-t" aria-label="Time"></select></div>
+    <div class="out" id="es-out"></div>
+    <div class="world" data-world></div>
+    <div class="status" data-status></div>
+  </div>
+  <p class="aside">Switch off Socrates's whiteness: he is still there, no longer white. Switch off his humanity: the toy world switches Socrates off with it, because that form's being is his being.</p>
+  <h3>Essence and existence</h3>
+  <p>The same notation states the real distinction. A species term such as ‘man’ signifies a thing's essence. The thesis that essence and existence are really distinct in creatures says that these two values differ:</p>
+  <p><span class="m wrapok">SGT(‘man’)(u)(t) ≠ SGT(‘is₁’)(u)(t)</span></p>
+  <p>and the claim about God is that for him they are the same. The semantics does not settle either claim. It gives them a definite sense, so that one can see what would count for or against them.</p>
+  <div class="quiz" data-quiz="essence"></div>
+</section>
+
+<section class="lesson" id="reading">
+  <div class="eyebrow">Lesson 11</div>
+  <h2>Reading the footnotes yourself</h2>
+  <p>You now have every sign the article uses. A method for any formula in it:</p>
+  <ol>
+    <li><strong>Find the main sign.</strong> Usually <span class="m">=</span>, <span class="m">∈</span> or “iff”. It splits the line into a left and a right side.</li>
+    <li><strong>Read nested parentheses from the inside out.</strong> The innermost function gives a thing; the next function is applied to that thing.</li>
+    <li><strong>Say each function in words.</strong> SGT: “what … signifies in … at …”. SUP: “a thing … stands for at …”. A: “the things actual at …”.</li>
+    <li><strong>Check the leftover cases.</strong> Look for “provided”, “otherwise”, and the zero-entity <span class="m z">0</span>.</li>
+  </ol>
+  <p>Practise on one that looks hard:</p>
+  <div class="fx">
+    <div class="hint">Tap the parts in order, from the inside out.</div>
+    <div class="line">
+      <button class="tk" data-x="3. ‘is₂’ applied to that privation: its being, in the sense of the copula.">SGT(‘is₂’)(</button><button class="tk" data-x="1. Innermost: a thing ‘blindness’ stands for at t. A blindness, say Brunellus's.">SUP(‘blindness’)(t)</button><button class="tk" data-x="2. …at time t.">)(t)</button>
+      <button class="tk" data-x="4. ‘is the very same thing as’.">=</button>
+      <button class="tk" data-x="5. The function for ‘not’, applied to the signification of ‘is₂’…">SGT(‘not’)(SGT(‘is₂’))(</button><button class="tk" data-x="6. …and to a thing ‘sight’ stands for: a sight.">SUP(‘sight’)(t)</button><button class="tk" data-x="7. …at time t. So the right side is: the not-being of a sight.">)(t)</button>
+    </div>
+    <div class="note" aria-live="polite">In words: for a blindness to be is for a sight not to be.</div>
+  </div>
+  <h3>What the method buys</h3>
+  <ul>
+    <li><strong>The principles are exact.</strong> “A thing is P because its P-ness is” is now a rule you applied by hand in lesson 6.</li>
+    <li><strong>The framework is neutral.</strong> Nothing in the rules says how many things a model holds or whether a form differs from its subject. Aquinas and his opponents can share the rules and dispute the model.</li>
+    <li><strong>Consequences can be checked.</strong> “Every chimera is a chimera” is false; “blindness is” is true in one sense of “is” and false in another. You can now say why, line by line.</li>
+  </ul>
+  <p><strong>Next:</strong> the <a href="walkthrough.html">walkthrough of the paper</a> applies this method to each formula in the article, one step at a time.</p>
+  <div class="quiz" data-quiz="reading"></div>
+</section>
+
+<section class="lesson" id="glossary">
+  <div class="eyebrow">Reference</div>
+  <h2>Glossary of signs</h2>
+  <dl class="gloss">
+    <dt>{ a, b }</dt><dd>The set whose members are a and b.</dd>
+    <dt>{u : …}</dt><dd>The set of all things u that meet the condition after the colon.</dd>
+    <dt>∈ , ∉</dt><dd>Is a member of; is not a member of.</dd>
+    <dt>⊆</dt><dd>Is a subset of: every member of the first set is in the second.</dd>
+    <dt>∪</dt><dd>Union: everything in either set.</dd>
+    <dt>−</dt><dd>Minus: what is in the first set and not in the second.</dd>
+    <dt>∅</dt><dd>The empty set.</dd>
+    <dt>= , ≠</dt><dd>Is the very same thing as; is not the same thing as.</dd>
+    <dt>f(x)</dt><dd>The value the function f gives for the argument x. <span class="m">f(x)(y)</span>: give x first, then y.</dd>
+    <dt>iff</dt><dd>If and only if: true together, false together.</dd>
+    <dt>P, S</dt><dd>Placeholders for common terms. <span class="m">‘P’</span> in quotation marks is the word itself.</dd>
+    <dt>u</dt><dd>Placeholder for an individual thing.</dd>
+    <dt>t</dt><dd>Placeholder for a time: the time the copula of a sentence is for.</dd>
+    <dt>W</dt><dd>The domain of the model: everything that can be signified or stood for, actual or not.</dd>
+    <dt>A(t)</dt><dd>The set of things actual at t. A subset of W.</dd>
+    <dt class="z">0</dt><dd>The zero-entity: a marker for “nothing”, outside W. The value of a function that has nothing to give.</dd>
+    <dt>SGT(P)(u)(t)</dt><dd>The significate of P in u at t: the individual form P signifies in that thing, or 0.</dd>
+    <dt>SUP(P)(t)</dt><dd>A suppositum of P at t: a thing P stands for, namely one it is actually true of at t; 0 if there is none.</dd>
+    <dt>[P]</dt><dd>The abstract counterpart of P: ‘whiteness’ for ‘white’, ‘humanity’ for ‘man’.</dd>
+    <dt>is₂</dt><dd>“Is” in the sense of the copula: true of whatever there is in any way, beings of reason included.</dd>
+    <dt>is₁</dt><dd>“Is” in the sense of real being.</dd>
+    <dt>isₓ</dt><dd>“Is” in whichever sense fits the thing spoken of.</dd>
+    <dt>CON(m,t)(P)</dt><dd>The concept that the word P expresses in a mind m at time t. Klima uses it to say that words signify things by way of concepts.</dd>
+  </dl>
+  <p class="aside">The formulas in these lessons follow the article's notes 40, 47, 48, 72 and 98. Where the toy world simplifies, the lesson says so. For every formula in the article, in order, open the <a href="walkthrough.html">walkthrough of the paper</a>.</p>
+</section>
+
+</main>
+</div>
+
+<script>
+(function () {
+'use strict';
+// ---------- the toy world ----------
+var THINGS = [
+  { id: 'soc', name: 'Socrates', kind: 'ind' }, { id: 'pla', name: 'Plato', kind: 'ind' },
+  { id: 'bru', name: 'Brunellus (a donkey)', short: 'Brunellus', kind: 'ind' }, { id: 'two', name: 'the number 2', kind: 'ind' },
+  { id: 'ws', name: 'Socrates’s whiteness', kind: 'form', of: 'soc' }, { id: 'wp', name: 'Plato’s whiteness', kind: 'form', of: 'pla' },
+  { id: 'wb', name: 'Brunellus’s whiteness', kind: 'form', of: 'bru' },
+  { id: 'hs', name: 'Socrates’s humanity', kind: 'form', of: 'soc', essential: true }, { id: 'hp', name: 'Plato’s humanity', kind: 'form', of: 'pla', essential: true },
+  { id: 'hb', name: 'Brunellus’s humanity', kind: 'form', of: 'bru', never: true },
+  { id: 'sb', name: 'Brunellus’s sight', kind: 'form', of: 'bru' }, { id: 'bb', name: 'Brunellus’s blindness', kind: 'form', of: 'bru', derived: true }
+];
+var BY = {}; THINGS.forEach(function (x) { BY[x.id] = x; });
+var TIMES = ['now', 'later'];
+var SGT = {
+  white: { soc: 'ws', pla: 'wp', bru: 'wb' },
+  man: { soc: 'hs', pla: 'hp', bru: 'hb' },
+  sighted: { bru: 'sb' },
+  blind: { bru: 'bb' }
+};
+var ABSTRACT = { white: 'whiteness', man: 'humanity' };
+var state = {
+  act: { now: ['soc', 'pla', 'bru', 'two', 'ws', 'wb', 'hs', 'hp', 'sb'], later: ['pla', 'bru', 'two', 'wp', 'hp'] },
+  quiz: {}
+};
+try { var saved = JSON.parse(localStorage.getItem('klima-lesson') || 'null'); if (saved && saved.act && saved.quiz) state = saved; } catch (e) {}
+function save() { try { localStorage.setItem('klima-lesson', JSON.stringify(state)); } catch (e) {} }
+function name(id) { return id === null ? '0' : (BY[id].short || BY[id].name); }
+function actual(id, t) {
+  if (id === null) return false;
+  if (id === 'bb') return state.act[t].indexOf('bru') >= 0 && state.act[t].indexOf('sb') < 0;      // the privation: its subject is, its sight is not
+  return state.act[t].indexOf(id) >= 0;
+}
+function sgt(p, u) { return SGT[p] && SGT[p][u] ? SGT[p][u] : null; }
+function isP(p, u, t) { return actual(sgt(p, u), t); }
+function sup(p, t) { return THINGS.filter(function (x) { return isP(p, x.id, t); }).map(function (x) { return x.id; }); }
+function setAct(id, t, on) {
+  var a = state.act[t], i = a.indexOf(id);
+  if (on && i < 0) a.push(id); else if (!on && i >= 0) a.splice(i, 1);
+}
+function toggle(id, t) {
+  var x = BY[id], on = !actual(id, t), msg = '';
+  if (x.never) return 'In this world Brunellus’s humanity is never actual: a donkey is not a man. ‘Man’ still signifies something in him, a form that is not there.';
+  if (x.derived) return 'The blindness is worked out from the sight: it is actual exactly when Brunellus is and his sight is not.';
+  setAct(id, t, on);
+  if (x.kind === 'ind' && !on) {          // no form without its subject
+    THINGS.forEach(function (f) { if (f.of === id) setAct(f.id, t, false); });
+    msg = name(id) + ' is no longer actual ' + t + ', so none of its forms are either.';
+  } else if (x.kind === 'ind' && on) {
+    THINGS.forEach(function (f) { if (f.of === id && f.essential) setAct(f.id, t, true); });
+  } else if (x.kind === 'form' && on && !actual(x.of, t)) {
+    setAct(x.of, t, true);
+    THINGS.forEach(function (f) { if (f.of === x.of && f.essential) setAct(f.id, t, true); });
+    msg = 'A form cannot be actual without its subject, so ' + name(x.of) + ' is now actual ' + t + ' too.';
+  } else if (x.kind === 'form' && !on && x.essential) {
+    setAct(x.of, t, false);
+    THINGS.forEach(function (f) { if (f.of === x.of) setAct(f.id, t, false); });
+    msg = 'For ' + name(id) + ' to be is for ' + name(x.of) + ' to be. Without it ' + name(x.of) + ' is not actual at all (lesson 10).';
+  }
+  return msg;
+}
+
+// ---------- small helpers ----------
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function $(id) { return document.getElementById(id); }
+function chip(id) { return id === null ? '<span class="chip zero">0</span>' : '<span class="chip' + (BY[id].kind === 'form' ? ' form' : '') + '">' + esc(name(id)) + '</span>'; }
+function chips(ids) { return ids.length ? '<span class="chips">' + ids.map(chip).join('') + '</span>' : '<span class="m">∅</span> <span>(no members)</span>'; }
+function verdict(v) { return '<span class="verdict ' + (v ? 't' : 'f') + '">' + (v ? 'true' : 'false') + '</span>'; }
+function step(k, html) { return '<div class="step"><span class="k">' + k + '</span><span>' + html + '</span></div>'; }
+function fill(sel, opts, value) {
+  sel.innerHTML = opts.map(function (o) { return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>'; }).join('');
+  if (value) sel.value = value;
+}
+var OPT_THINGS = THINGS.map(function (x) { return [x.id, x.short || x.name]; });
+var OPT_IND = THINGS.filter(function (x) { return x.kind === 'ind'; }).map(function (x) { return [x.id, x.short || x.name]; });
+var OPT_TIME = [['now', 'now'], ['later', 'later']], OPT_P = [['white', 'white'], ['man', 'a man']], OPT_TERM = [['white', '‘white’'], ['man', '‘man’']];
+function M(s) { return '<span class="m">' + s + '</span>'; }
+
+// ---------- the world boards ----------
+function buildWorlds() {
+  document.querySelectorAll('[data-world]').forEach(function (el) {
+    el.innerHTML = TIMES.map(function (t) {
+      function group(kind, label) {
+        return '<div class="grp">' + label + '</div><div class="chips">' + THINGS.filter(function (x) { return x.kind === kind; }).map(function (x) {
+          return '<button type="button" class="tog' + (kind === 'form' ? ' form' : '') + '" data-id="' + x.id + '" data-t="' + t + '" aria-pressed="false">' + esc(x.short || x.name) + '</button>';
+        }).join('') + '</div>';
+      }
+      return '<div class="time"><h4>Actual ' + t + ' ' + M('A(' + t + ')') + '</h4>' + group('ind', 'Individuals') + group('form', 'Forms') + '</div>';
+    }).join('');
+  });
+}
+function paintWorlds() {
+  document.querySelectorAll('.tog').forEach(function (b) { b.setAttribute('aria-pressed', actual(b.getAttribute('data-id'), b.getAttribute('data-t')) ? 'true' : 'false'); });
+}
+
+// ---------- widgets ----------
+var SETS = {
+  W: { label: 'W, the whole domain', has: function () { return true; } },
+  Anow: { label: 'A(now), the things actual now', has: function (id) { return actual(id, 'now'); } },
+  Alater: { label: 'A(later), the things actual later', has: function (id) { return actual(id, 'later'); } },
+  diff: { label: 'W − A(now), the things not actual now', has: function (id) { return !actual(id, 'now'); } },
+  white: { label: '{u : u is white now}', has: function (id) { return isP('white', id, 'now'); } },
+  men: { label: '{u : u is a man now}', has: function (id) { return isP('man', id, 'now'); } },
+  pair: { label: '{Socrates, Plato}', has: function (id) { return id === 'soc' || id === 'pla'; } }
+};
+function renderSets() {
+  var id = $('set-thing').value, s = SETS[$('set-set').value], members = THINGS.filter(function (x) { return s.has(x.id); }).map(function (x) { return x.id; }), inside = s.has(id);
+  $('set-out').innerHTML = step('Members', chips(members))
+    + step('Answer', M(esc(name(id)) + (inside ? ' ∈ ' : ' ∉ ') + esc(s.label.split(',')[0])) + ' &nbsp;' + (inside ? 'It is a member.' : 'It is not a member.'));
+}
+function renderFn() {
+  var p = $('fn-p').value, u = $('fn-u').value, t = $('fn-t').value, v = sgt(p, u);
+  $('fn-out').innerHTML = step('First', M('SGT(‘' + p + '’)') + ' &nbsp;the rule for the word ‘' + p + '’: a function still waiting for a thing and a time.')
+    + step('Then', M('SGT(‘' + p + '’)(' + esc(name(u)) + ')') + ' &nbsp;that rule applied to ' + esc(name(u)) + ': still waiting for a time.')
+    + step('Value', M('SGT(‘' + p + '’)(' + esc(name(u)) + ')(' + t + ') = ') + ' ' + chip(v) + (v === null ? ' &nbsp;The word has no bearing on this thing.' : ''));
+}
+function renderTruth() {
+  var p = $('tr-p').value, u = $('tr-u').value, t = $('tr-t').value, v = sgt(p, u), a = actual(v, t);
+  $('tr-out').innerHTML = step('Step 1', 'Find the significate: ' + M('SGT(‘' + p + '’)(' + esc(name(u)) + ')(' + t + ') = ') + ' ' + chip(v))
+    + step('Step 2', 'Is it actual? ' + (v === null ? M('0 ∉ A(' + t + ')') + ', because 0 is never in any set of things.' : M(esc(name(v)) + (a ? ' ∈ ' : ' ∉ ') + 'A(' + t + ')')))
+    + step('So', '“' + esc(name(u)) + ' is ' + (p === 'man' ? 'a man' : p) + '”, said ' + t + ', is ' + verdict(a)
+      + (v === null ? ' &nbsp;Its denial with the same predicate is also false: the term does not apply.' : ''));
+}
+function renderSup() {
+  var s = $('su-s').value, p = $('su-p').value, t = $('su-t').value, ss = sup(s, t), every, some;
+  some = ss.some(function (u) { return isP(p, u, t); });
+  every = ss.length > 0 && ss.every(function (u) { return isP(p, u, t); });
+  var S = s === 'man' ? 'man' : 'white thing', P = p === 'man' ? 'a man' : 'white';
+  $('su-out').innerHTML = step('The set', M('{u : SGT(‘' + s + '’)(u)(' + t + ') ∈ A(' + t + ')} = ') + ' ' + chips(ss))
+    + step('So', ss.length ? M('SUP(‘' + s + '’)(' + t + ')') + ' is one of these: the term stands for ' + (ss.length === 1 ? 'it' : 'them') + '.' : M('SUP(‘' + s + '’)(' + t + ') = ') + ' ' + chip(null) + ' &nbsp;The term stands for nothing ' + t + '.')
+    + step('Then', '“Some ' + S + ' is ' + P + '” is ' + verdict(some) + ' &nbsp;“Every ' + S + ' is ' + P + '” is ' + verdict(every))
+    + step('And', '“No ' + S + ' is ' + P + '” is ' + verdict(!some) + ' &nbsp;“Some ' + S + ' is not ' + P + '” is ' + verdict(!every)
+      + (ss.length ? '' : ' &nbsp;With an empty subject the affirmatives are false and the negatives true.'));
+}
+function renderAbs() {
+  var p = $('ab-p').value, t = $('ab-t').value, ss = sup(p, t), forms = ss.map(function (u) { return sgt(p, u); });
+  var shared = ss.filter(function (u) { return forms.indexOf(u) >= 0; });
+  $('ab-out').innerHTML = step('Concrete', M('SUP(‘' + p + '’)(' + t + ')') + ' is among ' + chips(ss))
+    + step('Abstract', M('SUP(‘' + ABSTRACT[p] + '’)(' + t + ')') + ' is among ' + chips(forms))
+    + step('Compare', ss.length === 0 ? 'Nothing is ' + (p === 'man' ? 'a man' : 'white') + ' ' + t + ', so both terms stand for nothing: ' + chip(null)
+      : (shared.length ? 'The two sets share a member.' : 'No member in common: here “a ' + (p === 'man' ? 'man' : 'white thing') + ' is a ' + ABSTRACT[p] + '” is ' + verdict(false)));
+}
+function renderBeing() {
+  var t = $('be-t').value, sight = actual('sb', t), blind = actual('bb', t), bru = actual('bru', t);
+  $('be-out').innerHTML = step('Sight', M('SGT(‘sighted’)(Brunellus)(' + t + ') = ') + ' ' + chip('sb') + ' &nbsp;' + M(sight ? '∈ A(' + t + ')' : '∈ W − A(' + t + ')'))
+    + step('So', '“Brunellus is sighted” is ' + verdict(sight) + ' &nbsp;“Brunellus is blind” is ' + verdict(blind) + (bru ? '' : ' &nbsp;There is no Brunellus ' + t + ' to be either.'))
+    + step('is₂', '“Brunellus’s blindness is₂” is ' + verdict(blind) + ' &nbsp;“Brunellus’s sight is₂” is ' + verdict(sight))
+    + step('is₁', '“Brunellus’s blindness is₁” is ' + verdict(false) + ' &nbsp;A privation is never a real being. “Brunellus’s sight is₁”, as a form is, is ' + verdict(sight))
+    + step('And 2?', M('SGT(‘sighted’)(the number 2)(' + t + ') = ') + ' ' + chip(null) + ' &nbsp;so the number 2 is neither sighted nor blind.');
+}
+function renderEss() {
+  var t = $('es-t').value, soc = actual('soc', t), white = actual('ws', t), man = actual('hs', t);
+  $('es-out').innerHTML = step('Socrates', '“Socrates is₁” is ' + verdict(soc) + ' &nbsp;“Socrates is a man” is ' + verdict(man) + ' &nbsp;“Socrates is white” is ' + verdict(white))
+    + step('‘man’', 'Substantial to him: ' + M('SGT(‘isₓ’)(Socrates’s humanity)(' + t + ') = SGT(‘is₁’)(Socrates)(' + t + ')') + '. One act of being, so the two chips go on and off together.')
+    + step('‘white’', 'Accidental to him: the being of his whiteness is a further act, his being white. That chip can go off while he stays.');
+}
+function renderAll() { paintWorlds(); renderSets(); renderFn(); renderTruth(); renderSup(); renderAbs(); renderBeing(); renderEss(); }
+
+// ---------- questions ----------
+var QUIZ = {
+  start: [
+    { ask: 'In this method, when is an argument valid?', opts: ['When its conclusion is true in the toy world you happen to have built.', 'When no model at all makes its premises true and its conclusion false.', 'When its premises are all true.'], right: 1, why: 'Validity is about every model, which is why one counter-model is enough to refute an argument.' },
+    { ask: 'What do the semantic rules leave undecided?', opts: ['How a sentence gets its truth value.', 'What a term stands for.', 'What there is in the world, for example whether a form is distinct from its subject.'], right: 2, why: 'The rules say how words attach to things. Which things there are is a further question, and models may differ on it.' }
+  ],
+  sets: [
+    { ask: 'Which of these is true?', opts: ['Plato ∈ {Socrates, Brunellus}', 'Plato ∉ {Socrates, Brunellus}', 'Plato ⊆ Socrates'], right: 1, why: 'Plato is not one of the two members listed. ⊆ relates sets to sets, so the third is not even well formed.' },
+    { ask: 'What is {1, 2, 3} − {2, 3, 4}?', opts: ['{1}', '{1, 4}', '{2, 3}'], right: 0, why: 'Minus keeps what is in the first set and not in the second. 4 was never in the first set.' },
+    { ask: 'Read aloud: {u : u is a donkey}', opts: ['“u is a donkey”', '“the set of all u such that u is a donkey”', '“u is a member of the donkeys”'], right: 1, why: 'Braces with a colon describe a set by a condition its members meet.' }
+  ],
+  functions: [
+    { ask: 'In temperature(Rome)(noon), which argument is given first?', opts: ['Rome', 'noon', 'Both at once'], right: 0, why: 'Arguments are fed left to right, one pair of parentheses at a time.' },
+    { ask: 'How many values does a function give for one choice of arguments?', opts: ['As many as fit.', 'Exactly one.', 'None, if the arguments are unusual.'], right: 1, why: 'Always exactly one. That is why Klima needs the zero-entity: a value to give when there is nothing to give.' }
+  ],
+  'logic-words': [
+    { ask: '“It is a donkey iff it is an animal.” Is that true?', opts: ['Yes', 'No: every donkey is an animal, but not every animal is a donkey.'], right: 1, why: '“Iff” needs both directions. “If it is a donkey then it is an animal” would have been true.' },
+    { ask: 'What does ‘man’ in quotation marks refer to?', opts: ['The word', 'Any man', 'Humanity'], right: 0, why: 'Quotation marks name the expression itself. SGT takes words as its first argument, so they appear in quotation marks.' }
+  ],
+  model: [
+    { ask: 'Which is always true?', opts: ['W ⊆ A(t)', 'A(t) ⊆ W', 'A(t) = W'], right: 1, why: 'Whatever is actual at a time is in the domain. The domain may also hold things not actual at that time.' },
+    { ask: 'Is 0 ∈ W?', opts: ['Yes, it is the first thing in the domain.', 'No. It is a marker for “nothing”, kept outside the domain.'], right: 1, why: 'Because 0 ∉ W, and A(t) ⊆ W, it follows that 0 ∉ A(t) at every time. Nothing that “is 0” is ever actual.' },
+    { ask: 'Socrates has died. In the model, where is he?', opts: ['Removed from W.', 'Still in W, no longer in A(now).', 'Replaced by 0.'], right: 1, why: 'We can still talk about him, so he stays in the domain. He is just not among the things actual now.' }
+  ],
+  signification: [
+    { ask: 'What is SGT(‘white’)(Plato)(now)?', opts: ['Plato', 'Plato’s whiteness', 'The set of white things'], right: 1, why: 'A term signifies, in each thing, that thing’s own individual form.' },
+    { ask: '“Plato is white” is true now iff…', opts: ['Plato ∈ A(now)', 'SGT(‘white’)(Plato)(now) ∈ A(now)', 'SGT(‘white’)(Plato)(now) = 0'], right: 1, why: 'The inherence theory: the sentence is true when the form signified in the subject is actual. Plato’s own existence is not enough.' },
+    { ask: 'SGT(‘red’)(the number 2)(now) = 0. So “2 is red” is…', opts: ['true', 'false', 'neither'], right: 1, why: '0 is never in A(t), so the truth condition fails and the sentence is false.' }
+  ],
+  supposition: [
+    { ask: 'Nothing is a chimera now. What is SUP(‘chimera’)(now)?', opts: ['∅', '0', 'W'], right: 1, why: 'When the set of things the term is true of is empty, the term stands for nothing and the function returns the zero-entity.' },
+    { ask: 'Then “Every chimera is an animal” is…', opts: ['true, vacuously', 'false'], right: 1, why: 'An affirmative whose subject stands for nothing is false. This differs from the modern textbook reading, on which it would be vacuously true.' },
+    { ask: 'A term signifies ____ and stands for ____.', opts: ['things; forms', 'forms; the things that actually have them', 'words; concepts'], right: 1, why: 'Signification is of forms. Supposition is for the things in which those forms are actual.' }
+  ],
+  abstract: [
+    { ask: 'If P is ‘wise’, what is [P]?', opts: ['‘wise thing’', '‘wisdom’', '‘unwise’'], right: 1, why: 'Square brackets give the abstract counterpart of a concrete term.' },
+    { ask: 'In SGT(P)(SUP(P)(t))(t), what do you work out first?', opts: ['SGT(P)', 'SUP(P)(t)', 'The final (t)'], right: 1, why: 'Inside out: first a thing that is P, then what P signifies in that thing.' },
+    { ask: 'Which equation states divine simplicity?', opts: ['SUP(‘deity’)(t) = SUP(‘God’)(t)', 'SUP(‘humanity’)(t) = SUP(‘man’)(t)', 'SUP(‘God’)(t) = 0'], right: 0, why: 'What ‘deity’ stands for is the very thing ‘God’ stands for. For creatures the corresponding equation is denied.' }
+  ],
+  being: [
+    { ask: 'Brunellus has lost his sight. “Brunellus’s blindness is” is true in which sense?', opts: ['is₁ only', 'is₂ only', 'both'], right: 1, why: 'A privation is a being of reason: there is such a thing to speak truly of, but it is not a real being.' },
+    { ask: 'W − A(t) is…', opts: ['the things actual at t', 'the things in the domain not actual at t', 'the empty set'], right: 1, why: 'Minus removes the members of A(t) from W, leaving what is not actual at t.' },
+    { ask: 'Is the number 2 blind?', opts: ['Yes, it cannot see.', 'No. ‘Sighted’ signifies 0 in it, and then so does ‘blind’.'], right: 1, why: 'A privation presupposes a subject fit to have the form. Where the positive term does not apply, neither does its privation.' }
+  ],
+  essence: [
+    { ask: 'P is substantial to u iff…', opts: ['u is P now.', 'the act of being of u’s P-form is u’s own act of being.', 'P is true of everything.'], right: 1, why: 'That identity is the definition. It follows that u is P whenever u exists.' },
+    { ask: 'The real distinction of essence and existence in a creature u says…', opts: ['SGT(‘man’)(u)(t) ≠ SGT(‘is₁’)(u)(t)', 'SGT(‘man’)(u)(t) = 0', 'u ∉ A(t)'], right: 0, why: 'What the species term signifies in the thing (its essence) is not its act of being. The semantics states the claim; it does not prove it.' }
+  ],
+  reading: [
+    { ask: 'Put into words: SUP(‘man’)(t) ∈ A(t)', opts: ['A thing ‘man’ stands for at t is actual at t.', 'The word ‘man’ is actual at t.', 'Every man exists at t.'], right: 0, why: 'SUP gives a thing the term stands for; ∈ A(t) says that thing is among the actual ones.' },
+    { ask: 'Put into words: SGT(‘wise’)(SUP(‘man’)(t))(t) ∈ A(t)', opts: ['A man’s wisdom is actual at t: “a man is wise” is true.', 'Wisdom is a man.', 'Every wise thing is a man.'], right: 0, why: 'Inside out: a man; then what ‘wise’ signifies in him, his wisdom; then the claim that it is actual. That is the truth condition of “A man is wise”.' }
+  ]
+};
+function buildQuiz() {
+  document.querySelectorAll('[data-quiz]').forEach(function (el) {
+    var key = el.getAttribute('data-quiz');
+    el.innerHTML = '<h3>Check yourself</h3>' + QUIZ[key].map(function (q, i) {
+      return '<div class="q" data-q="' + key + ':' + i + '"><div class="ask">' + esc(q.ask) + '</div><div class="opts">' + q.opts.map(function (o, j) {
+        return '<button type="button" class="opt" data-o="' + j + '">' + esc(o) + '</button>'; }).join('') + '</div><div class="why" aria-live="polite"></div></div>';
+    }).join('');
+  });
+}
+function paintQuiz() {
+  document.querySelectorAll('.q').forEach(function (el) {
+    var id = el.getAttribute('data-q'), parts = id.split(':'), q = QUIZ[parts[0]][+parts[1]], pick = state.quiz[id];
+    el.querySelectorAll('.opt').forEach(function (b) {
+      var j = +b.getAttribute('data-o');
+      b.className = 'opt' + (pick === undefined ? '' : (j === q.right ? ' right' : (j === pick ? ' wrong' : '')));
+    });
+    el.querySelector('.why').textContent = pick === undefined ? '' : (pick === q.right ? 'Right. ' : 'Not quite. ') + q.why;
+  });
+  // a lesson is done when all its questions are answered correctly
+  document.querySelectorAll('#toc a[data-k]').forEach(function (a) {
+    var k = a.getAttribute('data-k'), qs = QUIZ[k] || [], ok = qs.length > 0 && qs.every(function (q, i) { return state.quiz[k + ':' + i] === q.right; });
+    a.className = ok ? 'done' : '';
+    a.querySelector('.n').textContent = ok ? '✓' : a.getAttribute('data-n');
+    a.setAttribute('aria-label', a.getAttribute('data-title') + (ok ? ' (questions answered)' : ''));
+  });
+}
+function buildToc() {
+  var h = '', n = 0;
+  document.querySelectorAll('section.lesson').forEach(function (s) {
+    var title = s.querySelector('h2').textContent, short = title.split(':')[0].split(',')[0];
+    if (s.id === 'glossary') { h += '<a class="gl" href="#glossary"><span class="n">§</span><span class="t">Glossary of signs</span></a>'; return; }
+    n++;
+    h += '<a href="#' + s.id + '" data-k="' + s.id + '" data-n="' + n + '" data-title="' + esc(title) + '"><span class="n">' + n + '</span><span class="t">' + esc(short) + '</span></a>';
+  });
+  $('toc').innerHTML = h;
+}
+
+// ---------- start ----------
+function start(data) {
+  if (data && data.act && data.quiz) state = data;
+  buildToc(); buildWorlds(); buildQuiz();
+  fill($('set-thing'), OPT_THINGS, 'soc');
+  fill($('set-set'), Object.keys(SETS).map(function (k) { return [k, SETS[k].label]; }), 'Anow');
+  fill($('fn-p'), [['white', '‘white’'], ['man', '‘man’']], 'white'); fill($('fn-u'), OPT_IND, 'soc'); fill($('fn-t'), OPT_TIME, 'now');
+  fill($('tr-u'), OPT_IND, 'soc'); fill($('tr-p'), OPT_P, 'white'); fill($('tr-t'), OPT_TIME, 'now');
+  fill($('su-s'), OPT_TERM, 'man'); fill($('su-p'), OPT_P, 'white'); fill($('su-t'), OPT_TIME, 'now');
+  fill($('ab-p'), OPT_TERM, 'man'); fill($('ab-t'), OPT_TIME, 'now');
+  fill($('be-t'), OPT_TIME, 'now'); fill($('es-t'), OPT_TIME, 'now');
+  renderAll(); paintQuiz();
+  if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(function () { return state; });
+}
+document.addEventListener('change', function (e) { if (e.target.tagName === 'SELECT') renderAll(); });
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('.tog'), msg;
+  if (b) {
+    msg = toggle(b.getAttribute('data-id'), b.getAttribute('data-t'));
+    document.querySelectorAll('[data-status]').forEach(function (s) { s.textContent = msg || ''; });
+    save(); renderAll(); return;
+  }
+  b = e.target.closest('.tk');
+  if (b) {
+    var fx = b.closest('.fx');
+    fx.querySelectorAll('.tk').forEach(function (x) { x.classList.remove('on'); });
+    b.classList.add('on');
+    fx.querySelector('.note').textContent = b.getAttribute('data-x');
+    return;
+  }
+  b = e.target.closest('.opt');
+  if (b) {
+    state.quiz[b.closest('.q').getAttribute('data-q')] = +b.getAttribute('data-o');
+    save(); paintQuiz();
+  }
+});
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start); else start((window.claude && window.claude.hot && window.claude.hot.data) || null);
+})();
+</script>
+</body>
+</html>
