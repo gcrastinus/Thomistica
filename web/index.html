@@ -89,6 +89,9 @@ textarea.field { width: 100%; min-height: 110px; padding: 12px; font: 400 20px/1
 .handoff label { display: block; }
 #promptbox { display: flex; flex-direction: column; gap: 8px; } #promptbox[hidden] { display: none; }
 pre.light { background: #F1EFE9; color: var(--ink); border: 1px solid var(--line); max-height: 260px; overflow: auto; white-space: pre-wrap; font-size: 13px; }
+.formula { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 14px; color: var(--soft); overflow-wrap: anywhere; }
+.pairs { font-size: 15px; line-height: 1.6; } .pairs em { font-family: var(--serif); font-size: 18px; }
+section[hidden] { display: none; }
 #parsed .remarks { margin-top: 6px; padding: 10px 14px; background: #F1EFE9; border-radius: 6px; }
 #parsed .remarks strong { display: block; margin-bottom: 4px; }
 #parsed ul { margin: 0; padding-left: 20px; }
@@ -115,6 +118,8 @@ details { font-size: 14px; color: var(--soft); } summary { cursor: pointer; font
 <div class="cardhead"><h2 id="h-text">Start from sentences</h2><span class="hint">Optional. Or fill in the form below directly.</span></div>
 <label class="hint" for="text">Write the argument one proposition to a sentence, in English or Latin, with “therefore” or “ergo” before the conclusion.</label>
 <textarea id="text" class="field" rows="4" spellcheck="false" placeholder="Every man is an animal. No animal is a stone. Therefore no man is a stone."></textarea>
+<label class="hint" for="verbs">Verbs and relational nouns, if the argument has any (optional): <em>sees, loves, head of</em></label>
+<input id="verbs" class="field" type="text" spellcheck="false" placeholder="sees, loves, head of">
 <div class="bar">
 <button type="button" class="btn" data-act="parse">Read into the form</button>
 <span class="hint">The reading is a proposal. Check the terms and propositions before you rely on it.</span>
@@ -143,18 +148,30 @@ details { font-size: 14px; color: var(--soft); } summary { cursor: pointer; font
 <li>Copulas: <em>is, was, will be, can be, necessarily is</em> and their negations · <em>est, fuit, erit, possibiliter est, necessario est</em></li>
 <li><em>Only</em> S <em>is</em> P · <em>Every</em> S <em>except</em> X <em>is</em> P · <em>Every</em> S, <em>in so far as it is</em> R, <em>is</em> P · <em>Tantum, praeter, inquantum</em></li>
 <li>Before a whole sentence: <em>It is necessary / possible / impossible that …, It was / will be the case that …, It is not the case that …</em> · <em>Necesse est: …, Possibile est: …, Fuit ita: …</em></li>
+<li>With verbs: <em>Every man sees some donkey</em> · <em>Socrates does not see Brunellus</em> · <em>Every man loves himself</em> · <em>Omnis homo videt aliquem asinum</em>, <em>amat se</em></li>
+<li>Relative clauses and relational nouns: <em>Every man who sees some donkey is happy</em> · <em>Every head of some horse is a head of some animal</em></li>
+<li>Identity and the definite article: <em>Cicero is the same as Tully</em>, <em>Sortes est idem quod Plato</em> · <em>The king is bald</em></li>
 <li>Terms: any word or phrase; <em>non-</em>P for an infinite term. A sentence with no sign of quantity (<em>Socrates is a man</em>, <em>Sortes non est lapis</em>) is read as singular: its subject stands for one thing.</li>
 </ul>
 <p class="hint">It does not read verbs other than the copula (<em>men love wisdom</em>), relative clauses, or conditionals. Recast those first: <em>every man is a lover of wisdom</em>.</p>
 </details>
 </section>
 
-<section class="card" aria-labelledby="h-terms">
+<section class="card" aria-labelledby="h-pol" id="polcard" hidden>
+<div class="cardhead"><h2 id="h-pol">Relational reading</h2><span class="hint">Verbs, names and identity, in Klima’s notation with restricted variables.</span></div>
+<div id="polrows"></div>
+<div class="bar">
+<button type="button" class="btn primary" data-act="check">Check the consequence</button>
+<button type="button" class="btn" data-act="toform">Back to the form</button>
+</div>
+</section>
+
+<section class="card" aria-labelledby="h-terms" id="termscard">
 <div class="cardhead"><h2 id="h-terms">Terms</h2><span class="hint">Up to five. A term may be empty; nothing is assumed to exist. Tick “singular” for a term that stands for one thing, such as Socrates.</span></div>
 <div id="terms"></div>
 </section>
 
-<section class="card" aria-labelledby="h-arg">
+<section class="card" aria-labelledby="h-arg" id="argcard">
 <div class="cardhead"><h2 id="h-arg">Argument</h2>
 <div class="bar"><span class="lab">Try</span><span class="bar" id="presets"></span></div></div>
 <div id="rows"></div>
@@ -177,6 +194,7 @@ details { font-size: 14px; color: var(--soft); } summary { cursor: pointer; font
 <script src="checker.js"></script>
 <script src="parser.js"></script>
 <script src="prompt.js"></script>
+<script src="polyadic.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

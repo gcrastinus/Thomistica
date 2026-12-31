@@ -18,5 +18,6 @@ import Thomistica.Fallaciae
 import Thomistica.Reductio
 import Thomistica.Expositorius
 import Thomistica.Inventio
+import Thomistica.Polyadica
 import Thomistica.Parsons
 import Thomistica.Exempla

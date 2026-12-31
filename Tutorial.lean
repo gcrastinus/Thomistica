@@ -161,6 +161,28 @@ example : [nullus lapis est animal, omnis homo est animal] ⊨ nullus homo est l
 
 #print Reductio.Cesare
 
+/-! ## 11. Verbs, names and identity
+
+`Thomistica/Polyadica.lean` adds Klima's polyadic language.  Declare the verbs and the names
+as ordinary inductive types; variables are numbered.  `.aliquis 0 A B` is `(∃x.A)(B)`, "some x
+which is A is B", and `.quilibet 0 A B` is `(∀x.A)(B)`.  The tactic is `polyadice`. -/
+
+inductive Verbum | videt
+inductive Nomina | brunellus
+
+-- Omnis homo videt omnem asinum; Brunellus est asinus; ergo omnis homo videt Brunellum.
+example :
+    ([.quilibet 0 (.praed (.var 0) homo) (.quilibet 1 (.praed (.var 1) animal)
+        (.duo .videt (.var 0) (.var 1))),
+      .praed (.par .brunellus) animal] : List (Frm Res Verbum Nomina)) ⊨ₚ
+    .quilibet 0 (.praed (.var 0) homo) (.duo .videt (.var 0) (.par .brunellus)) := by
+  polyadice
+
+-- Identity: what is true of a thing is true of it under any of its names.
+example (a b : Nomen Nomina) :
+    ([a ≐ b, .praed a homo] : List (Frm Res Verbum Nomina)) ⊨ₚ .praed b homo := by
+  polyadice
+
 /-! ## Where to go next
 
 * The README has a table of what each file covers, with the chapter of John of St. Thomas

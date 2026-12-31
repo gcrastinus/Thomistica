@@ -211,6 +211,7 @@ function renderArgument() {
 function renderResult() {
   var el = document.getElementById('result'), res = state.result, lang = state.lang, h = '';
   if (!res) { el.innerHTML = ''; return; }
+  if (state.pol) { renderPolResult(res); return; }
   if (res.verdict === 'valid') {
     var md = mood();
     h += '<section class="panel valid"><div class="eyebrow">Valet consequentia</div><h2>The conclusion follows.</h2>'
@@ -255,7 +256,62 @@ function renderResult() {
     + '<p>' + note + '</p><pre>' + esc(leanText(res.verdict)) + '</pre></section>';
   el.innerHTML = h;
 }
-function renderAll() { renderTerms(); renderArgument(); renderResult(); }
+// ---------- relational arguments (polyadic.js) ----------
+function renderPol() {
+  var p = state.pol;
+  document.getElementById('polcard').hidden = !p;
+  document.getElementById('termscard').hidden = !!p;
+  document.getElementById('argcard').hidden = !!p;
+  if (!p) return;
+  function row(r, label, isConcl) {
+    return '<div class="row' + (isConcl ? ' concl' : '') + '"><div class="rowlabel">' + esc(label) + '</div><div class="sentence">' + esc(r.text) + '.</div>'
+      + '<div class="formula">' + esc(TPOL.show(r.ast, p)) + '</div></div>';
+  }
+  document.getElementById('polrows').innerHTML = p.prem.map(function (r, i) { return row(r, p.prem.length === 1 ? 'Premise' : 'Premise ' + (i + 1), false); }).join('')
+    + row(p.concl, 'Therefore', true);
+}
+function renderPolResult(res) {
+  var p = state.pol, h = '', letters = ['a','b','c','d','e','f','g','h'];
+  if (res.verdict === 'valid') {
+    h += '<section class="panel valid"><div class="eyebrow">Valet consequentia</div><h2>The conclusion follows.</h2>'
+      + '<p>There is no case in which these premises are true and the conclusion false, whatever the terms and verbs signify and whatever the names name.</p></section>';
+  } else if (res.verdict === 'invalid') {
+    var m = res.model, L = function (u) { return letters[u] || 'x' + u; };
+    function tname(t) { return t === 0 ? (m.nTimes > 1 ? 'Now' : 'The case') : 'Time ' + (t + 1); }
+    function cell(yes) { return '<td class="' + (yes ? 'yes' : 'no') + '">' + (yes ? 'yes' : 'no') + '</td>'; }
+    h += '<section class="panel invalid"><div class="eyebrow">Non valet consequentia</div><h2>The conclusion does not follow.</h2><p>'
+      + (m.nThings === 0 ? 'Suppose there is nothing at all.' : (m.nThings === 1 ? 'Suppose there is just one thing' : 'Suppose there are just ' + m.nThings + ' things') + ', as described below.')
+      + ' Then every premise is true and the conclusion is false:</p>';
+    if (p.names.length) h += '<div class="pairs">' + p.names.map(function (n) { return '<em>' + esc(n) + '</em> is ' + L(m.den[n]); }).join(' · ') + '</div>';
+    for (var t = 0; t < m.nTimes && m.nThings > 0; t++) {
+      h += '<div class="time"><h3>' + tname(t) + '</h3></div>';
+      if (p.terms.length) {
+        h += '<div class="scroll"><table><thead><tr><th scope="col">Thing</th>' + p.terms.map(function (n) { return '<th scope="col">' + esc(n) + '</th>'; }).join('') + '</tr></thead><tbody>';
+        for (var u = 0; u < m.nThings; u++) h += '<tr><th scope="row">' + L(u) + '</th>' + p.terms.map(function (_, i) { return cell(m.facts['a|' + i + '|' + u + '|' + t] === true); }).join('') + '</tr>';
+        h += '</tbody></table></div>';
+      }
+      p.verbs.forEach(function (v) {
+        var pairs = [];
+        Object.keys(m.facts).forEach(function (key) {
+          var k = key.split('|');
+          if (k[0] === 'r' && k[1] === v && parseInt(k[2], 10) === t && m.facts[key] === true) pairs.push(L(parseInt(k[3], 10)) + ' <em>' + esc(v) + '</em> ' + k.slice(4).map(function (n) { return L(parseInt(n, 10)); }).join(', '));
+        });
+        h += '<div class="pairs">' + (pairs.length ? pairs.join(' · ') : 'Nothing <em>' + esc(v) + '</em> anything.') + '</div>';
+      });
+    }
+    h += '<div class="lines">' + p.prem.map(function (r) { return '<div><span class="tv true">True</span><span class="s">' + esc(r.text) + '.</span></div>'; }).join('')
+      + '<div><span class="tv false">False</span><span class="s">' + esc(p.concl.text) + '.</span></div></div></section>';
+  } else {
+    h += '<section class="panel unknown"><div class="eyebrow">Non liquet</div><h2>Not decided here.</h2>'
+      + '<p>With verbs, a consequence can need more things than this page will try, and no procedure settles every such case. No case against the consequence was found, but this is not a proof. The Lean statement below can settle it.</p></section>';
+  }
+  var note = res.verdict === 'invalid' ? 'In the Thomistica library this statement is rejected: the tactic reports an error, because no proof exists.'
+    : 'Paste this into a file in the Thomistica library. If Lean accepts it, the consequence holds; the tactic finds most such proofs, not all.';
+  h += '<section class="lean"><div class="leanhead"><h2>The same claim in Lean</h2><button type="button" class="btn small" data-act="copy">' + (state.copied ? 'Copied' : 'Copy') + '</button></div>'
+    + '<p>' + note + '</p><pre>' + esc(TPOL.lean(p, res.verdict)) + '</pre></section>';
+  document.getElementById('result').innerHTML = h;
+}
+function renderAll() { renderPol(); renderTerms(); renderArgument(); renderResult(); }
 function changed() { state.result = null; state.copied = false; }
 
 // ---------- events ----------
@@ -277,13 +333,27 @@ document.addEventListener('click', function (e) {
   if (!t) return;
   var act = t.getAttribute('data-act'), i = parseInt(t.getAttribute('data-i'), 10);
   if (act === 'lang') { state.lang = t.getAttribute('data-lang'); renderArgument(); renderResult(); return; }
-  if (act === 'check') { runCheck(); renderResult(); document.getElementById('result').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' }); return; }
+  if (act === 'toform') { state.pol = null; changed(); renderAll(); return; }
+  if (act === 'check') { if (state.pol) state.result = TC.check(state.pol.prem.map(function (r) { return r.ast; }), state.pol.concl.ast, { maxThings: 6 }); else runCheck(); renderResult(); document.getElementById('result').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' }); return; }
   if (act === 'copy') {
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(leanText(state.result.verdict)).then(function () { state.copied = true; renderResult(); }, function () {});
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(state.pol ? TPOL.lean(state.pol, state.result.verdict) : leanText(state.result.verdict)).then(function () { state.copied = true; renderResult(); }, function () {});
     return;
   }
   if (act === 'parse') {
-    var out = TP.parse(document.getElementById('text').value), box = document.getElementById('parsed'), h = '';
+    var txt = document.getElementById('text').value, vb = document.getElementById('verbs').value;
+    var out = TP.parse(txt), box = document.getElementById('parsed'), h = '';
+    // verbs, identity, relative clauses and the definite article go to the relational reader
+    var relational = vb.trim() !== '' || /\b(the same as|identical to|idem quod|itself|himself|herself|who|which|se)\b/i.test(txt) || /(^|[.;\n]\s*)(therefore |ergo )?the /i.test(txt);
+    if (relational || !out.ok) {
+      var pol = TPOL.parse(txt, vb);
+      if (pol.ok) {
+        state.pol = pol; state.lang = 'en'; changed();
+        box.innerHTML = '<div class="okline">Read as a relational argument. Check that this is what you meant.</div>' + pol.notes.map(function (n) { return '<div>' + esc(n) + '</div>'; }).join('');
+        renderAll(); return;
+      }
+      if (relational || out.errors.some(function (er) { return /copula/.test(er.message); })) out = pol;
+    }
+    state.pol = null;
     if (!out.ok) {
       h = out.errors.map(function (er) { return '<div class="err">' + (er.sentence ? '<q>' + esc(er.sentence) + '</q> — ' : '') + esc(er.message) + '</div>'; }).join('');
       box.innerHTML = h; return;
@@ -321,7 +391,7 @@ document.addEventListener('click', function (e) {
   else if (act === 'rmprem') state.prem.splice(i, 1);
   else if (act === 'preset') {
     var p = PRESETS[i];
-    state.terms = p.terms.slice(); state.sing = (p.sing || []).slice(); state.prem = p.prem.map(function (r) { return Object.assign({}, r); }); state.concl = Object.assign({}, p.concl);
+    state.pol = null; state.terms = p.terms.slice(); state.sing = (p.sing || []).slice(); state.prem = p.prem.map(function (r) { return Object.assign({}, r); }); state.concl = Object.assign({}, p.concl);
   }
   changed(); renderAll();
 });

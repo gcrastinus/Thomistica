@@ -7,3 +7,6 @@ test-parser.js
 crosscheck.js
 form.dc.html
 .DS_Store
+test-polyadic.js
+test-reader.js
+crosscheck-polyadic.js

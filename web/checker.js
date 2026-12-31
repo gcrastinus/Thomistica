@@ -8,20 +8,38 @@
 // is a material consequence in the library's terms.  With singular terms a new witness is no
 // longer the most general choice, since it might be a thing already in view, so each choice of
 // witness is tried: every thing in view, and a new thing distinct from all of them.
+//
+// Polyadic formulae (Polyadica.lean, after Klima's AMPL) are decided by the same tableau.  They
+// are evaluated under an assignment g of things, or of the zero-entity (null), to variables:
+//   { k:'pr', t, P }        P(t), with P a term as above      { k:'r', R, args:[t1,t2(,t3)] }
+//   { k:'id', a, b }        a = b                             { k:'ex1', a }   E(a)
+//   { k:'q', x, A, B }      (∃x.A)(B)                         { k:'iota', x, A, B }  (Ix.A)(B)
+//   { k:'imp', p, q }       the material conditional; neg, et, vel, poss, olim, fut as above
+// A singular term t is { c: name }, an individual parameter, or { v: n }, a variable.  Things in
+// a branch are distinct, so identity is settled by comparing them, and every way in which the
+// parameters may name the same or different things is tried.
 var TC = (function () {
   function T(s, f, t, u) { return { k: 'T', s: s, f: f, t: t, u: u }; }
-  function V(s, f, t) { return { k: 'V', s: s, f: f, t: t }; }
+  function V(s, f, t, g) { return { k: 'V', s: s, f: f, t: t, g: g || null }; }
   function F(key, val) { return { k: 'F', key: key, val: val }; }
   function alts(a) { return { k: 'alts', alts: a }; }
   function ex(sort, make) { return { k: 'ex', sort: sort, make: make }; }
   function U(sort, make) { return { k: 'U', sort: sort, make: make }; }
   function kb(t1, t2) { return 'b|' + t1 + '|' + t2; }
+  function contra() { return [F('#', true), F('#', false)]; }
+  function val(g, term, den) {
+    if (term.hasOwnProperty('c')) return den[term.c];
+    return g && g.hasOwnProperty(term.v) && g[term.v] !== null ? g[term.v] : null;
+  }
+  function put(g, x, u) { var n = Object.assign({}, g || {}); n[x] = u; return n; }
+  function kr(R, t, us) { return 'r|' + R + '|' + t + '|' + us.join('|'); }
 
-  function expandV(it) {
-    var s = it.s, f = it.f, t = it.t;
+  function expandV(it, den) {
+    var s = it.s, f = it.f, t = it.t, g = it.g, us, u, i;
+    function W(s2, f2, t2, g2) { return V(s2, f2, t2, g2 === undefined ? g : g2); }
     switch (f.k) {
-      case 'E': return [V(!s, { k: 'I', s: f.s, p: f.p }, t)];
-      case 'O': return [V(!s, { k: 'A', s: f.s, p: f.p }, t)];
+      case 'E': return [W(!s, { k: 'I', s: f.s, p: f.p }, t)];
+      case 'O': return [W(!s, { k: 'A', s: f.s, p: f.p }, t)];
       case 'I':
         if (s) return [ex('thing', function (u) { return [T(true, f.s, t, u), T(true, f.p, t, u)]; })];
         return [U('thing', function (u) { return [alts([[T(false, f.s, t, u)], [T(false, f.p, t, u)]])]; })];
@@ -30,21 +48,51 @@ var TC = (function () {
           U('thing', function (u) { return [alts([[T(false, f.s, t, u)], [T(true, f.p, t, u)]])]; })];
         return [alts([[U('thing', function (u) { return [T(false, f.s, t, u)]; })],
           [ex('thing', function (u) { return [T(true, f.s, t, u), T(false, f.p, t, u)]; })]])];
-      case 'neg': return [V(!s, f.p, t)];
-      case 'et': return s ? [V(true, f.p, t), V(true, f.q, t)] : [alts([[V(false, f.p, t)], [V(false, f.q, t)]])];
-      case 'vel': return s ? [alts([[V(true, f.p, t)], [V(true, f.q, t)]])] : [V(false, f.p, t), V(false, f.q, t)];
+      case 'neg': return [W(!s, f.p, t)];
+      case 'et': return s ? [W(true, f.p, t), W(true, f.q, t)] : [alts([[W(false, f.p, t)], [W(false, f.q, t)]])];
+      case 'vel': return s ? [alts([[W(true, f.p, t)], [W(true, f.q, t)]])] : [W(false, f.p, t), W(false, f.q, t)];
       case 'si':
-        if (s) return [U('time', function (x) { return [alts([[V(false, f.p, x)], [V(true, f.q, x)]])]; })];
-        return [ex('time', function (x) { return [V(true, f.p, x), V(false, f.q, x)]; })];
+        if (s) return [U('time', function (x) { return [alts([[W(false, f.p, x)], [W(true, f.q, x)]])]; })];
+        return [ex('time', function (x) { return [W(true, f.p, x), W(false, f.q, x)]; })];
       case 'poss':
-        if (s) return [ex('time', function (x) { return [V(true, f.p, x)]; })];
-        return [U('time', function (x) { return [V(false, f.p, x)]; })];
+        if (s) return [ex('time', function (x) { return [W(true, f.p, x)]; })];
+        return [U('time', function (x) { return [W(false, f.p, x)]; })];
       case 'olim':
-        if (s) return [ex('time', function (x) { return [F(kb(x, t), true), V(true, f.p, x)]; })];
-        return [U('time', function (x) { return [alts([[F(kb(x, t), false)], [V(false, f.p, x)]])]; })];
+        if (s) return [ex('time', function (x) { return [F(kb(x, t), true), W(true, f.p, x)]; })];
+        return [U('time', function (x) { return [alts([[F(kb(x, t), false)], [W(false, f.p, x)]])]; })];
       case 'fut':
-        if (s) return [ex('time', function (x) { return [F(kb(t, x), true), V(true, f.p, x)]; })];
-        return [U('time', function (x) { return [alts([[F(kb(t, x), false)], [V(false, f.p, x)]])]; })];
+        if (s) return [ex('time', function (x) { return [F(kb(t, x), true), W(true, f.p, x)]; })];
+        return [U('time', function (x) { return [alts([[F(kb(t, x), false)], [W(false, f.p, x)]])]; })];
+      case 'imp': return s ? [alts([[W(false, f.p, t)], [W(true, f.q, t)]])] : [W(true, f.p, t), W(false, f.q, t)];
+      case 'pr':
+        u = val(g, f.t, den);
+        if (u === null) return s ? contra() : [];
+        return [T(s, f.P, t, u)];
+      case 'r':
+        us = f.args.map(function (a) { return val(g, a, den); });
+        for (i = 0; i < us.length; i++) if (us[i] === null) return s ? contra() : [];
+        return [F(kr(f.R, t, us), s)];
+      case 'id':
+        us = [val(g, f.a, den), val(g, f.b, den)];
+        return ((us[0] !== null && us[0] === us[1]) === s) ? [] : contra();
+      case 'ex1':
+        u = val(g, f.a, den);
+        if (u === null) return s ? contra() : [];
+        return [F('c|' + u + '|' + t, s)];
+      case 'q':
+        if (s) return [alts([
+          [ex('thing', function (w) { return [W(true, f.A, t, put(g, f.x, w)), W(true, f.B, t, put(g, f.x, w))]; })],
+          [U('thing', function (w) { return [W(false, f.A, t, put(g, f.x, w))]; }), W(true, f.B, t, put(g, f.x, null))]])];
+        return [U('thing', function (w) { return [alts([[W(false, f.A, t, put(g, f.x, w))], [W(false, f.B, t, put(g, f.x, w))]])]; }),
+          alts([[ex('thing', function (w) { return [W(true, f.A, t, put(g, f.x, w))]; })], [W(false, f.B, t, put(g, f.x, null))]])];
+      case 'iota':
+        if (s) return [alts([
+          [ex('thing', function (w) { return [W(true, f.A, t, put(g, f.x, w)), W(true, f.B, t, put(g, f.x, w)),
+            U('thing', function (o) { return o === w ? [] : [alts([[W(false, f.A, t, put(g, f.x, o))], [W(false, f.B, t, put(g, f.x, o))]])]; })]; })],
+          [U('thing', function (w) { return [W(false, f.A, t, put(g, f.x, w))]; }), W(true, f.B, t, put(g, f.x, null))]])];
+        return [U('thing', function (w) { return [alts([[W(false, f.A, t, put(g, f.x, w))], [W(false, f.B, t, put(g, f.x, w))],
+            [ex('thing', function (o) { return o === w ? contra() : [W(true, f.A, t, put(g, f.x, o)), W(true, f.B, t, put(g, f.x, o))]; })]])]; }),
+          alts([[ex('thing', function (w) { return [W(true, f.A, t, put(g, f.x, w))]; })], [W(false, f.B, t, put(g, f.x, null))]])];
     }
     throw new Error('prop ' + f.k);
   }
@@ -77,6 +125,33 @@ var TC = (function () {
   }
   var CLOSED = 'closed', UNKNOWN = 'unknown';
 
+  // How a list of items stands against the facts of a branch, without branching: 'no' if it
+  // contradicts them, 'yes' if it already holds, 'open' otherwise.
+  function settle(items, b, lim) {
+    var stack = items.slice(), fs = {}, open = false, it, j, st, any, all;
+    while (stack.length) {
+      it = stack.pop(); lim.steps++;
+      if (it.k === 'F') {
+        if (b.facts.hasOwnProperty(it.key)) { if (b.facts[it.key] !== it.val) return 'no'; }
+        else open = true;
+        if (fs.hasOwnProperty(it.key) && fs[it.key] !== it.val) return 'no';
+        fs[it.key] = it.val;
+      } else if (it.k === 'V') Array.prototype.push.apply(stack, expandV(it, lim.den));
+      else if (it.k === 'T') Array.prototype.push.apply(stack, expandT(it));
+      else if (it.k === 'alts') {
+        any = false; all = true;
+        for (j = 0; j < it.alts.length; j++) {
+          st = settle(it.alts[j], b, lim);
+          if (st === 'yes') any = true;
+          if (st !== 'no') all = false;
+        }
+        if (all) return 'no';
+        if (!any) open = true;
+      } else open = true;
+    }
+    return open ? 'open' : 'yes';
+  }
+
   function solve(b, lim) {
     for (;;) {
       if (++lim.steps > lim.maxSteps) return UNKNOWN;
@@ -92,7 +167,7 @@ var TC = (function () {
               b.owner[kp[1]] = kp[2];
             }
           }
-        } else if (it.k === 'V') { Array.prototype.push.apply(b.todo, expandV(it)); }
+        } else if (it.k === 'V') { Array.prototype.push.apply(b.todo, expandV(it, lim.den)); }
         else if (it.k === 'T') { Array.prototype.push.apply(b.todo, expandT(it)); }
         else if (it.k === 'U') { b.univ.push(it); b.done.push(0); }
         else if (it.k === 'alts') { b.later.push(it); }
@@ -105,8 +180,25 @@ var TC = (function () {
         while (b.done[i] < n) { Array.prototype.push.apply(b.todo, b.univ[i].make(b.done[i])); b.done[i]++; progressed = true; }
       }
       if (progressed) continue;
+      // settle what is forced before branching: drop choices already made, take the only one left
+      var forced = false, keep = [], li, lj, la, live, sat, st2;
+      for (li = 0; li < b.later.length; li++) {
+        la = b.later[li]; live = []; sat = false;
+        for (lj = 0; lj < la.alts.length && !sat; lj++) {
+          st2 = settle(la.alts[lj], b, lim);
+          if (st2 === 'yes') sat = true; else if (st2 === 'open') live.push(la.alts[lj]);
+        }
+        if (sat) continue;
+        if (live.length === 0) return CLOSED;
+        if (live.length === 1) { Array.prototype.push.apply(b.todo, live[0]); forced = true; }
+        else keep.push(live.length === la.alts.length ? la : alts(live));
+      }
+      b.later = keep;
+      if (forced) continue;
       if (b.later.length) {
-        var a = b.later.pop(), unknown = false;
+        var best = 0;
+        for (li = 1; li < b.later.length; li++) if (b.later[li].alts.length < b.later[best].alts.length) best = li;
+        var a = b.later.splice(best, 1)[0], unknown = false;
         for (var j = 0; j < a.alts.length; j++) {
           var nb = clone(b); Array.prototype.push.apply(nb.todo, a.alts[j]);
           var r = solve(nb, lim);
@@ -163,8 +255,9 @@ var TC = (function () {
     }
     throw new Error('term ' + f.k);
   }
-  function verum(m, f, t) {
-    var u, x, some, all;
+  function verum(m, f, t, g) {
+    var u, x, some, all, us, den = m.den || {}, n;
+    g = g || null;
     switch (f.k) {
       case 'A': case 'O':
         some = false; all = true;
@@ -174,13 +267,26 @@ var TC = (function () {
         some = false;
         for (u = 0; u < m.nThings; u++) if (trueOf(m, f.s, t, u) && trueOf(m, f.p, t, u)) some = true;
         return f.k === 'I' ? some : !some;
-      case 'neg': return !verum(m, f.p, t);
-      case 'et': return verum(m, f.p, t) && verum(m, f.q, t);
-      case 'vel': return verum(m, f.p, t) || verum(m, f.q, t);
-      case 'si': for (x = 0; x < m.nTimes; x++) if (verum(m, f.p, x) && !verum(m, f.q, x)) return false; return true;
-      case 'poss': for (x = 0; x < m.nTimes; x++) if (verum(m, f.p, x)) return true; return false;
-      case 'olim': for (x = 0; x < m.nTimes; x++) if (fact(m, kb(x, t)) && verum(m, f.p, x)) return true; return false;
-      case 'fut': for (x = 0; x < m.nTimes; x++) if (fact(m, kb(t, x)) && verum(m, f.p, x)) return true; return false;
+      case 'neg': return !verum(m, f.p, t, g);
+      case 'et': return verum(m, f.p, t, g) && verum(m, f.q, t, g);
+      case 'vel': return verum(m, f.p, t, g) || verum(m, f.q, t, g);
+      case 'imp': return !verum(m, f.p, t, g) || verum(m, f.q, t, g);
+      case 'si': for (x = 0; x < m.nTimes; x++) if (verum(m, f.p, x, g) && !verum(m, f.q, x, g)) return false; return true;
+      case 'poss': for (x = 0; x < m.nTimes; x++) if (verum(m, f.p, x, g)) return true; return false;
+      case 'olim': for (x = 0; x < m.nTimes; x++) if (fact(m, kb(x, t)) && verum(m, f.p, x, g)) return true; return false;
+      case 'fut': for (x = 0; x < m.nTimes; x++) if (fact(m, kb(t, x)) && verum(m, f.p, x, g)) return true; return false;
+      case 'pr': u = val(g, f.t, den); return u !== null && trueOf(m, f.P, t, u);
+      case 'r':
+        us = f.args.map(function (a) { return val(g, a, den); });
+        for (x = 0; x < us.length; x++) if (us[x] === null) return false;
+        return fact(m, kr(f.R, t, us));
+      case 'id': us = [val(g, f.a, den), val(g, f.b, den)]; return us[0] !== null && us[0] === us[1];
+      case 'ex1': u = val(g, f.a, den); return u !== null && fact(m, 'c|' + u + '|' + t);
+      case 'q': case 'iota':
+        some = false; n = 0;
+        for (u = 0; u < m.nThings; u++) if (verum(m, f.A, t, put(g, f.x, u))) { some = true; if (verum(m, f.B, t, put(g, f.x, u))) n++; }
+        if (!some) return verum(m, f.B, t, put(g, f.x, null));
+        return f.k === 'q' ? n > 0 : n === 1;
     }
     throw new Error('prop ' + f.k);
   }
@@ -201,20 +307,25 @@ var TC = (function () {
   }
   // Drop a thing or a time (never the present, time 0), renumbering the rest.
   function without(m, sort, id) {
-    var out = { nThings: m.nThings - (sort === 'thing' ? 1 : 0), nTimes: m.nTimes - (sort === 'time' ? 1 : 0), facts: {} };
+    var out = { nThings: m.nThings - (sort === 'thing' ? 1 : 0), nTimes: m.nTimes - (sort === 'time' ? 1 : 0), facts: {}, den: {} }, c;
+    for (c in (m.den || {})) { if (sort === 'thing' && m.den[c] === id) return null; out.den[c] = sort === 'thing' && m.den[c] > id ? m.den[c] - 1 : m.den[c]; }
     function re(n, isSort) { n = parseInt(n, 10); if (!isSort) return n; if (n === id) return -1; return n > id ? n - 1 : n; }
     Object.keys(m.facts).forEach(function (key) {
       var p = key.split('|'), a, b;
       if (p[0] === 'a') { a = re(p[2], sort === 'thing'); b = re(p[3], sort === 'time'); if (a >= 0 && b >= 0) out.facts['a|' + p[1] + '|' + a + '|' + b] = m.facts[key]; }
       else if (p[0] === 'c') { a = re(p[1], sort === 'thing'); b = re(p[2], sort === 'time'); if (a >= 0 && b >= 0) out.facts['c|' + a + '|' + b] = m.facts[key]; }
-      else { a = re(p[1], sort === 'time'); b = re(p[2], sort === 'time'); if (a >= 0 && b >= 0) out.facts[kb(a, b)] = m.facts[key]; }
+      else if (p[0] === 'r') {
+        b = re(p[2], sort === 'time'); a = p.slice(3).map(function (n) { return re(n, sort === 'thing'); });
+        if (b >= 0 && a.indexOf(-1) < 0) out.facts[kr(p[1], b, a)] = m.facts[key];
+      }
+      else if (p[0] === 'b') { a = re(p[1], sort === 'time'); b = re(p[2], sort === 'time'); if (a >= 0 && b >= 0) out.facts[kb(a, b)] = m.facts[key]; }
     });
     return out;
   }
   function shrink(m, premises, conclusion, singular) {
     for (var changed = true; changed;) {
       changed = false;
-      for (var u = m.nThings - 1; u >= 0 && !changed; u--) { var a = without(m, 'thing', u); if (refutes(a, premises, conclusion, singular)) { m = a; changed = true; } }
+      for (var u = m.nThings - 1; u >= 0 && !changed; u--) { var a = without(m, 'thing', u); if (a && refutes(a, premises, conclusion, singular)) { m = a; changed = true; } }
       for (var t = m.nTimes - 1; t >= 1 && !changed; t--) { var b = without(m, 'time', t); if (refutes(b, premises, conclusion, singular)) { m = b; changed = true; } }
     }
     return m;
@@ -226,14 +337,38 @@ var TC = (function () {
     (opts.singular || []).forEach(function (a) { singular[a] = true; });
     var lim = { steps: 0, maxSteps: opts.maxSteps || 400000, maxThings: opts.maxThings || 5, maxTimes: opts.maxTimes || 4,
       singular: singular, hasSingular: (opts.singular || []).length > 0 };
-    var b = { nThings: 0, nTimes: 1, facts: {}, todo: [], later: [], exq: [], univ: [], done: [], owner: {} };
-    premises.forEach(function (p) { b.todo.push(V(true, p, 0)); });
-    b.todo.push(V(false, conclusion, 0));
-    var r = solve(b, lim);
-    if (r === CLOSED) return { verdict: 'valid', steps: lim.steps };
-    if (r === UNKNOWN) return { verdict: 'unknown', steps: lim.steps };
-    if (!refutes(r, premises, conclusion, singular)) return { verdict: 'unknown', steps: lim.steps, bug: true };
-    return { verdict: 'invalid', model: shrink(r, premises, conclusion, singular), steps: lim.steps };
+    // the individual parameters, and whether identity is in play
+    var names = [], ident = false;
+    (function walk(f) {
+      if (!f || typeof f !== 'object') return;
+      // x = x only says that x is a thing, and does not compare two things
+      if (f.k === 'iota' || (f.k === 'id' && JSON.stringify(f.a) !== JSON.stringify(f.b))) ident = true;
+      if (f.hasOwnProperty('c') && names.indexOf(f.c) < 0) names.push(f.c);
+      for (var key in f) if (f[key] && typeof f[key] === 'object') walk(f[key]);
+    })([premises, conclusion]);
+    if (ident) lim.hasSingular = true;
+    var unknown = false, found = null;
+    // every way the parameters may name the same or different things
+    (function assign(i, den, used) {
+      if (found) return;
+      if (i === names.length) {
+        var b = { nThings: used, nTimes: 1, facts: {}, todo: [], later: [], exq: [], univ: [], done: [], owner: {} };
+        lim.den = den;
+        premises.forEach(function (p) { b.todo.push(V(true, p, 0)); });
+        b.todo.push(V(false, conclusion, 0));
+        var r = solve(b, lim);
+        if (r === UNKNOWN) unknown = true;
+        else if (r !== CLOSED) { r.den = Object.assign({}, den); found = r; }
+        return;
+      }
+      for (var w = 0; w <= used && w < lim.maxThings; w++) {
+        var d = Object.assign({}, den); d[names[i]] = w;
+        assign(i + 1, d, Math.max(used, w + 1));
+      }
+    })(0, {}, 0);
+    if (!found) return { verdict: unknown ? 'unknown' : 'valid', steps: lim.steps };
+    if (!refutes(found, premises, conclusion, singular)) return { verdict: 'unknown', steps: lim.steps, bug: true };
+    return { verdict: 'invalid', model: shrink(found, premises, conclusion, singular), steps: lim.steps };
   }
   return { check: check, verum: verum, trueOf: trueOf, respects: respects };
 })();

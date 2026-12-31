@@ -8,6 +8,9 @@ tensed, modal and exponible propositions in plain JavaScript, with no server.
 | `checker.js` | The decision procedure. `TC.check(premises, conclusion)` returns `valid`, `invalid` with a countermodel, or `unknown`. |
 | `parser.js` | Reads an argument written in regimented English or Latin into the rows of the form. It recognises fixed sentence shapes only, and returns a note for every choice it made. |
 | `prompt.js` | Builds the request a reader gives to an AI assistant of their own choosing, asking it to resolve a prose argument into sentences the parser reads. The page itself calls no model and sends nothing anywhere. |
+| `polyadic.js` | Reads sentences with verbs, names, relative clauses, relational nouns, identity and the definite article into the polyadic formulae of `Polyadica.lean`, and prints them in Klima's notation and as Lean. |
+| `test-polyadic.js`, `test-reader.js` | Tests for the polyadic part of the checker and for the relational reader. |
+| `crosscheck-polyadic.js` | Compares the polyadic part of the checker with the Lean tactic `polyadice` on random arguments. |
 | `test-parser.js` | Tests for the parser. |
 | `test.js` | Tests: the 24 valid moods out of 256, and 39 modal, tensed and exponible cases taken from the library. |
 | `crosscheck.js` | Compares the checker with Lean on random arguments. |
@@ -83,3 +86,19 @@ particular affirmative or negative whose subject is such a term, so with an empt
 affirmative is false and the negative true. The checker then decides the consequence over the
 models in which the marked terms are singular, and the Lean statement it prints carries that as
 a hypothesis. `crosscheck.js` declares singular terms in every third random argument.
+
+## Relational arguments
+
+When the sentences have verbs (*Every man sees some donkey*), names, identity (*Cicero is the
+same as Tully*), relative clauses, relational nouns (*head of some horse*) or the definite
+article, the page reads them into the polyadic language of `Thomistica/Polyadica.lean`, which
+follows Klima's AMPL: restricted variables `(∃x.A)(B)`, with the zero-entity as the value of an
+empty term, so that affirmatives keep existential import. The checker decides these with the
+same tableau. Names are individual parameters, and every way in which they may name the same
+or different things is tried; identity is settled by comparing things.
+
+Consequence with verbs is not decidable in general. The checker stops at six things and a
+step limit and then answers "not decided"; a countermodel it reports has always been verified
+by direct evaluation. Scope follows the order of the words. Three-place verbs, tensed and
+modal copulas inside relational sentences, and passives are not read by the page, though the
+checker and the library handle three-place predicates and the ampliator.

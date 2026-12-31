@@ -52,6 +52,7 @@ for (let k = 0; k < cases.length; k += 40) {          // Lean stops reporting af
   fs.writeFileSync(file, 'import Thomistica\nopen Thomistica\nvocabulum Res := ta, tb, tc\n' + chunk.map(c => c.lean).join('\n') + '\n');
   const out = spawnSync('lake', ['env', 'lean', file], { encoding: 'utf8' });
   const failed = new Set([...(out.stdout + out.stderr).matchAll(/\.lean:(\d+):\d+: error/g)].map(m => parseInt(m[1], 10)));
+  if (/unknown (module|package)|failed to|object file .* does not exist|build failed/i.test(out.stdout + out.stderr) || out.status === null) { console.log('Lean did not run: ' + (out.stdout + out.stderr).slice(0, 300)); process.exit(2); }
   chunk.forEach((c, j) => {
     const proved = !failed.has(j + 4), key = (c.sing ? 'singular: ' : '') + c.verdict + (proved ? ', Lean proves' : ', Lean rejects');
     tally[key] = (tally[key] || 0) + 1;

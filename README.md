@@ -160,6 +160,7 @@ either invalid or beyond the automation; a countermodel settles which.
 | `Modalia` | the four modes and four vowels; *amabimus, edentuli, illiace, purpurea* with their equipollence and opposition; the schemata for divided modals with a common term; reduction to the *de inesse* |
 | `Inductio` | copulatives, disjunctives and disjunct terms of any length; enumerations of singulars; copulative, disjunctive and alternated ascent and descent; induction, and when it is formal; the order of resolution; the defects proper to induction |
 | `Relativa` | the relative of identity as a restricted term (*S qui est R*); its resolution by a copulative, and why not under a distribution; restriction; relatives of diversity and of accident; reciprocals (*se*) and imaged supposition, with past, future and modal forms of the verb; the derivative reciprocal (*mater diligit filium suum*) |
+| `Polyadica` | Klima's polyadic logic with identity (MPL, GTL and AMPL of *Nova Ars Artium*): many-place predicates, individual parameters, identity, the existence predicate, restricted variables `(∃x.A)(B)` with the zero-entity as the value of an empty term, the descriptor and the ampliator. The term language is embedded in it (`Frm.exPrp`, `exPrp_verum`). Identity is reflexive for names, symmetric and transitive, and false of the zero-entity; the identity theory of predication (`Hs` as `(∃x.Hx)(s = x.)`, and the categoricals with a quantified predicate); oblique terms and the relational syllogism (*caput equi*), with and without the *constantia*; the reciprocal; the divided and composite senses as scope of the ampliator; countermodels for the confused-to-determinate inference and for identity from sameness of kind. Tactic `polyadice`. |
 | `Reductio` | every imperfect mood derived from *Barbara, Celarent, Darii, Ferio* by conversion, interchange of premises, a further conclusion, or reduction *per impossibile*, with no appeal to the semantics; all fifteen reductions *per impossibile* of the verse *Febiferaxis* |
 | `Expositorius` | the expository syllogism in each figure, good wherever the middle is singular, and Poinsot's three cautions: a middle not perfectly singular, a middle standing for different individuals, a negative minor |
 | `Inventio` | how to discover the middle: consequent, antecedent and extraneous terms, the rule for each kind of conclusion in the mood Poinsot names, and how far a true conclusion guarantees such a middle |
@@ -167,6 +168,8 @@ either invalid or beyond the automation; a countermodel settles which.
 | `Exempla` | worked examples: *Socrates est species*, Homer's blindness, coextensive but not synonymous, exponibles in use |
 
 ## Limits
+
+- The polyadic language of `Polyadica` has predicates of one, two and three places; Klima's has any number, and more follow the same pattern. Free restricted variables and Klima's indexical terms (*this man*) are not included: truth is defined for sentences. Consequence there is not decidable in general, and the tactic `polyadice` finds most proofs but not all.
 
 - Only *omnis* and *quidam*; no "most", no numerical determiners (NAA III).
 - Predicates are one-place: no relational terms, oblique cases, or donkey anaphora.
