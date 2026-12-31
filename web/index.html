@@ -36,7 +36,8 @@ input.field { width: 150px; }
 .btn.on, .btn.on:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
 .field:focus-visible, .btn:focus-visible { outline: 2px solid var(--rubric); outline-offset: 2px; }
 #terms { display: flex; flex-wrap: wrap; gap: 12px; }
-.term { display: flex; gap: 4px; align-items: center; }
+.term { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.field.abs { width: 9.5em; font-style: italic; }
 .sing { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; font-size: 14px; color: var(--soft); white-space: nowrap; }
 .sing input { width: 18px; height: 18px; accent-color: var(--rubric); }
 #rows { display: flex; flex-direction: column; gap: 20px; }
@@ -118,8 +119,8 @@ details { font-size: 14px; color: var(--soft); } summary { cursor: pointer; font
 <div class="cardhead"><h2 id="h-text">Start from sentences</h2><span class="hint">Optional. Or fill in the form below directly.</span></div>
 <label class="hint" for="text">Write the argument one proposition to a sentence, in English or Latin, with “therefore” or “ergo” before the conclusion.</label>
 <textarea id="text" class="field" rows="4" spellcheck="false" placeholder="Every man is an animal. No animal is a stone. Therefore no man is a stone."></textarea>
-<label class="hint" for="verbs">Verbs and relational nouns, if the argument has any (optional): <em>sees, loves, gives to, head of</em></label>
-<input id="verbs" class="field" type="text" spellcheck="false" placeholder="sees, loves, gives to, head of">
+<label class="hint" for="verbs">Verbs, relational nouns and abstract terms, if the argument has any (optional): <em>sees, loves, gives to, head of, courage = brave</em></label>
+<input id="verbs" class="field" type="text" spellcheck="false" placeholder="sees, loves, gives to, head of, courage = brave">
 <div class="bar">
 <button type="button" class="btn" data-act="parse">Read into the form</button>
 <span class="hint">The reading is a proposal. Check the terms and propositions before you rely on it.</span>
@@ -154,6 +155,8 @@ details { font-size: 14px; color: var(--soft); } summary { cursor: pointer; font
 <li>Past forms and passives: <em>Socrates saw Brunellus</em> · <em>did not see</em> · <em>Every donkey is seen by some man</em> · <em>Brunellus was given to Plato by Socrates</em> · <em>vidit</em>, <em>videtur a Sorte</em>. An unusual verb can be listed with its forms: <em>smites/smote/smitten</em>, <em>videt/vidit/videtur</em></li>
 <li>Relative clauses and relational nouns: <em>Every man who sees some donkey is happy</em> · <em>Every head of some horse is a head of some animal</em></li>
 <li>Identity and the definite article: <em>Cicero is the same as Tully</em>, <em>Sortes est idem quod Plato</em> · <em>The king is bald</em></li>
+<li>Abstract terms: <em>the whiteness of Socrates</em>, <em>Socrates’s wisdom</em>, <em>every whiteness</em>, <em>albedo Sortis</em>, <em>humanitas</em>. Words in <em>-ness</em> and the common pairs (<em>humanity</em>/<em>man</em>, <em>wisdom</em>/<em>wise</em>, <em>albedo</em>/<em>albus</em>) are known; list any other in the box above: <em>courage = brave</em></li>
+<li>Being: <em>exists</em>, <em>is</em>, <em>is a being</em>, <em>est</em>, <em>existit</em> · <em>is a real being</em>, <em>est ens reale</em> · <em>subsists</em>, <em>subsistit</em></li>
 <li>Terms: any word or phrase; <em>non-</em>P for an infinite term. A sentence with no sign of quantity (<em>Socrates is a man</em>, <em>Sortes non est lapis</em>) is read as singular: its subject stands for one thing.</li>
 </ul>
 <p class="hint">It does not read verbs other than the copula (<em>men love wisdom</em>), relative clauses, or conditionals. Recast those first: <em>every man is a lover of wisdom</em>.</p>
@@ -170,7 +173,7 @@ details { font-size: 14px; color: var(--soft); } summary { cursor: pointer; font
 </section>
 
 <section class="card" aria-labelledby="h-terms" id="termscard">
-<div class="cardhead"><h2 id="h-terms">Terms</h2><span class="hint">Up to five. A term may be empty; nothing is assumed to exist. Tick “singular” for a term that stands for one thing, such as Socrates.</span></div>
+<div class="cardhead"><h2 id="h-terms">Terms</h2><span class="hint">Up to five. A term may be empty; nothing is assumed to exist. Tick “singular” for a term that stands for one thing, such as Socrates. To speak of what a term signifies in things, give its abstract form (<em>albedo</em> for <em>albus</em>); it then appears among the terms of each proposition, with being in its three senses.</span></div>
 <div id="terms"></div>
 </section>
 
@@ -190,6 +193,7 @@ details { font-size: 14px; color: var(--soft); } summary { cursor: pointer; font
 <p><strong>How propositions are read.</strong> An affirmative is false when its subject is empty; a negative is then true. So “every S is P” implies that there is an S, and “some S is not P” does not.</p>
 <p><strong>Tense and mode.</strong> A past or future copula ampliates the subject: “some S was P” is “what is or was S, was P”. “Possibly” and “necessarily” on the copula give the divided sense; the modes placed before a whole proposition give the composite sense. Possibility and necessity range over every time and situation.</p>
 <p><strong>Exponibles and infinite terms.</strong> “Only S is P” is expounded as “an S is P, and nothing other than an S is P”; exceptives and reduplicatives as John of St. Thomas expounds them. A term “non-P” is true only of what exists and is not P.</p>
+<p><strong>Abstract terms and being.</strong> A term such as “white” stands for white things and signifies their whitenesses; the abstract term “whiteness” stands for those whitenesses. A term is true of a thing just when what it signifies in that thing is. “Is” is said in three senses: of whatever is in any way, of real beings, and of what subsists; each implies the one before, and nothing more is assumed. Whether a thing is the same as what a term signifies in it is left open.</p>
 <p><strong>How it is checked.</strong> This page works in your browser. It either shows that no case against the consequence can be constructed, or constructs one and verifies it. The semantics is the one Gyula Klima reconstructs for Aquinas, formalized in the Lean library <a href="https://github.com/gcrastinus/Thomistica">Thomistica</a>; the Lean statement shown with each result can be checked against that library.</p>
 <p>The library and this page are free to use under the Apache 2.0 licence. <a href="https://github.com/gcrastinus/Thomistica">Source on GitHub</a>.</p>
 </footer>

@@ -74,6 +74,12 @@ t('V', 'Brunellus is given by Socrates to Plato. Therefore Socrates gives Brunel
 t('V', 'Brunellus can be seen by Socrates. Therefore Socrates can see Brunellus.', 'sees');
 t('V', 'Sortes videt Brunellum. Ergo Brunellus videtur a Sorte.', 'videt');
 t('V', 'Plato amatur a Sorte. Ergo Sortes amat Platonem.', 'amat');
+// being
+t('V', 'Socrates subsists. Therefore Socrates is a real being.');
+t('I', 'Socrates exists. Therefore Socrates is a real being.');
+t('V', 'Socrates sees some donkey that subsists. Therefore some donkey exists.', 'sees');
+t('I', 'Socrates sees Brunellus. Therefore Brunellus exists.', 'sees');
+t('V', 'Sortes est idem quod Plato. Sortes est ens reale. Ergo Plato est.');
 t('E', 'Socrates admires Plato. Therefore Socrates admires Plato.');
 console.log(bad ? 'FAILED: ' + bad : 'ok');
 process.exit(bad ? 1 : 0);

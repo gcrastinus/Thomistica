@@ -4,6 +4,11 @@
 //
 //   TP.parse(text) -> { ok: true, terms, prem, concl, notes } | { ok: false, errors, notes }
 //   a row is { mode, form, s, p, cop, x } with s, p, x indices into terms ("2", or "2!" for non-)
+//
+// Abstract terms and being.  "2^" is the abstract counterpart of term 2 (whiteness, for white)
+// and "2^0" is the whiteness of term 0; the names of the abstract forms come back in `abs`.
+// "E1", "E2", "E3" are being as a predicate: subsistent, real, and being in the widest sense,
+// that of the copula.  TP.parse(text, declared) takes pairs such as "whiteness = white".
 var TP = (function () {
   var MODES = [
     [/^(it is necessary that|necessarily,|necesse est(?: quod| ut)?:?)\s+/i, 'nec'],
@@ -44,6 +49,43 @@ var TP = (function () {
   var REDUP = /,?\s+(?:in so far as|insofar as|inasmuch as|qua|inquantum|in quantum)\s+(?:it is\s+|they are\s+|est\s+)?/i;
   var IRREGULAR = { men: 'man', women: 'woman', people: 'person', children: 'child', homines: 'homo', animalia: 'animal' };
 
+  // being as a predicate, in its three senses (Klima, Nova Ars VI; "Semantic Principles" §§III, VII)
+  var BEING = { being: 3, existent: 3, 'existing thing': 3, ens: 3, existens: 3, exsistens: 3,
+    'real being': 2, real: 2, 'ens reale': 2, reale: 2, 'real thing': 2,
+    subsistent: 1, 'subsistent being': 1, 'subsisting thing': 1, subsistens: 1, 'ens subsistens': 1 };
+  var EXIST = [
+    [/\s+(does not|doesn't|do not|don't) exist$/i, ' is not a being'], [/\s+did not exist$/i, ' was not a being'],
+    [/\s+will not exist$/i, ' will not be a being'], [/\s+(cannot|can not) exist$/i, ' cannot be a being'],
+    [/\s+will exist$/i, ' will be a being'], [/\s+can exist$/i, ' can be a being'], [/\s+existed$/i, ' was a being'],
+    [/\s+exists$/i, ' is a being'], [/\s+exist$/i, ' are a being'],
+    [/\s+(does not|doesn't|do not) subsist$/i, ' is not subsistent'], [/\s+subsists$/i, ' is subsistent'], [/\s+subsist$/i, ' are subsistent'],
+    [/\s+non (existit|exsistit)$/i, ' non est ens'], [/\s+(existit|exsistit)$/i, ' est ens'],
+    [/\s+non subsistit$/i, ' non est subsistens'], [/\s+subsistit$/i, ' est subsistens']
+  ];
+  // abstract terms and their concrete counterparts; "-ness" is also read where its base is in the text
+  var ABSTRACTS = { humanity: ['man', 'human', 'human being'], wisdom: ['wise'], justice: ['just'], deity: ['god'], divinity: ['god', 'divine'],
+    rationality: ['rational'], animality: ['animal'], sight: ['sighted', 'seeing'], heat: ['hot'], health: ['healthy'],
+    albedo: ['albus', 'album', 'alba'], nigredo: ['niger', 'nigrum'], humanitas: ['homo'], sapientia: ['sapiens'], iustitia: ['iustus'],
+    bonitas: ['bonus', 'bonum'], caecitas: ['caecus'], deitas: ['deus'], divinitas: ['deus'], animalitas: ['animal'],
+    rationalitas: ['rationalis', 'rationale'], equinitas: ['equus'], asinitas: ['asinus'], lapideitas: ['lapis'], visus: ['videns'], sanitas: ['sanus'] };
+  var ENDINGS = { '': 1, s: 1, m: 1, us: 1, um: 1, o: 1, i: 1, a: 1, am: 1, ae: 1, e: 1, es: 1, em: 1, is: 1, nem: 1, ne: 1, ni: 1, nis: 1 };
+  function sameWord(a, b) {          // one Latin word in two cases: Sortes, Sortis; Plato, Platonis
+    a = a.toLowerCase(); b = b.toLowerCase();
+    if (a === b) return true;
+    var k = 0; while (k < a.length && k < b.length && a[k] === b[k]) k++;
+    return k >= 4 && ENDINGS[a.slice(k)] === 1 && ENDINGS[b.slice(k)] === 1;
+  }
+  function absOf(word, ctx) {        // the concrete term of which `word` is the abstract, or null
+    var w = word.toLowerCase(), list, i, m;
+    if (ctx.declared[w]) return ctx.declared[w];
+    if ((list = ABSTRACTS[w])) { for (i = 0; i < list.length; i++) if (ctx.words[list[i]]) return list[i]; return list[0]; }
+    if ((m = /^(.+)ness$/.exec(w))) {
+      if (ctx.words[m[1]]) return m[1];
+      if (/i$/.test(m[1]) && ctx.words[m[1].replace(/i$/, 'y')]) return m[1].replace(/i$/, 'y');
+    }
+    return null;
+  }
+
   function clean(t) { return t.replace(/\s+/g, ' ').replace(/^[\s,;:]+|[\s,;:]+$/g, ''); }
   function splitSentences(text) {
     return text.split(/[.;!?\n]+/).map(clean).filter(function (s) { return s.length > 0; });
@@ -71,16 +113,25 @@ var TP = (function () {
     if (/s$/.test(name) && !/(ss|us|is)$/.test(name)) return name.replace(/s$/, '');
     return name;
   }
-  function termOf(raw, plural) {
-    var t = clean(raw).replace(/,$/, ''), neg = false;
+  function termOf(raw, plural, ctx) {
+    var t = clean(raw).replace(/,$/, ''), neg = false, sp, c;
     t = t.replace(/^(a|an|the)\s+/i, '');
+    if (ctx) {
+      var low = clean(t).toLowerCase();
+      if (BEING[low] || BEING[singular(low)]) return { ens: BEING[low] || BEING[singular(low)], shown: clean(t), name: low };
+      if ((sp = /^(\S+)\s+of\s+(.+)$/i.exec(clean(t))) && (c = absOf(sp[1], ctx))) return { abs: c, absName: sp[1].toLowerCase(), of: termOf(sp[2], false, null) };
+      if ((sp = /^(.+?)(?:'s|’s|'|’)\s+(\S+)$/i.exec(clean(t))) && (c = absOf(sp[2], ctx))) return { abs: c, absName: sp[2].toLowerCase(), of: termOf(sp[1], false, null) };
+      if (ctx.latin && (sp = /^(\S+)\s+(\S+)$/.exec(clean(t))) && (c = absOf(sp[1], ctx))) return { abs: c, absName: sp[1].toLowerCase(), of: termOf(sp[2], false, null), genitive: true };
+      if ((c = absOf(low, ctx))) return { abs: c, absName: low };
+    }
     var m = /^non[- ]\s*(.+)$/i.exec(t);
     if (m) { neg = true; t = m[1].replace(/^(a|an|the)\s+/i, ''); }
     var name = clean(t).toLowerCase(), shown = /^(this|that|hic|haec|hoc|iste|ista|istud)\s/i.test(clean(t)) ? name : clean(t);
     return { shown: shown, name: plural ? singular(name) : name, neg: neg };
   }
-  function parseSentence(raw, notes) {
+  function parseSentence(raw, notes, ctx) {
     var s = raw, mode = 'none', i, m;
+    for (i = 0; i < EXIST.length; i++) if (EXIST[i][0].test(s)) { s = s.replace(EXIST[i][0], EXIST[i][1]); break; }      // "exists" is "is a being"
     for (i = 0; i < MODES.length; i++) if ((m = MODES[i][0].exec(s))) { mode = MODES[i][1]; s = s.slice(m[0].length); break; }
     var form = null;
     for (i = 0; i < QUANT.length; i++) if ((m = QUANT[i][0].exec(s))) { form = QUANT[i][1]; s = s.slice(m[0].length); break; }
@@ -92,7 +143,7 @@ var TP = (function () {
     var copStart = c.index + c[0].length - c[1].length, subj = s.slice(0, copStart), pred = s.slice(copStart + c[1].length), k = copulaOf(c[1]);
     if (form === 'R') { third = subj; subj = lead; }
     if (!clean(subj)) return { error: 'There is no subject before “' + c[1] + '”.' };
-    if (!clean(pred)) return { error: 'There is no predicate after “' + c[1] + '”.' };
+    if (!clean(pred)) pred = 'being';          // est secundum adiacens: "Socrates is", "Sortes est"
     if (form === 'A' && EXCEPT.test(subj)) { parts = subj.split(EXCEPT); subj = parts[0]; third = parts[1]; form = 'X'; }
     if (form === 'R' && !clean(third)) return { error: 'After “in so far as” I expected a term, then the copula.' };
     if (form === 'T' || form === 'X' || form === 'R') {
@@ -113,10 +164,16 @@ var TP = (function () {
       else if (form === 'O') return { error: '“Not every … is not …” is a double negation. Write “Some … is …”.' };
     }
     var plural = /^(are|were|aren't|weren't)$/i.test(c[1].split(' ')[0]) || /\sare$/i.test(c[1]);
-    return { mode: mode, form: form, cop: k.cop, s: termOf(subj, plural), p: termOf(pred, plural), x: third === null ? null : termOf(third, plural) };
+    return { mode: mode, form: form, cop: k.cop, s: termOf(subj, plural, ctx), p: termOf(pred, plural, ctx), x: third === null ? null : termOf(third, plural, ctx), raw: raw };
   }
-  function parse(text) {
+  function parse(text, declared) {
     var notes = [], errors = [], un = unwrap(text || ''), supplied = [];
+    var ctx = { declared: {}, words: {}, latin: /\b(est|sunt|ergo|igitur|omnis|omne|quidam|nullus|nullum|fuit|erit)\b/i.test(un.text) };
+    (declared || '').split(/[,;\n]+/).forEach(function (d) {
+      var m = /^\s*(.+?)\s*=\s*(.+?)\s*$/.exec(d);
+      if (m) ctx.declared[m[1].toLowerCase()] = m[2].toLowerCase();
+    });
+    un.text.toLowerCase().split(/[^a-z'-]+/).forEach(function (w) { ctx.words[w] = true; ctx.words[singular(w)] = true; });
     var sentences = splitSentences(un.text).map(function (s) {
       var m = /^\(?\[?supplied\]?\)?[:,]?\s+/i.exec(s);
       if (m) { s = s.slice(m[0].length); supplied.push(s); }
@@ -128,7 +185,7 @@ var TP = (function () {
     sentences.forEach(function (s, i) {
       var m = ERGO.exec(s), body = m ? s.slice(m[0].length) : s;
       if (m) { if (conclIdx >= 0) errors.push({ sentence: s, message: 'There are two conclusions. Mark only one sentence with “therefore” or “ergo”.' }); conclIdx = i; }
-      var r = parseSentence(body, notes);
+      var r = parseSentence(body, notes, ctx);
       if (r.error) errors.push({ sentence: s, message: r.error });
       rows.push(r);
     });
@@ -150,19 +207,51 @@ var TP = (function () {
       }
       terms.push(name); return terms.length - 1;
     }
-    var sing = [], shown = {};
+    var sing = [], shown = {}, abs = [], special = false;
+    function plain(t) { return t && !t.ens && !t.abs; }
+    // the ordinary terms first, so that an abstract term finds its concrete one, and a genitive its name
+    rows.forEach(function (r) { [r.s, r.x, r.p].forEach(function (t) { if (plain(t)) index(t); }); });
+    function value(t) {
+      var i, j, k;
+      if (t.ens) { special = true; return 'E' + t.ens; }
+      if (t.abs) {
+        special = true;
+        for (i = -1, k = 0; k < terms.length; k++) if (terms[k] === t.abs + ' thing' || terms[k] === 'res ' + t.abs) i = k;      // "wise thing" is the term "wise"
+        if (i < 0) i = index({ name: t.abs });
+        abs[i] = t.absName;
+        if (!t.of) return i + '^';
+        if (t.genitive) {
+          for (j = -1, k = 0; k < terms.length; k++) if (sameWord(terms[k], t.of.name)) j = k;
+          if (j >= 0 && terms[j] !== t.of.name) note('I took “' + t.of.name + '” to be “' + terms[j] + '” in another case.');
+          if (j < 0) j = index(t.of);
+        } else j = index(t.of);
+        if (!shown.hasOwnProperty(j) && /^[A-Z]/.test(t.of.shown) && !t.genitive) shown[j] = t.of.shown;
+        return i + '^' + j;
+      }
+      return index(t) + (t.neg ? '!' : '');
+    }
+    function note(n) { if (notes.indexOf(n) < 0) notes.push(n); }
     var out = rows.map(function (r) {
-      var s = index(r.s), x = r.x ? index(r.x) : 0, p = index(r.p);
-      if (r.form === 'S' || r.form === 'N') { sing[s] = true; if (!shown.hasOwnProperty(s)) shown[s] = r.s.shown; }
-      return { mode: r.mode, form: r.form, cop: r.cop, s: s + (r.s.neg ? '!' : ''), p: p + (r.p.neg ? '!' : ''), x: x + (r.x && r.x.neg ? '!' : '') };
+      var form = r.form, s = value(r.s), x = r.x ? value(r.x) : '0', p = value(r.p);
+      if (form === 'S' || form === 'N') {
+        if (plain(r.s)) { sing[parseInt(s, 10)] = true; if (!shown.hasOwnProperty(parseInt(s, 10))) shown[parseInt(s, 10)] = r.s.shown; }
+        else if (!r.s.of) {          // "whiteness is …" with no sign of quantity is indefinite: some whiteness
+          form = form === 'N' ? 'O' : 'I';
+          var k = notes.indexOf('“' + r.raw + '” has no sign of quantity. I read its subject as a singular term, standing for one thing. If you meant it indefinitely, write “Some …”.');
+          if (k >= 0) notes.splice(k, 1);
+          note('“' + r.raw + '” has no sign of quantity. I read it as indefinite: “some ' + (r.s.absName || r.s.shown) + ' …”.');
+        }
+      }
+      return { mode: r.mode, form: form, cop: r.cop, s: s, p: p, x: x };
     });
+    abs.forEach(function (a, i) { if (a) note('I took “' + a + '” as the abstract term for “' + terms[i] + '”: it stands for what “' + terms[i] + '” signifies in things.'); });
     if (terms.length > 5) return { ok: false, notes: notes, errors: [{ sentence: '', message: 'The form takes at most five terms; I found ' + terms.length + ': ' + terms.join(', ') + '. If two of these are meant as one term, write them the same way.' }] };
     if (terms.length < 2) terms.push('');
     for (var si in shown) terms[si] = shown[si];          // a name keeps its capital
     sing = terms.map(function (_, i) { return !!sing[i]; });
     var concl = out[conclIdx], prem = out.filter(function (_, i) { return i !== conclIdx; });
     if (conclIdx !== sentences.length - 1) notes.push('The conclusion was not stated last; I moved it to the end.');
-    return { ok: true, terms: terms, sing: sing, prem: prem, concl: concl, notes: notes, remarks: un.remarks };
+    return { ok: true, terms: terms, sing: sing, abs: terms.map(function (_, i) { return abs[i] || ''; }), special: special, prem: prem, concl: concl, notes: notes, remarks: un.remarks };
   }
   return { parse: parse };
 })();

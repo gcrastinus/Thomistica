@@ -192,7 +192,8 @@ macro "polyadice" : tactic =>
         | grind
         | grind [deRe]
         | ((try simp only [Model.TrueOf] at *) <;> grind [deRe])
-        | ((try simp only [Model.TrueOf] at *) <;> grind [deRe, Model.Act])))
+        | ((try simp only [Model.TrueOf] at *) <;> grind [deRe, Model.Act])
+        | ((try simp only [Model.TrueOf] at *) <;> grind [deRe, Model.Act, Model.subsistent_real, Model.real_actual])))
 
 /-! ## The term language is a part of this one
 

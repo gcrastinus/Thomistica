@@ -19,6 +19,10 @@ var TPOL = (function () {
   var COP = { is: 1, are: 1, est: 1, sunt: 1 };
   // words that begin a tensed or modal copula or verb
   var AUX = { did: 1, was: 1, were: 1, will: 1, can: 1, cannot: 1, must: 1, necessarily: 1, fuit: 1, fuerunt: 1, erit: 1, erunt: 1, potest: 1, possunt: 1, possibiliter: 1, necessario: 1 };
+  // being as a predicate: 1 subsistent, 2 real, 3 in the widest sense, that of the copula
+  var BEING = { being: 3, existent: 3, ens: 3, existens: 3, 'real being': 2, real: 2, 'ens reale': 2, subsistent: 1, 'subsistent being': 1, subsistens: 1, 'ens subsistens': 1 };
+  var EXISTS = { exists: 3, exist: 3, existit: 3, exsistit: 3, subsists: 1, subsist: 1, subsistit: 1 };
+  var SENSUS = { 1: 'primarius', 2: 'realis', 3: 'rationis' };
   var PREPS = { to: 1, from: 1, 'with': 1, 'for': 1, ad: 1, ab: 1, cum: 1 };
   var IRREGULAR = { men: 'man', women: 'woman', people: 'person', children: 'child', hominem: 'homo', homines: 'homo', mulierem: 'mulier', animalia: 'animal' };
 
@@ -128,7 +132,7 @@ var TPOL = (function () {
       function fail(msg) { if (!err) err = msg; return null; }
       function stopsNoun(k) {
         var w = peek(k);
-        return w === null || COP[w] || AUX[w] || RELPRON[w] || verbOf(w) || w === 'does' || w === 'do' || w === 'non' || w === 'of' || w === prep || agentWords[w] === 1;
+        return w === null || COP[w] || AUX[w] || EXISTS[w] || RELPRON[w] || verbOf(w) || w === 'does' || w === 'do' || w === 'non' || w === 'of' || w === prep || agentWords[w] === 1;
       }
       // a noun phrase: { name } | { refl } | { det, term | noun+of, rel }
       function NP() {
@@ -144,7 +148,8 @@ var TPOL = (function () {
           if (peek() === 'of') {
             if (nouns.indexOf(noun.toLowerCase()) < 0) { nouns.push(noun.toLowerCase()); notes.push('I took “' + noun + ' of” as a relational noun.'); }
             pos++; np.noun = noun.toLowerCase(); np.of = NP();
-          } else np.term = termIndex(noun, plural);
+          } else if (BEING[noun.toLowerCase()]) np.term = { k: 'ens', s: SENSUS[BEING[noun.toLowerCase()]] };      // some real being
+          else np.term = termIndex(noun, plural);
           if (RELPRON[peek()]) { pos++; np.rel = VP(); }
           return np;
         }
@@ -197,8 +202,9 @@ var TPOL = (function () {
           if (peek() === 'a' || peek() === 'an') pos++;
           var start = pos;
           while (pos < toks.length && peek() !== 'of') pos++;
-          if (pos === start) return fail('There is no predicate after the copula.');
+          if (pos === start) return { neg: c.neg, tense: c.tense, term: { k: 'ens', s: 'rationis' } };          // "Socrates is", "Sortes est"
           var pred = toks.slice(start, pos).join(' ');
+          if (peek() !== 'of' && BEING[pred.toLowerCase()]) return { neg: c.neg, tense: c.tense, term: { k: 'ens', s: SENSUS[BEING[pred.toLowerCase()]] } };
           if (peek() === 'of') {
             if (nouns.indexOf(pred.toLowerCase()) < 0) { nouns.push(pred.toLowerCase()); notes.push('I took “' + pred + ' of” as a relational noun.'); }
             pos++; return { neg: c.neg, tense: c.tense, noun: pred.toLowerCase(), obj: NP() };
@@ -212,6 +218,7 @@ var TPOL = (function () {
         else if (eat('can', 'not') || eat('cannot')) { tense = 'poss'; neg = true; }
         else if (eat('can')) tense = 'poss';
         else if (eat('must')) tense = 'nec';
+        if (EXISTS[lower(peek() || '')]) { pos++; return { neg: neg, tense: tense, term: { k: 'ens', s: SENSUS[EXISTS[lower(toks[pos - 1])]] } }; }
         var vf = formOf(peek() || '', ['pres', 'past', 'pass']);
         if (!vf) return fail('I could not find a verb at “' + (toks[pos] || 'the end') + '”. List the verbs of the argument in the box for verbs.');
         v = vf.verb; pos++;
@@ -231,13 +238,14 @@ var TPOL = (function () {
       var N = function (p) { return { k: 'neg', p: p }; };
       // the subject of a past or future proposition is ampliated: what is or was S (Klima, AMPL §6)
       var amp = vp.tense === 'olim' || vp.tense === 'fut' ? vp.tense : null;
+      function tp(x) { return typeof x === 'object' ? x : { k: 'atom', a: x }; }
       function quant(np, subjRef, inSubject, body) {
         if (np.name) return body({ c: np.name });
         if (np.refl) return subjRef ? body(subjRef) : (fail('“Itself” has nothing to refer back to.'), body({ v: 0 }));
         var x = nvar++, ref = { v: x }, A, det = np.det === 'any' ? (inSubject ? 'all' : 'some') : np.det;
         if (np.noun) A = quant(np.of, ref, false, function (o) { return { k: 'r', R: np.noun, args: [ref, o] }; });
-        else if (np === subj && amp) A = { k: 'pr', t: ref, P: { k: 'vel', p: { k: 'atom', a: np.term }, q: { k: amp, p: { k: 'atom', a: np.term } } } };
-        else A = { k: 'pr', t: ref, P: { k: 'atom', a: np.term } };
+        else if (np === subj && amp) A = { k: 'pr', t: ref, P: { k: 'vel', p: tp(np.term), q: { k: amp, p: tp(np.term) } } };
+        else A = { k: 'pr', t: ref, P: tp(np.term) };
         if (np.rel) A = { k: 'et', p: A, q: apply(np.rel, ref) };
         var B = body(ref);
         if (det === 'all') return N({ k: 'q', x: x, A: A, B: N(B) });
@@ -248,7 +256,7 @@ var TPOL = (function () {
       function apply(v, s) {
         var f, P;
         if (v.term !== undefined) {          // the copula with a term: the tense or mode goes on the predicate
-          P = { k: 'atom', a: v.term };
+          P = typeof v.term === 'object' ? v.term : { k: 'atom', a: v.term };
           if (v.tense === 'nec') P = { k: 'aliud', p: { k: 'poss', p: { k: 'aliud', p: P } } };
           else if (v.tense) P = { k: v.tense, p: P };
           f = { k: 'pr', t: s, P: P };
@@ -302,6 +310,7 @@ var TPOL = (function () {
   function st(t) { return t.hasOwnProperty('c') ? t.c : (VARS[t.v] || 'x' + t.v); }
   function showTerm(P, voc) {
     if (P.k === 'atom') return voc.terms[P.a];
+    if (P.k === 'ens') return ({ primarius: 'subsists', realis: 'real', rationis: 'is' })[P.s];
     if (P.k === 'vel') return '(' + showTerm(P.p, voc) + ' ∨ ' + showTerm(P.q, voc) + ')';
     if (P.k === 'aliud' && P.p.k === 'poss' && P.p.p.k === 'aliud') return '□(' + showTerm(P.p.p.p, voc) + ')';
     return ({ olim: 'P', fut: 'F', poss: '◇', aliud: '~', non: 'non-' })[P.k] + '(' + showTerm(P.p, voc) + ')';
@@ -339,6 +348,7 @@ var TPOL = (function () {
     function ls(t) { return t.hasOwnProperty('c') ? '(.par .' + Nn[res.names.indexOf(t.c)] + ')' : '(.var ' + t.v + ')'; }
     function lt(P) {
       if (P.k === 'atom') return T[P.a];
+      if (P.k === 'ens') return '(Trm.ens .' + P.s + ')';
       return '(Trm.' + ({ olim: 'olim', fut: 'futurum', poss: 'possibile', aliud: 'aliud', non: 'non', vel: 'vel' })[P.k] + ' ' + lt(P.p) + (P.q ? ' ' + lt(P.q) : '') + ')';
     }
     function lf(f) {

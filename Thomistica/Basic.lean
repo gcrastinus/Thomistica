@@ -372,7 +372,7 @@ macro "scholastice" : tactic =>
             Model.TrueOf.eq_9, Model.TrueOf.eq_10, Model.TrueOf.eq_11, Model.TrueOf.eq_12,
             Model.TrueOf.eq_13, Model.TrueOf.eq_14, Model.TrueOf.eq_15, Model.TrueOf.eq_16,
             Model.TrueOf.eq_17, trueOf_possibile_praesens] at *
-           grind [Model.Act])
+           grind [Model.Act, Model.subsistent_real, Model.real_actual])
         | (simp only [
             List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false, forall_eq_or_imp,
             forall_eq, Model.Supponit, Model.Vacuus, Prp.fuit, Prp.erit, Prp.potest,
@@ -400,7 +400,7 @@ macro "scholastice" : tactic =>
             Prp.necesse, Prp.tantum, Prp.praeter, Prp.quia, Prp.inquantum, Prp.subCondicione,
             Prp.incipit, Trm.necessario, Trm.impossibiliter, Trm.qui, Prp.verum, Prp.coniunctio,
             Prp.disiunctio, Trm.disiunctus, List.map, Model.Verum, Model.TrueOf] at *
-           grind [Model.Act])
+           grind [Model.Act, Model.subsistent_real, Model.real_actual])
         | (simp only [
             List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false, forall_eq_or_imp,
             forall_eq, Model.Supponit, Model.Vacuus, Prp.fuit, Prp.erit, Prp.potest,

@@ -1,5 +1,6 @@
 // Compares checker.js with Lean on random arguments.  Run from the repository root, after
-// `lake build`:   node web/crosscheck.js [count] [seed]
+// `lake build`:   node web/crosscheck.js [count] [seed] [forms]
+// With a third argument the terms include abstract terms and being in its three senses.
 //
 // Each argument the checker calls invalid must be rejected by the tactic `scholastice`; one the
 // tactic proves would be a disagreement.  Arguments the checker calls valid are expected to be
@@ -8,9 +9,16 @@ const TC = require('./checker.js');
 const fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
 const count = parseInt(process.argv[2] || '200', 10);
 let seed = parseInt(process.argv[3] || '1', 10);
+const FORMS = !!process.argv[4];
 function rnd(n) { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; }
 
 function term(d) {
+  if (FORMS && rnd(3) === 0) {
+    const j = rnd(d <= 0 ? 2 : 3);
+    if (j === 0) return { k: 'abs', a: rnd(3) };
+    if (j === 1) return { k: 'ens', s: ['primarius', 'realis', 'rationis'][rnd(3)] };
+    return { k: 'absDe', a: rnd(3), s: term(d - 1) };
+  }
   const k = d <= 0 ? 0 : rnd(10);
   if (k < 4) return { k: 'atom', a: rnd(3) };
   if (k === 4) return { k: 'non', p: term(d - 1) };
@@ -28,7 +36,13 @@ function prop(d) {
 const names = ['ta', 'tb', 'tc'];
 const TN = { non: 'Trm.non', aliud: 'Trm.aliud', et: 'Trm.et', vel: 'Trm.vel', olim: 'Trm.olim', fut: 'Trm.futurum', poss: 'Trm.possibile' };
 const PN = { neg: 'Prp.neg', et: 'Prp.et', vel: 'Prp.vel', si: 'Prp.si', olim: 'Prp.olim', fut: 'Prp.futurum', poss: 'Prp.possibile' };
-function lt(f) { return f.k === 'atom' ? names[f.a] : '(' + TN[f.k] + ' ' + lt(f.p) + (f.q ? ' ' + lt(f.q) : '') + ')'; }
+function lt(f) {
+  if (f.k === 'abs') return '(Trm.abs .' + names[f.a] + ')';
+  if (f.k === 'absDe') return '(Trm.absDe .' + names[f.a] + ' ' + lt(f.s) + ')';
+  if (f.k === 'ens') return '(Trm.ens .' + f.s + ')';
+  return lt0(f);
+}
+function lt0(f) { return f.k === 'atom' ? names[f.a] : '(' + TN[f.k] + ' ' + lt(f.p) + (f.q ? ' ' + lt(f.q) : '') + ')'; }
 function lp(f) {
   if ('AEIO'.includes(f.k)) return '(Prp.' + f.k + ' ' + lt(f.s) + ' ' + lt(f.p) + ')';
   return '(' + PN[f.k] + ' ' + lp(f.p) + (f.q ? ' ' + lp(f.q) : '') + ')';

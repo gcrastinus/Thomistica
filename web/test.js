@@ -43,4 +43,28 @@ const sg=[
 sg.forEach((c,i)=>{const r=TC.check(c[1],c[2],{singular:c[3]});const want=c[0]==='V'?'valid':'invalid';
  if(r.verdict!==want){bad++;console.log('MISMATCH singular',i,want,r.verdict);}});
 console.log('singular cases',sg.length);
+// abstract terms and being: term 0 Socrates, 1 white, 2 man
+{
+  const a = n => ({ k: 'atom', a: n }), ab = n => ({ k: 'abs', a: n }), de = (n, s) => ({ k: 'absDe', a: n, s: s }), ens = s => ({ k: 'ens', s: s });
+  const I = (s, p) => ({ k: 'I', s, p }), A = (s, p) => ({ k: 'A', s, p }), E = (s, p) => ({ k: 'E', s, p }), all = { k: 'vel', p: a(1), q: { k: 'aliud', p: a(1) } };
+  const fm = [
+    ['V', [I(a(0), a(1))], I(de(1, a(0)), ens('rationis'))],            // Socrates is white, so his whiteness is
+    ['V', [I(de(1, a(0)), ens('rationis'))], I(a(0), a(1))],            // and conversely: the inherence principle
+    ['V', [I(ab(1), ens('rationis'))], I(all, a(1))],                   // some whiteness is, so something is white
+    ['V', [I(a(0), a(1))], I(all, ens('rationis'))],                    // something is white, so something is
+    ['V', [I(a(0), ens('primarius'))], I(a(0), ens('realis'))],         // what subsists is real
+    ['V', [I(a(0), ens('realis'))], I(a(0), ens('rationis'))],          // what is real is
+    ['V', [A(a(0), a(1)), A(ab(1), ens('realis'))], I(de(1, a(0)), ens('realis'))],
+    ['V', [I(a(0), a(1))], I(de(1, a(0)), ab(1))],
+    ['V', [E(all, { k: 'non', p: { k: 'et', p: a(1), q: { k: 'aliud', p: a(1) } } })], E(a(0), a(1))],      // if nothing is, nothing is white
+    ['I', [I(a(0), a(2))], I(a(2), ab(2))],                             // a man is not thereby a humanity
+    ['I', [I(a(0), a(1))], I(a(0), ens('rationis'))],
+    ['I', [I(a(0), ens('rationis'))], I(a(0), ens('realis'))],          // not all that is, is real
+    ['I', [I(ab(1), ens('realis'))], I(ab(1), ens('primarius'))],       // a real form need not subsist
+    ['I', [I(a(0), a(1)), I(a(2), a(1))], I(de(1, a(0)), de(1, a(2)))]  // two white things, two whitenesses
+  ];
+  fm.forEach((c, i) => { const r = TC.check(c[1], c[2]), want = c[0] === 'V' ? 'valid' : 'invalid';
+    if (r.verdict !== want || (r.model && !TC.sound(r.model))) { bad++; console.log('MISMATCH forms', i, want, r.verdict); } });
+  console.log('abstract terms and being', fm.length);
+}
 if (n !== 24 || unk || bad) { console.log('FAILED'); process.exit(1); } else console.log('ok');

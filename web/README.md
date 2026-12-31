@@ -78,6 +78,27 @@ defined from these (the exponibles, `necesse`, the divided modals, tensed copula
 Not covered: abstract terms, the senses of *ens*, simple and material supposition,
 appellation, and reciprocal verbs.
 
+## Abstract terms and being
+
+After Klima's "Semantic Principles" and the last essay of *Nova Ars*. A term may be given an
+abstract form, *albedo* for *albus*. The abstract term stands for what the concrete term
+signifies in things (`Trm.abs`), and *albedo eius quod est Socrates*, "the whiteness of
+Socrates", for what it signifies in what the other term stands for (`Trm.absDe`). For such a
+term the checker tracks what it signifies in each thing: the term is true of a thing just when
+what it signifies there is actual. So *Socrates is white* and *the whiteness of Socrates is*
+follow from each other, and *some man is a humanity* does not follow from anything about men:
+the semantics leaves open whether a thing is what a term signifies in it.
+
+Being is a predicate in three senses (`Trm.ens`): *ens*, being in the sense of the copula, true
+of whatever is in any way, privations and beings of reason included; *ens reale*; and
+*subsistens*, being in the primary sense. Each implies the one before, and nothing else is
+assumed. A term's being true of a thing does not make the thing a being: it makes what the
+term signifies there a being. A countermodel lists what each abstract form is in each thing.
+
+The reader takes *the whiteness of Socrates*, *Socrates's wisdom*, *albedo Sortis*, *exists*,
+*is a real being*, *subsists*. Whether a predicate is essential to a thing, and whether a
+thing's essence is its act of being, are in the library (`Ens.lean`) and not on the page.
+
 ## Singular terms
 
 A term may be marked singular: true of at most one thing, at whatever time (`Model.Singularis`

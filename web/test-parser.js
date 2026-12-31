@@ -64,5 +64,20 @@ const sgl = TP.parse('Socrates is a man. Every man is mortal. Therefore Socrates
 if (!sgl.ok || sgl.sing.join() !== 'true,false,false') { bad++; console.log('FAIL sing', sgl.sing); }
 const n = TP.parse('Socrates is a man. Every man is mortal. Socrates is mortal.');
 if (!n.ok || n.notes.length < 2) { bad++; console.log('FAIL notes', n.notes); }
+// abstract terms and being: "1^0" is the abstract form of term 1 in term 0, "E3" being in the widest sense
+function raw(text, want, declared) {
+  const r = TP.parse(text, declared);
+  const got = r.ok ? r.terms.join(',') + ' / ' + r.abs.join(',') + ' / ' + r.prem.concat([r.concl]).map(x => x.form + ' ' + x.s + ' ' + x.cop + ' ' + x.p).join(' | ') : 'ERROR: ' + r.errors.map(e => e.message).join(' / ');
+  if (got !== want) { bad++; console.log('FAIL\n  ' + text + '\n  got  ' + got + '\n  want ' + want); }
+}
+raw('Socrates is white. Therefore the whiteness of Socrates exists.', 'Socrates,white / ,whiteness / S 0 est 1 | S 1^0 est E3');
+raw("Socrates's whiteness is a real being. Therefore Socrates is white.", 'Socrates,white / ,whiteness / S 1^0 est E2 | S 0 est 1');
+raw('Socrates is a man. Therefore some man is a humanity.', 'Socrates,man / ,humanity / S 0 est 1 | I 1 est 1^');
+raw('Sortes est albus. Ergo albedo Sortis est.', 'Sortes,albus / ,albedo / S 0 est 1 | S 1^0 est E3');
+raw('Every whiteness is a real being. Some whiteness does not subsist. Therefore some white thing exists.', 'white thing, / whiteness, / A 0^ est E2 | O 0^ est E1 | I 0 est E3');
+raw('Plato is brave. Therefore the courage of Plato exists.', 'Plato,brave / ,courage / S 0 est 1 | S 1^0 est E3', 'courage = brave');
+raw('Every wise thing is good. The wisdom of Socrates exists. Therefore Socrates is good.', 'wise thing,good,Socrates / wisdom,, / A 0 est 1 | S 0^2 est E3 | S 2 est 1');
+raw('Humanity is not a real being. Therefore no man existed.', 'man, / humanity, / O 0^ est E2 | E 0 fuit E3');
+raw('Every witness is honest. Therefore some witness is honest.', 'witness,honest / , / A 0 est 1 | I 0 est 1');
 console.log(bad ? 'FAILED: ' + bad : 'ok');
 process.exit(bad ? 1 : 0);
