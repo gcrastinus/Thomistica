@@ -105,5 +105,11 @@ A three-place verb is read with its preposition (*gives … to*, listed as `give
 assumed otherwise). Tensed and modal copulas (*was, will be, can be, necessarily is*) put the
 tense or mode on the predicate term, and with *was* and *will be* the subject is ampliated to
 what is or was, or is or will be, such, as in Klima's analysis. With a verb, the auxiliaries
-*will, can, must* put the ampliator over the verb and its object. Passives, and past-tense
-forms of verbs (*saw*), are not read.
+*will, can, must* put the ampliator over the verb and its object.
+
+A past form (*saw*, *loved*, *did not see*, *vidit*, *amavit*) is the verb under the past
+ampliator. A passive (*is seen by*, *was given to Plato by Socrates*, *videtur a Sorte*) is the
+same verb with its terms exchanged; without an agent, something is understood to be the
+agent. Regular English forms and some sixty irregular verbs are known; any other verb can be
+listed with its forms, `smites/smote/smitten` or `videt/vidit/videtur`. In a Latin argument
+a name is recognised across its cases (*Sortes*, *a Sorte*; *Plato*, *Platonem*), with a note.

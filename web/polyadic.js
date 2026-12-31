@@ -18,24 +18,52 @@ var TPOL = (function () {
   var RELPRON = { who: 1, that: 1, which: 1, qui: 1, quae: 1, quod: 1 };
   var COP = { is: 1, are: 1, est: 1, sunt: 1 };
   // words that begin a tensed or modal copula or verb
-  var AUX = { was: 1, were: 1, will: 1, can: 1, cannot: 1, must: 1, necessarily: 1, fuit: 1, fuerunt: 1, erit: 1, erunt: 1, potest: 1, possunt: 1, possibiliter: 1, necessario: 1 };
+  var AUX = { did: 1, was: 1, were: 1, will: 1, can: 1, cannot: 1, must: 1, necessarily: 1, fuit: 1, fuerunt: 1, erit: 1, erunt: 1, potest: 1, possunt: 1, possibiliter: 1, necessario: 1 };
   var PREPS = { to: 1, from: 1, 'with': 1, 'for': 1, ad: 1, ab: 1, cum: 1 };
   var IRREGULAR = { men: 'man', women: 'woman', people: 'person', children: 'child', hominem: 'homo', homines: 'homo', mulierem: 'mulier', animalia: 'animal' };
 
   function words(s) { return s.replace(/[,;:]/g, ' ').split(/\s+/).filter(Boolean); }
   function lower(w) { return w.toLowerCase(); }
-  function verbForms(v) {          // "sees" also matches "see"
-    var out = [v];
-    if (/^[a-z]+$/.test(v)) { if (/(ch|sh|x|ss|o)es$/.test(v)) out.push(v.replace(/es$/, '')); else if (/ies$/.test(v)) out.push(v.replace(/ies$/, 'y')); else if (/s$/.test(v)) out.push(v.replace(/s$/, '')); }
-    return out;
+  // past tense and participle of the commoner irregular English verbs, by base form
+  var IRREG = { see: 'saw/seen', give: 'gave/given', take: 'took/taken', know: 'knew/known', teach: 'taught/taught', make: 'made/made', write: 'wrote/written',
+    hit: 'hit/hit', beat: 'beat/beaten', strike: 'struck/struck', bite: 'bit/bitten', eat: 'ate/eaten', find: 'found/found', hold: 'held/held', lead: 'led/led',
+    send: 'sent/sent', buy: 'bought/bought', sell: 'sold/sold', bring: 'brought/brought', tell: 'told/told', hear: 'heard/heard', have: 'had/had', 'do': 'did/done',
+    feed: 'fed/fed', keep: 'kept/kept', leave: 'left/left', meet: 'met/met', pay: 'paid/paid', read: 'read/read', say: 'said/said', seek: 'sought/sought',
+    understand: 'understood/understood', win: 'won/won', choose: 'chose/chosen', draw: 'drew/drawn', drive: 'drove/driven', forgive: 'forgave/forgiven',
+    hide: 'hid/hidden', ride: 'rode/ridden', steal: 'stole/stolen', throw: 'threw/thrown', wear: 'wore/worn', break: 'broke/broken', bear: 'bore/borne',
+    beget: 'begot/begotten', build: 'built/built', catch: 'caught/caught', fight: 'fought/fought', lose: 'lost/lost', owe: 'owed/owed', rule: 'ruled/ruled' };
+  // The forms of a verb given in the third person singular: { pres, past, part, pass }.  `given`
+  // holds forms the reader was told ("sees/saw/seen", "videt/vidit/videtur").
+  function verbForms(v, given) {
+    var f = { pres: [v], past: [], part: [], pass: [] }, base, ir;
+    given = given || {};
+    if (/[aei]t$/.test(v) && !/s$/.test(v)) {                    // Latin: amat, amavit, amatur
+      if (/at$/.test(v)) f.past.push(v.replace(/at$/, 'avit'));
+      f.pass.push(v.replace(/t$/, 'tur'));
+      if (given.past) f.past = [given.past];
+      if (given.part) f.pass = [given.part];
+      return f;
+    }
+    base = v;
+    if (/^[a-z]+$/.test(v)) { if (/(ch|sh|x|ss|o)es$/.test(v)) base = v.replace(/es$/, ''); else if (/ies$/.test(v)) base = v.replace(/ies$/, 'y'); else if (/s$/.test(v)) base = v.replace(/s$/, ''); }
+    if (base !== v) f.pres.push(base);
+    ir = IRREG[base] ? IRREG[base].split('/') : null;
+    var reg = /e$/.test(base) ? base + 'd' : /[^aeiou]y$/.test(base) ? base.replace(/y$/, 'ied') : base + 'ed';
+    f.past.push(given.past || (ir ? ir[0] : reg));
+    f.part.push(given.part || (given.past && !ir ? given.past : ir ? ir[1] : reg));
+    return f;
   }
 
   function parse(text, declared) {
-    var notes = [], errors = [], terms = [], names = [], verbs = [], nouns = [], prepOf = {};
+    var notes = [], errors = [], terms = [], names = [], verbs = [], nouns = [], prepOf = {}, given = {};
     (declared || '').split(/[,;\n]+/).map(function (v) { return v.trim().toLowerCase(); }).filter(Boolean).forEach(function (v) {
       var parts = v.replace(/\.\.\.|…/g, ' ').split(/\s+/).filter(Boolean);
       if (/\s+of$/.test(v)) nouns.push(v.replace(/\s+of$/, ''));
-      else if (parts.length === 2 && PREPS[parts[1]]) { verbs.push(parts[0]); prepOf[parts[0]] = parts[1]; }      // "gives to"
+      else if (parts.length <= 2 && (parts.length === 1 || PREPS[parts[1]])) {      // "gives to", "sees/saw/seen"
+        var fm = parts[0].split('/');
+        verbs.push(fm[0]); given[fm[0]] = { past: fm[1], part: fm[2] };
+        if (parts[1]) prepOf[fm[0]] = parts[1];
+      }
       else verbs.push(v);
     });
     var lowerText = ' ' + text.toLowerCase().replace(/[.,;:!?]/g, ' ') + ' ';
@@ -50,16 +78,36 @@ var TPOL = (function () {
       if (i < 0) { terms.push(n); i = terms.length - 1; }
       return i;
     }
-    function nameOf(raw) {
-      var n = raw.replace(/um$/, function (m) { return lowerText.indexOf(' ' + raw.toLowerCase().replace(/um$/, 'us') + ' ') >= 0 ? 'us' : m; });
-      for (var i = 0; i < names.length; i++) if (names[i].toLowerCase() === n.toLowerCase()) return names[i];
-      names.push(n); return n;
+    // In Latin a name changes its ending with its case: Sortes, Sortem, a Sorte; Plato, Platonem.
+    var latin = /\b(est|sunt|ergo|igitur|omnis|quidam|nullus|fuit|erit)\b/i.test(text);
+    var ENDINGS = { '': 1, s: 1, m: 1, us: 1, um: 1, o: 1, i: 1, a: 1, am: 1, ae: 1, e: 1, es: 1, em: 1, is: 1, nem: 1, ne: 1, ni: 1, nis: 1 };
+    function sameName(a, b) {
+      a = a.toLowerCase(); b = b.toLowerCase();
+      if (a === b) return true;
+      if (!latin) return false;
+      var k = 0; while (k < a.length && k < b.length && a[k] === b[k]) k++;
+      return k >= 4 && ENDINGS[a.slice(k)] === 1 && ENDINGS[b.slice(k)] === 1;
     }
-    function verbOf(w) {
+    function nameOf(raw) {
+      for (var i = 0; i < names.length; i++) if (sameName(names[i], raw)) {
+        if (names[i].toLowerCase() !== raw.toLowerCase()) {
+          var msg = 'I took “' + raw + '” and “' + names[i] + '” to be one name in different cases.';
+          if (notes.indexOf(msg) < 0) notes.push(msg);
+        }
+        return names[i];
+      }
+      names.push(raw); return raw;
+    }
+    // which verb a word is a form of, and which form: 'pres', 'past', 'part' or 'pass'
+    function formOf(w, kinds) {
       w = lower(w);
-      for (var i = 0; i < verbs.length; i++) if (verbForms(verbs[i]).indexOf(w) >= 0) return verbs[i];
+      for (var i = 0; i < verbs.length; i++) {
+        var f = verbForms(verbs[i], given[verbs[i]]);
+        for (var k = 0; k < kinds.length; k++) if (f[kinds[k]].indexOf(w) >= 0) return { verb: verbs[i], kind: kinds[k] };
+      }
       return null;
     }
+    function verbOf(w) { var f = formOf(w, ['pres', 'past', 'part', 'pass']); return f ? f.verb : null; }
     var sentences = text.split(/[.;!?\n]+/).map(function (s) { return s.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
     if (sentences.length < 2) return { ok: false, notes: notes, errors: [{ sentence: '', message: 'Write at least one premise and a conclusion, each as its own sentence.' }] };
 
@@ -73,14 +121,14 @@ var TPOL = (function () {
     });
 
     function sentence(raw) {
-      var s = raw, mode = null, m, i, nvar = 0, pos = 0, toks, err = null, prep = null;
+      var s = raw, mode = null, m, i, nvar = 0, pos = 0, toks, err = null, prep = null, agentWords = {};
       for (i = 0; i < MODES.length; i++) if ((m = MODES[i][0].exec(s))) { mode = MODES[i][1]; s = s.slice(m[0].length); break; }
       toks = words(s);
       function peek(k) { return pos + (k || 0) < toks.length ? lower(toks[pos + (k || 0)]) : null; }
       function fail(msg) { if (!err) err = msg; return null; }
       function stopsNoun(k) {
         var w = peek(k);
-        return w === null || COP[w] || AUX[w] || RELPRON[w] || verbOf(w) || w === 'does' || w === 'do' || w === 'non' || w === 'of' || w === prep;
+        return w === null || COP[w] || AUX[w] || RELPRON[w] || verbOf(w) || w === 'does' || w === 'do' || w === 'non' || w === 'of' || w === prep || agentWords[w] === 1;
       }
       // a noun phrase: { name } | { refl } | { det, term | noun+of, rel }
       function NP() {
@@ -123,6 +171,18 @@ var TPOL = (function () {
         if (eat('not')) neg = true;
         return { tense: t, neg: neg };
       }
+      // the passive: the subject is what the verb is done to; "by" brings in the agent, and if
+      // none is named something is understood to be the agent
+      function passive(v, neg, tense, markers) {
+        var outerPrep = prep, outerAgents = agentWords, out = { neg: neg, tense: tense, verb: v, passive: true, order: [] }, k;
+        prep = prepOf[v] || 'to'; agentWords = markers;
+        for (k = 0; k < 2 && !err; k++) {
+          if (markers[peek()] === 1 && !out.agent) { pos++; out.agent = NP(); out.order.push('agent'); }
+          else if (peek() === prep && !out.obj2) { pos++; out.obj2 = NP(); out.order.push('obj2'); }
+        }
+        prep = outerPrep; agentWords = outerAgents;
+        return out;
+      }
       function VP() {
         var w = peek(), neg = false, tense = null, v, c, out;
         if (w === null) return fail('The sentence stops before its verb.');
@@ -132,6 +192,8 @@ var TPOL = (function () {
             pos += peek() === 'the' ? 3 : 2; return { neg: c.neg, tense: c.tense, same: true, obj: NP() };
           }
           if (peek() === 'identical' && peek(1) === 'to') { pos += 2; return { neg: c.neg, tense: c.tense, same: true, obj: NP() }; }
+          var pf = formOf(peek() || '', ['part']);
+          if (pf) { pos++; return passive(pf.verb, c.neg, c.tense, { by: 1 }); }              // is seen by
           if (peek() === 'a' || peek() === 'an') pos++;
           var start = pos;
           while (pos < toks.length && peek() !== 'of') pos++;
@@ -143,15 +205,18 @@ var TPOL = (function () {
           }
           return { neg: c.neg, tense: c.tense, term: termIndex(pred, /^(are|were|sunt|fuerunt|erunt)$/.test(w)) };
         }
-        if (eat('does', 'not') || eat('do', 'not') || eat('non')) neg = true;
+        if (eat('did', 'not')) { tense = 'olim'; neg = true; }
+        else if (eat('does', 'not') || eat('do', 'not') || eat('non')) neg = true;
         else if (eat('will', 'not')) { tense = 'fut'; neg = true; }
         else if (eat('will')) tense = 'fut';
         else if (eat('can', 'not') || eat('cannot')) { tense = 'poss'; neg = true; }
         else if (eat('can')) tense = 'poss';
         else if (eat('must')) tense = 'nec';
-        v = verbOf(peek() || '');
-        if (!v) return fail('I could not find a verb at “' + (toks[pos] || 'the end') + '”. List the verbs of the argument in the box for verbs.');
-        pos++;
+        var vf = formOf(peek() || '', ['pres', 'past', 'pass']);
+        if (!vf) return fail('I could not find a verb at “' + (toks[pos] || 'the end') + '”. List the verbs of the argument in the box for verbs.');
+        v = vf.verb; pos++;
+        if (vf.kind === 'past') { if (tense) return fail('“' + toks[pos - 1] + '” is a past form and cannot follow an auxiliary.'); tense = 'olim'; }      // saw, vidit
+        if (vf.kind === 'pass') return passive(v, neg, tense, { a: 1, ab: 1 });                                                                      // videtur ab
         var outer = prep; prep = prepOf[v] || 'to';
         out = { neg: neg, tense: tense, verb: v, obj: NP() };
         if (!err && peek() === prep) { pos++; prep = outer; out.obj2 = NP(); }      // gives a donkey to Plato
@@ -189,7 +254,18 @@ var TPOL = (function () {
           f = { k: 'pr', t: s, P: P };
           return v.neg ? N(f) : f;
         }
-        if (v.verb && v.obj2) f = quant(v.obj, s, false, function (o) { return quant(v.obj2, s, false, function (o2) { return { k: 'r', R: v.verb, args: [s, o, o2] }; }); });
+        if (v.passive) {
+          var rel = function (a, o2) { return { k: 'r', R: v.verb, args: o2 ? [a, s, o2] : [a, s] }; };
+          var agent = function (body) {
+            if (v.agent) return quant(v.agent, s, false, body);
+            var x = nvar++, ref = { v: x };          // by something
+            return { k: 'q', x: x, A: { k: 'id', a: ref, b: ref }, B: body(ref) };
+          };
+          if (!v.obj2) f = agent(function (a) { return rel(a); });
+          else if (v.order[0] === 'obj2') f = quant(v.obj2, s, false, function (o2) { return agent(function (a) { return rel(a, o2); }); });
+          else f = agent(function (a) { return quant(v.obj2, s, false, function (o2) { return rel(a, o2); }); });
+        }
+        else if (v.verb && v.obj2) f = quant(v.obj, s, false, function (o) { return quant(v.obj2, s, false, function (o2) { return { k: 'r', R: v.verb, args: [s, o, o2] }; }); });
         else if (v.verb) f = quant(v.obj, s, false, function (o) { return { k: 'r', R: v.verb, args: [s, o] }; });
         else if (v.same) f = quant(v.obj, s, false, function (o) { return { k: 'id', a: s, b: o }; });
         else if (v.noun) f = quant(v.obj, s, false, function (o) { return { k: 'r', R: v.noun, args: [s, o] }; });
